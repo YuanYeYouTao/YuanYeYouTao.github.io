@@ -1,0 +1,457 @@
+/* Long reads keep high contrast and regular type, including in math and diagrams. */
+.story-head {
+  position: relative;
+  isolation: isolate;
+  padding: 64px 0 50px;
+  background: linear-gradient(90deg, var(--bg), transparent);
+}
+.story-head::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 45%;
+  background:
+    linear-gradient(90deg, var(--bg), transparent 55%),
+    linear-gradient(0deg, var(--bg), transparent 42%),
+    var(--cover, var(--scene)) center 45% / cover;
+  z-index: -1;
+}
+.story-head .overline {
+  width: fit-content;
+}
+.story-head h1 {
+  margin: 18px 0 24px;
+  max-width: 19em;
+  width: 62%;
+  text-wrap: balance;
+  letter-spacing: 0.018em;
+  text-shadow: 1px 2px 6px #060e1e;
+}
+.story-head .meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 14px;
+}
+.story-head .meta time {
+  color: var(--gold);
+  font: 21px/1 var(--display);
+  letter-spacing: 0.08em;
+}
+.paper {
+  margin-top: 32px;
+  max-width: 780px;
+}
+.paper.has-toc {
+  display: grid;
+  max-width: 1170px;
+  grid-template-columns: minmax(0, 1fr) 284px;
+  column-gap: clamp(36px, 6vw, 92px);
+}
+.toc {
+  grid-area: 1/2;
+  position: sticky;
+  top: 42px;
+  align-self: start;
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+  max-height: calc(100svh - 76px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.toc-title,
+.toggle {
+  align-items: center;
+  gap: 11px;
+  font: 20px/1.2 var(--pixel);
+  color: var(--cream);
+  margin-bottom: 17px;
+}
+.toc-title {
+  display: flex;
+}
+.toggle {
+  display: none;
+}
+.toc a {
+  display: block;
+  font-size: 14px;
+  line-height: 1.55;
+  padding: 6px 0;
+}
+.toc a:hover,
+.toc a[aria-current] {
+  color: var(--gold);
+}
+.reading-progress {
+  position: fixed;
+  z-index: 14;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: transparent;
+  height: 3px;
+  border: 0;
+  appearance: none;
+  color: var(--gold);
+}
+.reading-progress::-webkit-progress-bar {
+  background: transparent;
+}
+.reading-progress::-webkit-progress-value {
+  background: var(--gold);
+}
+.reading-progress::-moz-progress-bar {
+  background: var(--gold);
+}
+.top {
+  position: fixed;
+  right: 20px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  height: 44px;
+  width: 44px;
+  display: grid;
+  place-content: center;
+  background: #14213aeb;
+  color: var(--gold);
+  border: 1px solid #8e805e;
+}
+.top svg {
+  transform: rotate(180deg);
+}
+.pager {
+  margin-top: 56px;
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pager a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--gold);
+}
+.prose {
+  color: #d0daee;
+  font-size: 17px;
+  line-height: 1.97;
+  letter-spacing: 0.015em;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.prose h2 {
+  font-weight: 650;
+  font-size: clamp(22px, 2vw, 27px);
+  margin: 2.2em 0 0.85em;
+  letter-spacing: 0.01em;
+  line-height: 1.52;
+}
+.prose h2::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--gold);
+  transform: rotate(45deg);
+  margin: 0 16px 5px 2px;
+  box-shadow: 0 0 10px #ffdf9261;
+}
+.prose h3 {
+  font-weight: 600;
+  margin: 2em 0 0.7em;
+  font-size: 1.16em;
+}
+.prose p,
+.prose ol,
+.prose ul {
+  margin-bottom: 1.35em;
+}
+.prose li {
+  margin: 0.35em 0;
+}
+.prose li::marker {
+  color: var(--gold);
+}
+.prose strong {
+  color: var(--cream);
+  font-weight: 650;
+}
+.prose a {
+  color: var(--highlight);
+  text-underline-offset: 5px;
+  text-decoration: underline;
+  text-decoration-color: #7cb5ed69;
+}
+.prose a:hover {
+  color: var(--gold);
+}
+.prose blockquote {
+  margin: 2em 0;
+  border-left: 2px solid var(--gold);
+  padding-left: 22px;
+  color: var(--cream);
+}
+.prose img {
+  margin: 1em auto;
+}
+.prose table,
+.diagram,
+.prose pre,
+.prose .katex-display {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.prose table {
+  display: block;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  line-height: 1.7;
+  margin: 1.8em 0;
+}
+.prose th,
+.prose td {
+  border: 1px solid var(--line);
+  padding: 10px 15px;
+  text-align: left;
+  min-width: 7em;
+  overflow-wrap: normal;
+}
+.prose th {
+  color: var(--gold);
+  background: var(--card);
+}
+.prose td:last-child {
+  min-width: min(24em, 53vw);
+}
+.prose tr:nth-child(even) {
+  background: #11203a66;
+}
+.prose code {
+  font:
+    0.88em/1.6 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+.prose :not(pre) > code {
+  background: #172541;
+  color: #c4e5fb;
+  border-radius: 3px;
+  padding: 0.14em 0.34em;
+}
+.prose pre {
+  padding: 24px 20px;
+}
+.prose pre.astro-code,
+.prose pre.astro-code span {
+  color: var(--shiki-dark) !important;
+  background: var(--shiki-dark-bg) !important;
+}
+.code-wrap {
+  position: relative;
+}
+.code-wrap .copy {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 3px 9px;
+  font-size: 13px;
+  background: var(--card);
+  color: var(--gold);
+}
+.prose .katex-display {
+  padding: 0.8em 0;
+}
+.prose .katex {
+  font-size: 1.09em;
+  letter-spacing: normal;
+}
+.prose .katex-display > .katex {
+  width: max-content;
+  min-width: 100%;
+}
+.diagram {
+  --viz-a: #66dac1;
+  --viz-b: #ffa766;
+  --accent: var(--gold);
+  letter-spacing: normal;
+}
+.diagram svg {
+  min-width: 590px;
+}
+.diagram figcaption {
+  position: sticky;
+  left: 0;
+}
+@media (max-width: 980px) {
+  .story-head {
+    padding: 50px 0 24px;
+  }
+  .paper.has-toc {
+    display: block;
+    max-width: 780px;
+  }
+  .toc {
+    position: static;
+    border: 1px solid var(--line);
+    background: var(--card);
+    padding: 0 17px;
+    margin-bottom: 32px;
+    max-height: none;
+  }
+  .toc-title {
+    display: none;
+  }
+  .toggle {
+    display: flex;
+    margin: 0;
+    width: 100%;
+    height: 48px;
+    font-size: 17px;
+  }
+  .toggle .i-down {
+    margin-left: auto;
+  }
+  .toggle[aria-expanded='false'] ~ nav {
+    display: none;
+  }
+  .toc nav {
+    padding-bottom: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .story-head {
+    padding-top: 48vw;
+  }
+  .story-head::before {
+    inset: 0 0 auto;
+    height: 54vw;
+    background:
+      linear-gradient(0deg, var(--bg), transparent 36%),
+      var(--cover, var(--scene)) center/cover;
+  }
+  .story-head h1 {
+    width: auto;
+    margin: 14px 0;
+    font-size: 26px;
+    text-wrap: pretty;
+  }
+  .story-head .meta {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .story-head .story-tags {
+    flex-basis: 100%;
+  }
+  .paper {
+    margin-top: 6px;
+  }
+  .prose {
+    font-size: 16px;
+    line-height: 1.92;
+  }
+  .prose td,
+  .prose th {
+    padding: 9px;
+    min-width: 5em;
+  }
+  .top {
+    right: 12px;
+    bottom: 12px;
+  }
+  .prose .katex-display {
+    font-size: 0.92em;
+  }
+}
+.prose figure.diagram {
+  margin: 2em 0;
+}
+.prose figure.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.prose figure.diagram figcaption {
+  margin-top: 8px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.6;
+}
+.diagram text {
+  font-family: var(--sans);
+  fill: var(--text);
+  font-size: 13px;
+}
+.diagram .m {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.diagram .box {
+  fill: var(--card);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.diagram .box.hl {
+  stroke: var(--accent);
+}
+.diagram .ln {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  fill: none;
+}
+.diagram .fb {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  fill: none;
+  stroke-dasharray: 6 4;
+}
+.diagram .dc {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  fill: none;
+  stroke-dasharray: 4 4;
+}
+.diagram .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.diagram .head {
+  fill: var(--muted);
+}
+.diagram .head.acc {
+  fill: var(--accent);
+}
+.diagram .pos {
+  fill: var(--viz-a);
+}
+.diagram .neg {
+  fill: var(--viz-b);
+}
+.diagram .sa {
+  stroke: var(--viz-a);
+  stroke-width: 2;
+  fill: none;
+}
+.diagram .sb {
+  stroke: var(--viz-b);
+  stroke-width: 2;
+  fill: none;
+}
+.diagram .dot-a {
+  fill: var(--viz-a);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.diagram .dot-b {
+  fill: var(--viz-b);
+  stroke: var(--bg);
+  stroke-width: 2;
+}

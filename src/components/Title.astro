@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+const { title, label } = Astro.props;
+---
+
+<header class="subhead">
+  <div class="wrap">
+    <span class="overline">
+      <Icon name="sparkle" size={16} />
+      {label}
+    </span>
+    <h1>{title}</h1>
+  </div>
+</header>

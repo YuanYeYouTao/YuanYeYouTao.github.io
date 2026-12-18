@@ -1,0 +1,325 @@
+---
+import Icon from './Icon.astro';
+const tracks = [
+  { id: 'sea', name: '追憶の海' },
+  { id: 'home', name: 'The Long Way Home' },
+];
+---
+
+<div class="music-box" transition:persist="music-box">
+  <button type="button" data-music aria-pressed="false" aria-label="播放追憶の海">
+    <Icon name="note" size={23} />
+    <span class="bars" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+  </button>
+  <button type="button" aria-controls="music-list" aria-label="音樂盒" aria-expanded="false" title="音樂盒">
+    <Icon name="down" size={16} />
+  </button>
+  <div id="music-list" hidden>
+    <div class="music-heading">
+      <Icon name="sparkle" size={14} />
+      音樂盒
+    </div>
+    {tracks.map(({ id, name }) => (
+      <div class="track">
+        <button type="button" data-track={id} data-name={name} aria-pressed="false">
+          <span class="symbol" aria-hidden="true">
+            <Icon name="play" size={16} />
+          </span>
+          {name}
+        </button>
+        {id === 'sea' ? (
+          <a href="https://melodisk-her.amebaownd.com/" target="_blank" rel="noopener">
+            Neosold. · Melodisk her. <Icon name="external" size={12} />
+          </a>
+        ) : (
+          <small>四季變奏</small>
+        )}
+      </div>
+    ))}
+    <label>
+      <svg width="18" height="18" fill="currentColor" viewBox="0 0 18 18" aria-hidden="true">
+        <path d="M1 6h4V4h2V2h2v14H7v-2H5v-2H1zm10 0h2v6h-2zm2-3h2v2h2v8h-2v2h-2v-2h2V5h-2z" />
+      </svg>
+      <input type="range" aria-label="音量" min="0" max="100" value="30" />
+      <output>30</output>
+    </label>
+    <div role="status"></div>
+  </div>
+</div>
+
+<script>
+  import { setMusic, setMusicSeason, setMusicVolume } from '../scripts/music';
+  import type { Track } from '../scripts/music';
+
+  const box = document.querySelector<HTMLElement>('.music-box')!;
+  const main = box.querySelector<HTMLButtonElement>('[data-music]')!;
+  const arrow = box.querySelector<HTMLButtonElement>('[aria-controls]')!;
+  const panel = box.querySelector<HTMLElement>('#music-list')!;
+  const tracks = panel.querySelectorAll<HTMLButtonElement>('[data-track]');
+  const slider = panel.querySelector('input')!;
+  const status = panel.querySelector<HTMLElement>('[role=status]')!;
+  let selected = tracks[0];
+  let playing = false;
+
+  function openPanel(open: boolean) {
+    panel.hidden = !open;
+    arrow.setAttribute('aria-expanded', String(open));
+  }
+
+  function update() {
+    for (const button of [main, ...tracks]) {
+      const target = button === main ? selected : button;
+      const on = target === selected && playing;
+      button.setAttribute('aria-pressed', String(on));
+      button.title = (on ? '暫停' : '播放') + target.dataset.name;
+      button.setAttribute('aria-label', button.title);
+    }
+    for (const track of tracks) track.setAttribute('aria-current', String(track === selected));
+  }
+
+  async function toggle(track: HTMLButtonElement) {
+    playing = track !== selected || !playing;
+    selected = track;
+    status.textContent = '';
+    update();
+    try {
+      await setMusic(playing, selected.dataset.track as Track);
+    } catch {
+      playing = false;
+      update();
+      status.textContent = '播放失敗，請再試一次。';
+      openPanel(true);
+    }
+  }
+
+  main.onclick = () => toggle(selected);
+  for (const track of tracks) track.onclick = () => toggle(track);
+  slider.oninput = () => {
+    panel.querySelector('output')!.value = slider.value;
+    slider.style.setProperty('--level', slider.value + '%');
+    setMusicVolume(slider.valueAsNumber / 100);
+  };
+  arrow.onclick = () => openPanel(panel.hidden);
+  for (const type of ['click', 'focusin']) {
+    document.addEventListener(type, (e) => {
+      if (!box.contains(e.target as Node)) openPanel(false);
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) {
+      openPanel(false);
+      arrow.focus();
+    }
+  });
+  document.addEventListener('astro:before-swap', () => openPanel(false));
+  window.addEventListener('seasonchange', (e) => setMusicSeason((e as CustomEvent<string>).detail));
+  setMusicSeason(document.documentElement.dataset.season || 'winter');
+  update();
+</script>
+
+<style>
+  .music-box {
+    display: flex;
+    align-items: center;
+    position: relative;
+    flex: none;
+    color: #fff6df;
+    filter: drop-shadow(0 2px 1px #070e2255);
+  }
+  button {
+    cursor: pointer;
+    color: inherit;
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  [data-music] {
+    width: 52px;
+    height: 40px;
+    gap: 7px;
+  }
+  [aria-controls] {
+    width: 28px;
+    height: 40px;
+  }
+  [aria-expanded='true'] {
+    transform: rotate(180deg);
+  }
+  button:hover,
+  [aria-expanded='true'],
+  [aria-pressed='true'],
+  [aria-current='true'] {
+    color: var(--gold);
+  }
+  .bars {
+    display: flex;
+    align-items: end;
+    gap: 2px;
+    height: 16px;
+  }
+  i {
+    width: 3px;
+    height: 6px;
+    background: currentColor;
+    transform-origin: bottom;
+  }
+  i:nth-child(2) {
+    height: 14px;
+  }
+  i:nth-child(3) {
+    height: 9px;
+  }
+  i:nth-child(4) {
+    height: 12px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [aria-pressed='true'] i {
+      height: 16px;
+      animation: meter 0.72s steps(5) infinite alternate;
+    }
+    i:nth-child(2) {
+      animation-delay: -0.5s;
+    }
+    i:nth-child(3) {
+      animation-delay: -0.8s;
+    }
+    i:nth-child(4) {
+      animation-delay: -0.3s;
+    }
+    @keyframes meter {
+      from {
+        transform: scaleY(0.25);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+  }
+
+  #music-list {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    z-index: 30;
+    width: min(262px, 100vw - 84px);
+    padding: 15px 16px 9px;
+    color: var(--text);
+    background: linear-gradient(#172441, var(--bg));
+    border: 1px solid #c6a672;
+    outline: 2px solid #080f20;
+    box-shadow:
+      inset 0 0 0 3px #0d1528,
+      inset 0 0 0 4px #f5d9a62e,
+      0 14px 30px #02061188;
+    text-align: left;
+    line-height: 1.4;
+  }
+  @media (max-width: 480px) {
+    #music-list {
+      right: -56px;
+    }
+  }
+  .music-heading,
+  label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--gold);
+  }
+  .music-heading {
+    font: 16px/1.25 var(--pixel);
+    letter-spacing: 0.08em;
+    margin-bottom: 9px;
+  }
+  .music-heading::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: #f5d9a642;
+  }
+  .track {
+    padding: 3px 0 7px;
+  }
+  .track button {
+    justify-content: start;
+    width: 100%;
+    min-height: 28px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .symbol {
+    width: 16px;
+    display: grid;
+    place-items: center;
+    margin-right: 9px;
+  }
+  [aria-pressed='true'] .symbol::before {
+    content: '';
+    width: 4px;
+    height: 12px;
+    border-inline: 4px solid currentColor;
+    box-sizing: content-box;
+  }
+  [aria-pressed='true'] .symbol :global(svg) {
+    display: none;
+  }
+  small,
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 25px;
+    color: #b7c6e2;
+    font-size: 12px;
+  }
+  a:hover {
+    color: var(--gold);
+  }
+  label {
+    margin-top: 3px;
+    border-top: 1px solid #f5d9a630;
+    padding: 7px 0 0;
+  }
+  input {
+    appearance: none;
+    min-width: 0;
+    flex: 1;
+    height: 28px;
+    margin: 0;
+    cursor: pointer;
+    background: linear-gradient(to right, var(--gold) var(--level, 30%), #43506b var(--level, 30%)) center /
+      100% 4px no-repeat;
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 10px;
+    height: 14px;
+    background: var(--gold);
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+  input::-moz-range-thumb {
+    width: 10px;
+    height: 14px;
+    background: var(--gold);
+    border-radius: 0;
+    border: 2px solid var(--bg);
+  }
+  output {
+    text-align: right;
+    width: 28px;
+    font: 20px/1 var(--display);
+  }
+  [role='status'] {
+    color: #ffb2a9;
+    font-size: 13px;
+  }
+</style>

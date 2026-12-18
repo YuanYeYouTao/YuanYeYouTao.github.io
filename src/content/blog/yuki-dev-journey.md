@@ -2,6 +2,7 @@
 title: 從不知道什麼是 Agent，到 digital life 的探索
 description: 一個不會寫程式的數學系畢業生，用兩個月把 Yuki 從 QQ bot 做成有身份、記憶和自主意願的 Agent。Planner 加了又刪、聯網路由寫了又拆、參與門檻從 80 調到 0 又調回 80，最後寫成一個動力系統。
 pubDate: 2026-09-28
+cover: /art/cover.webp
 tags: [Yuki, AI Agent, 開發筆記]
 ---
 
@@ -20,7 +21,7 @@ tags: [Yuki, AI Agent, 開發筆記]
 - 歷史上累計新增約 53 萬行、刪掉約 22 萬行；加上還沒合併的 WebUI 和獨立的語義參與函式庫，前前後後寫過的大概有 **60 萬行**。
 - CI 裡有 1,400 多個測試，最初只有 36 個。
 
-[上一篇](/blog/introducing-yuki/)介紹了 Yuki 現在能做什麼，這篇寫的是它**怎麼變成現在這樣**。回頭把一百多個 PR 重讀一遍，真正的主線不是「加了哪些功能」，而是好幾條反覆來回的探索：很多東西加進去、證明走不通、再親手刪掉。
+[上一篇](https://github.com/YuanYeYouTao/YuanYeYouTao.github.io/blob/815ca20825bed0d3ed5c962fefcbf094526b8964/src/content/blog/introducing-yuki.md)介紹了 Yuki 現在能做什麼，這篇寫的是它**怎麼變成現在這樣**。回頭把一百多個 PR 重讀一遍，真正的主線不是「加了哪些功能」，而是好幾條反覆來回的探索：很多東西加進去、證明走不通、再親手刪掉。
 
 ## 先看時間
 

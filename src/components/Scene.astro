@@ -1,0 +1,386 @@
+---
+import Icon from './Icon.astro';
+const { latest } = Astro.props;
+---
+
+<section class="hero" aria-label="四季湖畔">
+  <div class="sky" role="img" aria-label="阿努莉絲與佩劍的旅人牽著手，望向遠山與湖畔的城堡。"></div>
+  <valley-weather>
+    <canvas aria-hidden="true"></canvas>
+  </valley-weather>
+  <div class="wrap scene-inner">
+    <div class="intro">
+      <p class="kicker">
+        <Icon name="sparkle" size={17} /> Developer &amp; Researcher
+      </p>
+      <h1>YuanYeYouTao</h1>
+      <p class="quote" lang="en">
+        How much can we leave unsaid?
+      </p>
+      <a class="action" data-start href={latest}>
+        <Icon name="play" size={17} />
+        <span>開始閱讀</span>
+      </a>
+    </div>
+    <div class="hud">
+      <button class="view" title="欣賞全景" aria-label="欣賞全景" data-view>
+        <Icon name="expand" size={19} />
+      </button>
+      <a class="descend" href="#journal" aria-label="前往冒險日誌">
+        <Icon name="down" size={27} />
+        <Icon name="down" size={27} />
+      </a>
+      <div class="weather" role="group" aria-label="切換季節">
+        <button data-prev-season aria-label="上一個季節">
+          <Icon name="forward" size={20} />
+        </button>
+        <button
+          class="season"
+          data-choose
+          aria-label="選擇季節"
+          aria-expanded="false"
+          aria-controls="seasons"
+        >
+          <svg width="21" height="21" viewBox="0 0 20 20" aria-hidden="true" shape-rendering="crispEdges">
+            <path
+              class="winter"
+              fill="#9ae5ff"
+              d="M9 0h2v3h2V1h2v2h-2v2h-2v4h4V7h2v2h3v2h-3v2h-2v-2h-4v4h2v2h-2v3H9v-3H7v-2h2v-4H5v2H3v-2H0V9h3V7h2v2h4V5H7V3h2zM5 1h2v2H5zm0 16h2v2H5zm8 0h2v2h-2zM1 5h2v2H1zm16 0h2v2h-2zM1 13h2v2H1zm16 0h2v2h-2z"
+            />
+            <g class="spring">
+              <path fill="#ffabbf" d="M8 1h4v2h2v4h4v2h2v3h-2v2h-4v4h-2v2H8v-2H6v-4H2v-2H0V9h2V7h4V3h2z" />
+              <path fill="#fff5bc" d="M8 8h4v5H8z" />
+            </g>
+            <g class="summer">
+              <path
+                fill="#ffcf51"
+                d="M9 0h2v3H9zm0 17h2v3H9zM0 9h3v2H0zm17 0h3v2h-3zM3 3h2v2H3zm12 0h2v2h-2zM3 15h2v2H3zm12 0h2v2h-2zM7 5h6v2h2v6h-2v2H7v-2H5V7h2z"
+              />
+              <path fill="#fff6ab" d="M7 7h4v2H9v2H7z" />
+            </g>
+            <path
+              class="autumn"
+              fill="#ff9759"
+              d="M9 0h2v3h2v5h2V6h4v3h-2v2h3v2h-4v2h-5v5H9v-5H4v-2H0v-2h3V9H1V6h4v2h2V3h2z"
+            />
+          </svg>
+          <span aria-live="polite" data-label></span>
+        </button>
+        <button data-next-season aria-label="下一個季節">
+          <Icon name="forward" size={20} />
+        </button>
+        <div id="seasons" hidden>
+          {[
+            ['auto', '跟隨日期'],
+            ['spring', '春 · 花信'],
+            ['summer', '夏 · 晴空'],
+            ['autumn', '秋 · 夕照'],
+            ['winter', '冬 · 極光'],
+          ].map(([key, label]) => (
+            <button data-choice={key}>{label}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<dialog aria-label="湖畔全景">
+  <div class="panorama"></div>
+  <button aria-label="關閉全景" data-close>
+    <Icon name="close" size={23} />
+  </button>
+</dialog>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const start = document.querySelector<HTMLAnchorElement>('[data-start]');
+    if (!start) return;
+    try {
+      const chapter = localStorage.getItem('bookmark:' + start.pathname);
+      if (chapter) {
+        start.hash = chapter;
+        start.querySelector('span')!.textContent = '繼續閱讀';
+      }
+    } catch {
+      /* Keep the ordinary link when storage is disabled. */
+    }
+  });
+</script>
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    background: #060e29;
+  }
+  .sky,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .sky {
+    background: var(--scene) center 48% / cover no-repeat;
+  }
+  .sky::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, #0309199e, transparent 24%, transparent 73%, #070d21ab 95%, var(--bg)),
+      linear-gradient(90deg, #04081c59 0%, #070f292a 38%, transparent 60%);
+  }
+  :global([data-season='summer']) .sky::after {
+    background:
+      linear-gradient(180deg, #061433b8, transparent 28%, transparent 72%, var(--bg)),
+      linear-gradient(90deg, #050e29a8 0%, #0916306b 38%, transparent 58%);
+  }
+  .scene-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: clamp(518px, 40vw, 920px);
+    padding-top: 12px;
+  }
+  .intro {
+    position: relative;
+    text-shadow: 0 2px 7px #040d25;
+  }
+  .kicker {
+    color: var(--gold);
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font: 20px/1 var(--display);
+    margin: 0 0 13px;
+  }
+  .kicker::after {
+    content: '';
+    height: 1px;
+    width: 56px;
+    background: linear-gradient(90deg, #e4b96c, transparent);
+  }
+  h1 {
+    color: #fff5d6;
+    font: 400 clamp(78px, 7.6vw, 160px)/0.93 var(--display);
+    margin: 0 0 13px -0.015em;
+    letter-spacing: 0.004em;
+    text-shadow:
+      0 0.035em #a97544,
+      0.038em 0.068em 0 #0b1229,
+      0 0.03em 24px #0a132657;
+  }
+  .quote {
+    font: italic 400 clamp(24px, 2.16vw, 40px)/1.2 var(--serif);
+    margin: 0;
+    color: #fff8e9;
+  }
+  .action {
+    margin-top: 34px;
+  }
+  .hud {
+    position: absolute;
+    bottom: 27px;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .weather,
+  .view {
+    background: #07132bca;
+    box-shadow:
+      inset 0 0 0 1px #cedeef59,
+      0 2px 5px #040b244d;
+    border-radius: 4px;
+  }
+  .weather {
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+  .hud button,
+  .descend,
+  [data-close] {
+    display: grid;
+    place-items: center;
+    color: var(--cream);
+    width: 40px;
+    height: 40px;
+  }
+  .hud button:hover,
+  .descend:hover,
+  [data-close]:hover {
+    color: var(--gold);
+    background: #34456d55;
+  }
+  .hud [data-prev-season] :global(svg) {
+    transform: rotate(180deg);
+  }
+  .hud .season {
+    width: 104px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    font: 20px/1 var(--display);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  :where(.season svg) > * {
+    display: none;
+  }
+  :global([data-season='winter']) .winter,
+  :global([data-season='autumn']) .autumn,
+  :global([data-season='spring']) .spring,
+  :global([data-season='summer']) .summer {
+    display: block;
+  }
+  #seasons {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    right: 0;
+    width: 100%;
+    background: #0a1329f7;
+    border: 1px solid #ac966c;
+    padding: 5px 0;
+  }
+  #seasons button {
+    width: 100%;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+  }
+  #seasons [aria-pressed='true'] {
+    color: var(--gold);
+    background: #ebbb5919;
+  }
+  .descend {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--gold);
+    animation: point 2.6s ease-in-out infinite;
+  }
+  .descend :global(svg + svg) {
+    margin-top: -20px;
+    opacity: 0.54;
+  }
+  @keyframes point {
+    50% {
+      translate: 0 5px;
+    }
+  }
+  dialog {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    background: #040818;
+  }
+  dialog::backdrop {
+    background: #040818;
+  }
+  .panorama {
+    width: 100%;
+    height: 100%;
+    background: var(--scene) center/contain no-repeat;
+  }
+  [data-close] {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: #0a112baf;
+  }
+  @media (min-width: 2300px) {
+    .scene-inner {
+      height: 38vw;
+    }
+  }
+  @media (min-width: 761px) and (max-width: 1150px) {
+    .scene-inner {
+      height: clamp(455px, 47vw, 518px);
+    }
+    .sky {
+      background-position: 62% 50%;
+    }
+    h1 {
+      font-size: 8.35vw;
+    }
+    .kicker {
+      font-size: 18px;
+    }
+    .hud {
+      bottom: 20px;
+    }
+  }
+  @media (max-width: 760px) {
+    .scene-inner {
+      height: clamp(606px, 92vw, 680px);
+      display: block;
+      padding-top: 104px;
+    }
+    .sky {
+      top: auto;
+      height: 75%;
+      background-position: 80% bottom;
+      mask-image: linear-gradient(transparent, black 26%);
+    }
+    .sky::after,
+    :global([data-season='summer']) .sky::after {
+      background: linear-gradient(180deg, #06102b66, transparent 40%, transparent 75%, var(--bg) 100%);
+    }
+    .hero {
+      background: radial-gradient(ellipse at 55% 50%, #244179, transparent 76%), #060c21;
+    }
+    h1 {
+      font-size: clamp(52px, 14vw, 83px);
+      margin: 0 auto 7px;
+    }
+    .intro {
+      text-align: center;
+    }
+    .kicker {
+      font-size: 16px;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 10px;
+      letter-spacing: 0.13em;
+    }
+    .kicker::after {
+      width: 12px;
+      height: 12px;
+      background: var(--gold);
+      clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    }
+    .kicker :global(svg) {
+      width: 12px;
+    }
+    .quote {
+      font-size: clamp(20px, 5vw, 25px);
+    }
+    .action {
+      margin-top: 21px;
+      min-height: 42px;
+      font-size: 15px;
+      padding: 0 22px;
+    }
+    .hud {
+      bottom: 14px;
+    }
+    .descend {
+      display: none;
+    }
+  }
+  @media (max-width: 540px) {
+    .sky {
+      height: 65%;
+      background-position: 81% bottom;
+    }
+  }
+</style>

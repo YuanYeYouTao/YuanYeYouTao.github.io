@@ -1,5 +1,8 @@
 ---
+import '@fontsource/jersey-10/latin-400.css';
+import '@fontsource/crimson-pro/latin-400-italic.css';
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
@@ -7,12 +10,14 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 interface Props {
   title?: string;
   description?: string;
-  article?: { published: Date; modified?: Date; tags?: string[] };
+  article?: { published: Date; modified?: Date; tags: string[]; cover?: string };
 }
 const { title, description = SITE_DESCRIPTION, article } = Astro.props;
-const fullTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
+const fullTitle = title ? title + ' · ' + SITE_TITLE : SITE_TITLE;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const home = Astro.url.pathname === '/';
 ---
+
 <!doctype html>
 <html lang="zh-Hant">
   <head>
@@ -29,31 +34,33 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:image" content={new URL(article?.cover || '/art/spring.webp', Astro.site)} />
     <meta property="og:locale" content="zh_TW" />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     {article && <meta property="article:published_time" content={article.published.toISOString()} />}
     {article?.modified && <meta property="article:modified_time" content={article.modified.toISOString()} />}
-    {article?.tags?.map((t) => <meta property="article:tag" content={t} />)}
-    <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=JetBrains+Mono&display=swap" rel="stylesheet" />
+    {article?.tags.map((t) => (
+      <meta property="article:tag" content={t} />
+    ))}
+    <meta name="theme-color" content="#080e1e" />
     <script is:inline>
-      (() => {
-        let t = null;
-        try { t = localStorage.getItem('theme'); } catch (e) {}
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = t;
-      })();
+      window.currentSeason = () =>
+        ['winter', 'spring', 'summer', 'autumn'][Math.floor(((new Date().getMonth() + 1) % 12) / 3)];
+      document.documentElement.dataset.season = window.currentSeason();
     </script>
+    <ClientRouter />
   </head>
-  <body>
-    <a class="skip-link" href="#main">跳到主要內容</a>
+  <body class:list={{ home }}>
+    <a class="skip" href="#main">
+      跳到主要內容
+    </a>
     <Header />
     <main id="main">
       <slot />
     </main>
     <Footer />
+    <script>
+      import '../scripts/seasons';
+    </script>
   </body>
 </html>

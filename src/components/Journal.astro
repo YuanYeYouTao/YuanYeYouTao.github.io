@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Title from './Title.astro';
+import PostList from './PostList.astro';
+import { getPosts, getTags, tagHref } from '../utils';
+const { tag } = Astro.props;
+const all = await getPosts();
+const view = tag ? all.filter((p) => p.data.tags.includes(tag)) : all;
+---
+
+<Base title={tag ? tag + ' · 冒險日誌' : '冒險日誌'}>
+  <Title title={tag || '冒險日誌'} label="Journal" />
+  <div class="wrap">
+    <nav class="topic-list" aria-label="依標籤篩選">
+      <a class="tag" href="/blog/" aria-current={!tag ? 'page' : undefined}>
+        全部 <small>{all.length}</small>
+      </a>
+      {getTags(all).map(([key, count]) => (
+        <a class="tag" href={tagHref(key)} aria-current={tag === key ? 'page' : undefined}>
+          {key} <small>{count}</small>
+        </a>
+      ))}
+    </nav>
+    <PostList posts={view} />
+  </div>
+</Base>
+<style>
+  .tag {
+    font-size: 15px;
+    padding: 5px 14px;
+  }
+  small {
+    font: 18px var(--display);
+    margin-left: 5px;
+  }
+</style>

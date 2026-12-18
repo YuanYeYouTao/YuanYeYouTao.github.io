@@ -1,31 +1,195 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-interface Props { posts: CollectionEntry<'blog'>[]; }
+import Icon from './Icon.astro';
+import { readingMinutes, tagHref } from '../utils';
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
 const { posts } = Astro.props;
-const fmt = (d: Date) => d.toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
 ---
-<ul>
-  {posts.map((post) => (
-    <li>
-      <a href={`/blog/${post.id}/`}>
-        <time datetime={post.data.pubDate.toISOString()}>{fmt(post.data.pubDate)}</time>
-        <div>
-          <h3>{post.data.title}</h3>
-          <p>{post.data.description}</p>
+
+<div class="entries">
+  {posts.map(({ id, data, body }) => (
+    <article class:list={{ illustrated: data.cover }}>
+      {data.cover && (
+        <div class="picture">
+          <img src={data.cover} width="1200" height="675" alt="" loading="lazy" />
         </div>
-      </a>
-    </li>
+      )}
+      <div class="summary">
+        <div class="meta">
+          <time datetime={data.pubDate.toISOString()}>
+            {data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.')}
+          </time>
+          <span>約 {readingMinutes(body)} 分鐘閱讀</span>
+        </div>
+        <h3>
+          <a href={'/blog/' + id + '/'}>{data.title}</a>
+        </h3>
+        <p>{data.description}</p>
+        <div class="tags">
+          {data.tags.map((tag) => (
+            <a href={tagHref(tag)} class="tag">
+              {tag}
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="read" aria-hidden="true">
+        <Icon name="forward" size={21} />
+      </div>
+    </article>
   ))}
-</ul>
+</div>
 <style>
-  ul { list-style: none; padding: 0; margin: 0; }
-  li { border-bottom: 1px solid var(--line); }
-  li:first-child { border-top: 1px solid var(--line); }
-  a { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 20px 4px; color: var(--text); }
-  a:hover { text-decoration: none; }
-  a:hover h3 { color: var(--accent); }
-  time { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; padding-top: 3px; }
-  h3 { margin: 0 0 4px; font-size: 1.15rem; transition: color 0.15s; }
-  p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-  @media (max-width: 560px) { a { grid-template-columns: 1fr; gap: 4px; } }
+  .entries {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  article {
+    display: grid;
+    align-items: center;
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(22px, 2.5vw, 42px);
+    padding: 25px 30px;
+    background: linear-gradient(105deg, #121f39, #0d172c);
+    border: 1px solid #2b3c58;
+    transition: border-color 0.2s;
+  }
+  article.illustrated {
+    grid-template-columns: 33% minmax(0, 1fr) auto;
+    padding: 0 26px 0 0;
+  }
+  article::before,
+  article::after {
+    position: absolute;
+    content: '';
+    z-index: 1;
+    width: 10px;
+    height: 10px;
+    border: solid #e4b979;
+    pointer-events: none;
+  }
+  article::before {
+    top: -1px;
+    left: -1px;
+    border-width: 2px 0 0 2px;
+  }
+  article::after {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 2px 2px 0;
+  }
+  article:hover {
+    border-color: #ac966c;
+  }
+  .picture {
+    height: 100%;
+    position: relative;
+    min-height: 190px;
+  }
+  img {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+  .summary {
+    min-width: 0;
+  }
+  .illustrated .summary {
+    padding: 23px 0;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  time {
+    font: 20px/1 var(--display);
+    color: var(--gold);
+    letter-spacing: 0.08em;
+  }
+  .meta span::before {
+    content: '';
+    display: inline-block;
+    background: #8391ab;
+    height: 3px;
+    width: 3px;
+    transform: rotate(45deg);
+    margin: 0 13px 3px 0;
+  }
+  h3 {
+    margin: 9px 0 8px;
+    font-size: clamp(19px, 1.72vw, 26px);
+    font-weight: 650;
+    letter-spacing: 0.01em;
+  }
+  h3 a:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  h3 a:focus-visible,
+  article:hover h3 a {
+    color: var(--gold);
+  }
+  p {
+    color: #b1bfd8;
+    font-size: 15px;
+    line-height: 1.75;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .tags {
+    display: flex;
+    gap: 9px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+  }
+  .tags a {
+    position: relative;
+    z-index: 2;
+  }
+  .read {
+    color: #cbaf78;
+  }
+  @media (max-width: 940px) {
+    article.illustrated {
+      grid-template-columns: 35% minmax(0, 1fr);
+      padding-right: 19px;
+      gap: 20px;
+    }
+    .read {
+      display: none;
+    }
+    p {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 700px) {
+    article,
+    article.illustrated {
+      display: block;
+      padding: 0;
+    }
+    .picture {
+      width: 100%;
+      min-height: 0;
+      height: auto;
+      aspect-ratio: 16/8.4;
+    }
+    .summary,
+    .illustrated .summary {
+      padding: 20px;
+    }
+  }
 </style>

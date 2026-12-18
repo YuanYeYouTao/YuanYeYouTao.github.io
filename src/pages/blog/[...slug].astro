@@ -1,7 +1,9 @@
 ---
 import { render } from 'astro:content';
 import 'katex/dist/katex.min.css';
+import '../../styles/prose.css';
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
 import { getPosts, readingMinutes, tagHref } from '../../utils';
 
 export async function getStaticPaths() {
@@ -11,95 +13,137 @@ export async function getStaticPaths() {
     props: { post, prev: posts[i + 1], next: posts[i - 1] },
   }));
 }
-
 const { post, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
-const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
-const minutes = readingMinutes(post.body);
-const fmt = (d: Date) => d.toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });
+const toc = headings.filter((h) => h.depth === 2);
+const { title, description, pubDate, updatedDate, tags, cover } = post.data;
+const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
 ---
+
 <Base
-  title={post.data.title}
-  description={post.data.description}
-  article={{ published: post.data.pubDate, modified: post.data.updatedDate, tags: post.data.tags }}
+  title={title}
+  description={description}
+  article={{ published: pubDate, modified: updatedDate, tags, cover }}
 >
-  <article class="container">
-    <header>
-      <a class="back" href="/blog/">← 所有文章</a>
-      <h1>{post.data.title}</h1>
-      <div class="meta">
-        <time datetime={post.data.pubDate.toISOString()}>{fmt(post.data.pubDate)}</time>
-        {post.data.updatedDate && <span>· 更新於 {fmt(post.data.updatedDate)}</span>}
-        <span>· 約 {minutes} 分鐘</span>
-        {post.data.tags.map((t) => <a class="tag" href={tagHref(t)}>{t}</a>)}
+  <article id="story">
+    <header class="story-head" style={cover && { '--cover': 'url(' + cover + ')' }}>
+      <div class="wrap">
+        <a class="overline" href="/blog/">
+          <Icon name="book" size={24} /> Journal
+        </a>
+        <h1>{title}</h1>
+        <div class="meta">
+          <time datetime={pubDate.toISOString()}>{fmt(pubDate)}</time>
+          {updatedDate && <span>更新於 {fmt(updatedDate)}</span>}
+          <span>約 {readingMinutes(post.body)} 分鐘閱讀</span>
+          <span class="story-tags" style="display:flex;gap:9px;flex-wrap:wrap">
+            {tags.map((t) => (
+              <a class="tag" href={tagHref(t)}>
+                {t}
+              </a>
+            ))}
+          </span>
+        </div>
       </div>
     </header>
-    {toc.length >= 3 && (
-      <details class="toc" open>
-        <summary>目錄</summary>
-        <ol>
-          {toc.map((h) => (
-            <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
-          ))}
-        </ol>
-      </details>
-    )}
-    <div class="prose">
-      <Content />
+    <div class:list={['wrap', 'paper', { 'has-toc': toc.length > 1 }]}>
+      {toc.length > 1 && (
+        <aside class="toc">
+          <button class="toggle" aria-expanded="false" aria-controls="contents">
+            <Icon name="book" size={20} />
+            文章目錄 <Icon name="down" size={18} />
+          </button>
+          <div class="toc-title">
+            <Icon name="book" size={21} />
+            文章目錄
+          </div>
+          <nav id="contents" aria-label="文章目錄">
+            {toc.map((h) => (
+              <a href={'#' + h.slug}>{h.text}</a>
+            ))}
+          </nav>
+        </aside>
+      )}
+      <div class="prose">
+        <Content />
+      </div>
+      <nav class="pager" aria-label="日誌導覽">
+        {prev && <a href={'/blog/' + prev.id + '/'}>← {prev.data.title}</a>}
+        <a href="/blog/">
+          <Icon name="book" /> 所有文章
+        </a>
+        {next && <a href={'/blog/' + next.id + '/'}>{next.data.title} →</a>}
+      </nav>
+      <progress class="reading-progress" max="1" value="0" aria-label="閱讀進度"></progress>
+      <a class="top" aria-label="回到文章開頭" href="#main" hidden>
+        <Icon name="down" size={22} />
+      </a>
     </div>
-    <nav class="pager" aria-label="上一篇與下一篇">
-      {prev ? <a href={`/blog/${prev.id}/`}><small>上一篇</small>{prev.data.title}</a> : <span></span>}
-      {next ? <a class="next" href={`/blog/${next.id}/`}><small>下一篇</small>{next.data.title}</a> : <span></span>}
-    </nav>
   </article>
 </Base>
-
 <script>
-  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'copy';
-    btn.textContent = '複製';
-    btn.addEventListener('click', async () => {
+  document.addEventListener('astro:page-load', () => {
+    const story = document.getElementById('story');
+    if (!story) return;
+    const bar = story.querySelector('progress')!;
+    const up = story.querySelector<HTMLAnchorElement>('.top')!;
+    const menu = story.querySelector<HTMLButtonElement>('.toggle');
+    const links = [...story.querySelectorAll<HTMLAnchorElement>('#contents a')];
+    const sections = [...story.querySelectorAll<HTMLElement>('.prose h2[id]')];
+    const toggle = (on: boolean) => menu?.setAttribute('aria-expanded', String(on));
+    menu?.addEventListener('click', () => toggle(menu.getAttribute('aria-expanded') !== 'true'));
+    links.forEach((link) => link.addEventListener('click', () => toggle(false)));
+    let active = -1;
+    const key = 'bookmark:' + location.pathname;
+    function remember(anchor?: string) {
       try {
-        await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText);
-        btn.textContent = '已複製';
+        if (anchor) localStorage.setItem(key, anchor);
+        else localStorage.removeItem(key);
       } catch {
-        btn.textContent = '複製失敗';
+        /* Private browsing can disallow storage. */
       }
-      setTimeout(() => (btn.textContent = '複製'), 1500);
-    });
-    const wrap = document.createElement('div');
-    wrap.className = 'code-wrap';
-    pre.replaceWith(wrap);
-    wrap.append(pre, btn);
-  }
+    }
+    let finished = false;
+    function progress() {
+      const height = story!.getBoundingClientRect().bottom + scrollY - innerHeight;
+      bar.value = scrollY / Math.max(1, height);
+      up.hidden = scrollY < innerHeight * 0.8;
+      if (!finished && bar.value >= 1) {
+        finished = true;
+        remember();
+      }
+      const index = sections.filter((h) => h.getBoundingClientRect().top < innerHeight * 0.25).length - 1;
+      if (index !== active) {
+        links[active]?.removeAttribute('aria-current');
+        links[index]?.setAttribute('aria-current', 'location');
+        active = index;
+        if (!finished && sections[index]) remember(sections[index].id);
+      }
+    }
+    const controller = new AbortController();
+    for (const type of ['resize', 'scroll'])
+      window.addEventListener(type, progress, { passive: true, signal: controller.signal });
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
+    progress();
+
+    for (const pre of story.querySelectorAll('pre')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy';
+      btn.textContent = '複製';
+      btn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          btn.textContent = '已複製';
+        } catch {
+          btn.textContent = '複製失敗';
+        }
+        setTimeout(() => (btn.textContent = '複製'), 1500);
+      };
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-wrap';
+      pre.replaceWith(wrapper);
+      wrapper.append(pre, btn);
+    }
+  });
 </script>
-
-<style>
-  header { padding: 56px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
-  .back { font-size: 0.9rem; color: var(--muted); }
-  h1 { font-size: clamp(1.8rem, 5vw, 2.4rem); margin: 12px 0 14px; }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 0.92rem; padding-bottom: 20px; }
-  .meta .tag:hover { text-decoration: none; filter: brightness(0.95); }
-
-  .toc {
-    margin: 28px 0 8px; padding: 14px 20px; border: 1px solid var(--line);
-    border-radius: 12px; background: var(--bg-soft); font-size: 0.95rem;
-  }
-  .toc summary { cursor: pointer; font-weight: 500; color: var(--muted); }
-  .toc ol { list-style: none; margin: 10px 0 2px; padding: 0; }
-  .toc li { margin: 4px 0; line-height: 1.6; }
-  .toc li.d3 { padding-left: 1.2em; font-size: 0.92rem; }
-  .toc a { color: var(--text); }
-  .toc a:hover { color: var(--accent); }
-
-  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 0.95rem; }
-  .pager a { display: flex; flex-direction: column; gap: 2px; line-height: 1.5; }
-  .pager a.next { text-align: right; grid-column: 2; }
-  .pager small { color: var(--muted); font-size: 0.8rem; }
-  @media (max-width: 560px) {
-    .pager { grid-template-columns: 1fr; }
-    .pager a.next { grid-column: 1; }
-  }
-</style>

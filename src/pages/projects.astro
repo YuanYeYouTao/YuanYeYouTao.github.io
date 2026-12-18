@@ -1,21 +1,38 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import { projects } from '../data/projects';
+import Icon from '../components/Icon.astro';
+import Title from '../components/Title.astro';
 import { GITHUB } from '../consts';
 ---
-<Base title="專案" description="YuanYeYouTao 的開源專案">
-  <section class="container wide head">
-    <h1>專案</h1>
-    <p>我寫過、正在寫、或參與過的東西。更多請看 <a href={GITHUB}>GitHub</a>。</p>
-  </section>
-  <section class="container wide grid">
-    {projects.map((p) => <ProjectCard project={p} />)}
+
+<Base title="Yuki" description="一個會記得人、在不同對話之間接著做事的開源 AI Agent。">
+  <Title title="Yuki" label="Project" />
+  <section class="wrap spread">
+    <div class="copy">
+      <h2>從一個會記得人的 QQ bot 開始</h2>
+      <p>
+        最初，我只想讓群裡的 bot
+        記得昨天聊過什麼。可是在一個幾十人的群裡，光是判斷現在該不該接話，就夠我琢磨很久。
+      </p>
+      <p>
+        現在，Yuki 可以在 QQ、Telegram 和飛書裡跟人聊天，也有自己的 Linux 工作區。我常讓她找 Claude 和 Codex
+        一起做事，再把結果帶回原來的對話。
+      </p>
+      <h2>我還在試的一件事</h2>
+      <p>
+        假如一個人和 Yuki
+        一起工作了一年，他還需要花多少時間解釋自己的習慣？我希望她越來越懂得怎麼接手，也越來越知道什麼時候該停下來問我。
+      </p>
+      <a class="action" href={GITHUB + '/Yuki'}>
+        <Icon name="github" size={20} />
+        查看原始碼
+      </a>
+    </div>
+    <aside>
+      <img src="/art/cover.webp" width="1200" height="675" alt="燭光下，阿努莉絲和書頁上的藍色光靈相望。" />
+      <a class="more" href="/blog/yuki-dev-journey/">
+        <Icon name="book" size={24} />讀 Yuki 的開發日誌 <Icon name="arrow" size={17} />
+      </a>
+    </aside>
   </section>
 </Base>
-<style>
-  .head { padding: 64px 0 28px; }
-  h1 { font-size: 2.4rem; margin: 0 0 8px; }
-  .head p { color: var(--muted); margin: 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
-</style>
