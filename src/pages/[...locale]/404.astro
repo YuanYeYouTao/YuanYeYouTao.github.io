@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import Title from '../../components/Title.astro';
+import Icon from '../../components/Icon.astro';
+import { locales, isEnglish, localPath } from '../../i18n';
+
+export const getStaticPaths = locales;
+const en = isEnglish(Astro.url);
+---
+
+<Base title={en ? 'Page not found' : '找不到頁面'}>
+  <Title title={en ? 'A wrong turn' : '走錯岔路了'} label="404" />
+  <div class="wrap">
+    <p>
+      {en ? 'There’s no page here. Follow the firelight back to the lake.' : '找不到這一頁。回營火旁看看吧。'}
+    </p>
+    <a class="action" href={localPath('/', en)}>
+      <Icon name="play" size={16} />
+      {en ? 'Back home' : '回到首頁'}
+    </a>
+  </div>
+</Base>
+<style>
+  p {
+    margin: 16px 0 24px;
+  }
+</style>

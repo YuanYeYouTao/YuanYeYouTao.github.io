@@ -5,37 +5,44 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { alternatePath, basePath, isEnglish, localPath, siteText } from '../i18n';
+const en = isEnglish(Astro.url);
+const site = siteText(en);
 
 interface Props {
   title?: string;
   description?: string;
-  article?: { published: Date; modified?: Date; tags: string[]; cover?: string };
+  article?: { author?: string; published: Date; modified?: Date; tags: string[]; cover?: string };
 }
-const { title, description = SITE_DESCRIPTION, article } = Astro.props;
-const fullTitle = title ? title + ' · ' + SITE_TITLE : SITE_TITLE;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const home = Astro.url.pathname === '/';
+const { title, description = site.description, article } = Astro.props;
+const fullTitle = title ? title + ' · ' + site.name : site.name;
+const canonical = new URL(Astro.url.pathname === '/404/' ? '/404.html' : Astro.url.pathname, Astro.site);
+const home = basePath(Astro.url) === '/';
+const other = new URL(alternatePath(Astro.url), Astro.site);
 ---
 
 <!doctype html>
-<html lang="zh-Hant">
+<html lang={site.lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="zh-Hant" href={en ? other : canonical} />
+    <link rel="alternate" hreflang="en" href={en ? canonical : other} />
+    <link rel="alternate" hreflang="x-default" href={en ? other : canonical} />
+    {article?.author && <meta name="author" content={article.author} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href={localPath('/rss.xml', en)} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
-    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:site_name" content={site.name} />
     <meta property="og:image" content={new URL(article?.cover || '/art/spring.webp', Astro.site)} />
-    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:locale" content={site.locale} />
     <meta name="twitter:card" content="summary_large_image" />
     {article && <meta property="article:published_time" content={article.published.toISOString()} />}
     {article?.modified && <meta property="article:modified_time" content={article.modified.toISOString()} />}
@@ -62,7 +69,7 @@ const home = Astro.url.pathname === '/';
   </head>
   <body class:list={{ home }}>
     <a class="skip" href="#main">
-      跳到主要內容
+      {en ? 'Skip to content' : '跳到主要內容'}
     </a>
     <Header />
     <main id="main">

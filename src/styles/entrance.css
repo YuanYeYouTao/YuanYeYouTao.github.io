@@ -174,6 +174,13 @@
 .hero .destinations .lit small {
   color: var(--gold);
 }
+.hero:lang(en) .destinations a {
+  grid-template-columns: auto;
+  letter-spacing: 0.045em;
+}
+.hero:lang(en) .destinations a span {
+  font: 1.45em/1 var(--display);
+}
 .hero .pointer {
   left: 0;
   top: var(--row, 24px);
@@ -212,6 +219,17 @@
 .hero .controls button:hover,
 .hero .descend:hover {
   color: var(--gold);
+}
+.hero:lang(en) .controls button {
+  font: 1.3em/1 var(--display);
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+}
+/* Match the advance of Jersey 10's zero while the pixel font loads. */
+.hero .signature h1,
+.hero:lang(en) .destinations a span,
+.hero:lang(en) .controls button {
+  font-size-adjust: ch-width 0.375;
 }
 .hero .weather {
   display: flex;
@@ -423,6 +441,9 @@
     gap: clamp(9px, 2.6vw, 30px);
     font-size: clamp(15px, 4vw, 24px);
   }
+  .hero:lang(en) .destinations:has([data-start]:not([hidden])) {
+    font-size: min(4vw, 24px);
+  }
 }
 @media (max-height: 700px) and (max-width: 720px) and (max-aspect-ratio: 11/10) {
   .hero .intro {
@@ -529,6 +550,12 @@
   justify-content: start;
   gap: 12px;
 }
+.hero:lang(en) #seasons {
+  width: 226px;
+}
+.hero:lang(en) #seasons button {
+  font-size: 20px;
+}
 .hero #seasons button:hover,
 .hero #seasons button:focus-visible {
   background: #afcaff19;
@@ -570,9 +597,18 @@
   content: '← → 換季　·　';
   color: #fffbec;
 }
+.hero:lang(en) .restore {
+  letter-spacing: 0;
+}
+.hero:lang(en) .restore .gesture::before {
+  content: '← → Seasons  ·  ';
+}
 @media (pointer: coarse) {
   .hero .restore .gesture::before {
     content: '左右滑動換季　·　';
+  }
+  .hero:lang(en) .restore .gesture::before {
+    content: 'Swipe for seasons  ·  ';
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -639,10 +675,19 @@
     height: 48px;
   }
 }
+@media (max-width: 540px) {
+  .hero:lang(en) .descend {
+    display: none;
+  }
+}
 @media (max-width: 360px) and (orientation: portrait) {
   .hero .controls .view {
     font-size: 15px;
     gap: 5px;
+  }
+  .hero:lang(en) [data-choose] {
+    padding-inline: 3px;
+    font-size: 18px;
   }
   .hero .controls .weather button:not([data-choice]) {
     min-width: 37px;

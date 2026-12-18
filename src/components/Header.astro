@@ -2,37 +2,46 @@
 import Icon from './Icon.astro';
 import Music from './Music.astro';
 import { GITHUB } from '../consts';
+import Language from './Language.astro';
+import { basePath, localPath, isEnglish } from '../i18n';
+const en = isEnglish(Astro.url);
 const links = [
-  ['/', '首頁'],
-  ['/blog/', '日誌'],
-  ['/projects/', '作品'],
-  ['/about/', '關於'],
+  ['/', en ? 'Home' : '首頁'],
+  ['/blog/', en ? 'Journal' : '日誌'],
+  ['/projects/', en ? 'Portfolio' : '作品'],
+  ['/about/', en ? 'About' : '關於'],
 ];
-const path = Astro.url.pathname;
+const path = basePath(Astro.url);
 const current = (url: string) =>
   url === '/' ? path === '/' : path.startsWith(url) || (url === '/blog/' && path.startsWith('/tags/'));
 ---
 
 <header class="site-head">
   <div class="wrap">
-    <a href="/" class="brand" aria-label="遠野首頁">
+    <a href={localPath('/', en)} class="brand" aria-label={en ? 'Yuanye · Home' : '遠野首頁'}>
       <img src="/favicon.svg" alt="" width="38" height="38" />
-      遠野
+      {en ? 'Yuanye' : '遠野'}
     </a>
-    <nav aria-label="主選單" id="main-nav">
+    <nav aria-label={en ? 'Main navigation' : '主選單'} id="main-nav">
       {links.map(([url, label]) => (
-        <a href={url} aria-current={current(url) ? 'page' : undefined}>
+        <a href={localPath(url, en)} aria-current={current(url) ? 'page' : undefined}>
           {label}
         </a>
       ))}
     </nav>
     <div class="tools">
+      <Language />
       <Music />
       <span class="divider"></span>
       <a href={GITHUB} aria-label="GitHub" title="GitHub" class="external">
         <Icon name="github" size={23} />
       </a>
-      <button class="menu" aria-label="開關選單" aria-expanded="false" aria-controls="main-nav">
+      <button
+        class="menu"
+        aria-label={en ? 'Toggle navigation' : '開關選單'}
+        aria-expanded="false"
+        aria-controls="main-nav"
+      >
         <Icon name="menu" size={24} />
         <Icon name="close" size={24} />
       </button>
@@ -139,6 +148,7 @@ const current = (url: string) =>
     box-shadow: 0 0 9px #ffbe49a6;
   }
   .tools {
+    position: relative;
     gap: 16px;
     filter: drop-shadow(0 1px 3px #071125b0);
   }
@@ -153,7 +163,14 @@ const current = (url: string) =>
   .menu {
     display: none;
   }
-  @media (max-width: 720px) {
+  :global(html[lang='en']) .brand {
+    font: 36px/1 var(--display);
+    letter-spacing: 0.025em;
+  }
+  :global(html[lang='en']) nav a {
+    letter-spacing: 0.01em;
+  }
+  @media (max-width: 970px) {
     .wrap {
       height: 66px;
     }
@@ -208,6 +225,22 @@ const current = (url: string) =>
     }
   }
 
+  @media (max-width: 420px) {
+    .tools {
+      gap: 4px;
+    }
+    .divider {
+      display: none;
+    }
+    :global(html[lang='en']) .brand {
+      font-size: 28px;
+    }
+  }
+  @media (max-width: 360px) {
+    .external {
+      display: none;
+    }
+  }
   :global(.home) .site-head nav,
   :global(.home) .site-head .menu {
     display: none;

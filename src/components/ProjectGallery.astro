@@ -1,47 +1,53 @@
 ---
 import Icon from './Icon.astro';
+import { isEnglish } from '../i18n';
 import type { Example } from '../works';
 interface Props {
   examples: Example[];
   name: string;
 }
 const { examples, name } = Astro.props;
+const en = isEnglish(Astro.url);
 const [, file, alt] = examples[0];
 ---
 
 <project-gallery>
-  <button data-expand aria-haspopup="dialog" aria-label={'放大 ' + name + ' 的展示圖'}>
+  <button
+    data-expand
+    aria-haspopup="dialog"
+    aria-label={en ? 'Enlarge ' + name + ' preview' : '放大 ' + name + ' 的展示圖'}
+  >
     <img src={'/works/' + file} alt={alt} loading="lazy" decoding="async" />
     <span>
       <Icon name="expand" size={17} />
     </span>
   </button>
-  <div role="group" aria-label={name + ' 展示'}>
-    {examples.map(([title, file, alt], i) => (
+  <div role="group" aria-label={name + (en ? ' previews' : ' 展示')}>
+    {examples.map(([title, file, alt, motion], i) => (
       <button
         data-example={'/works/' + file}
         data-alt={alt}
-        data-motion={title.startsWith('播放') ? '' : undefined}
+        data-motion={motion ? '' : undefined}
         aria-pressed={i === 0}
       >
         <span>
-          {title.startsWith('播放') && <Icon name="play" size={12} />}
+          {motion && <Icon name="play" size={12} />}
           {title}
         </span>
-        {title.startsWith('播放') && <span class="stop">停止播放</span>}
+        {motion && <span class="stop">{en ? 'Stop' : '停止播放'}</span>}
       </button>
     ))}
   </div>
-  <dialog aria-label={name + ' 大圖'}>
+  <dialog aria-label={name + (en ? ' enlarged preview' : ' 大圖')}>
     <form method="dialog">
       <button type="button" data-original aria-pressed="false">
-        原始尺寸
+        {en ? 'Actual size' : '原始尺寸'}
       </button>
-      <button aria-label="關閉">
+      <button aria-label={en ? 'Close' : '關閉'}>
         <Icon name="close" size={23} />
       </button>
     </form>
-    <div class="viewport" tabindex="0" aria-label="檢視圖片"></div>
+    <div class="viewport" tabindex="0" aria-label={en ? 'Image viewer' : '檢視圖片'}></div>
   </dialog>
 </project-gallery>
 <script>

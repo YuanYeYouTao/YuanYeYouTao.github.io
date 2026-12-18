@@ -2,21 +2,24 @@
 import Base from '../layouts/Base.astro';
 import Title from './Title.astro';
 import PostList from './PostList.astro';
-import { getPosts, getTags, tagHref } from '../utils';
+import { getPosts, getTags } from '../utils';
+import { isEnglish, localPath, tagHref } from '../i18n';
 const { tag } = Astro.props;
-const all = await getPosts();
+const en = isEnglish(Astro.url);
+const title = en ? 'Journal' : '冒險日誌';
+const all = await getPosts(en);
 const view = tag ? all.filter((p) => p.data.tags.includes(tag)) : all;
 ---
 
-<Base title={tag ? tag + ' · 冒險日誌' : '冒險日誌'}>
-  <Title title={tag || '冒險日誌'} label="Journal" />
+<Base title={tag ? tag + ' · ' + title : title}>
+  <Title title={tag || title} label={en ? (tag ? 'Journal' : 'Field notes') : 'Journal'} />
   <div class="wrap">
-    <nav class="topic-list" aria-label="依標籤篩選">
-      <a class="tag" href="/blog/" aria-current={!tag ? 'page' : undefined}>
-        全部 <small>{all.length}</small>
+    <nav class="topic-list" aria-label={en ? 'Filter by tag' : '依標籤篩選'}>
+      <a class="tag" href={localPath('/blog/', en)} aria-current={!tag ? 'page' : undefined}>
+        {en ? 'All' : '全部'} <small>{all.length}</small>
       </a>
       {getTags(all).map(([key, count]) => (
-        <a class="tag" href={tagHref(key)} aria-current={tag === key ? 'page' : undefined}>
+        <a class="tag" href={tagHref(key, en)} aria-current={tag === key ? 'page' : undefined}>
           {key} <small>{count}</small>
         </a>
       ))}

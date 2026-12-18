@@ -1,0 +1,17 @@
+---
+import Journal from '../../../components/Journal.astro';
+import { getPosts, getTags } from '../../../utils';
+import { locales, tagSlug } from '../../../i18n';
+export async function getStaticPaths() {
+  return (
+    await Promise.all(
+      locales().map(async ({ params }) => {
+        const tags = getTags(await getPosts(params.locale === 'en'));
+        return tags.map(([tag]) => ({ params: { ...params, tag: tagSlug(tag) }, props: { tag } }));
+      })
+    )
+  ).flat();
+}
+---
+
+<Journal tag={Astro.props.tag} />

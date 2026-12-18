@@ -2,17 +2,19 @@
 import Lake from './Lake.astro';
 import SeasonIcon from './SeasonIcon.astro';
 import Icon from './Icon.astro';
+import { isEnglish, localPath } from '../i18n';
 const { latest, paths } = Astro.props;
+const en = isEnglish(Astro.url);
 const seasons = [
-  ['auto', '跟隨日期'],
-  ['spring', '春 · 花信'],
-  ['summer', '夏 · 晴空'],
-  ['autumn', '秋 · 夕照'],
-  ['winter', '冬 · 極光'],
+  ['auto', en ? 'Follow calendar' : '跟隨日期'],
+  ['spring', en ? 'Spring bloom' : '春 · 花信'],
+  ['summer', en ? 'Summer skies' : '夏 · 晴空'],
+  ['autumn', en ? 'Autumn glow' : '秋 · 夕照'],
+  ['winter', en ? 'Winter aurora' : '冬 · 極光'],
 ];
 ---
 
-<section class="hero" id="lake" aria-label="四季湖畔">
+<section class="hero" id="lake" aria-label={en ? 'Four seasons by the lake' : '四季湖畔'}>
   <div class="stage">
     <Lake>
       <div class="water" aria-hidden="true">
@@ -22,7 +24,13 @@ const seasons = [
           />
         ))}
       </div>
-      <button data-lantern type="button" aria-pressed="false" aria-label="提燈 · 隱藏介面">
+      <button
+        data-lantern
+        type="button"
+        aria-pressed="false"
+        aria-label={en ? 'Lantern · Hide controls' : '提燈 · 隱藏介面'}
+        data-restore={en ? 'Lantern · Show controls' : '提燈 · 顯示介面'}
+      >
         <span></span>
       </button>
     </Lake>
@@ -41,7 +49,7 @@ const seasons = [
       <h1>YuanYeYouTao</h1>
       <p lang="en">How much can we leave unsaid?</p>
     </div>
-    <nav aria-label="主選單" class="destinations">
+    <nav aria-label={en ? 'Main menu' : '主選單'} class="destinations">
       <span class="pointer" aria-hidden="true">
         <svg width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
           <path
@@ -53,35 +61,40 @@ const seasons = [
         </svg>
       </span>
       <a href={latest} data-paths={JSON.stringify(paths)} data-start hidden>
-        <span>繼續閱讀</span>
-        <small>Resume</small>
+        <span>{en ? 'Resume' : '繼續閱讀'}</span>
+        {!en && <small>Resume</small>}
       </a>
       <a href="#journal" class="lit">
-        <span>冒險日誌</span>
-        <small>Journal</small>
+        <span>{en ? 'Journal' : '冒險日誌'}</span>
+        {!en && <small>Journal</small>}
       </a>
-      <a href="/projects/">
-        <span>作品集</span>
-        <small>Works</small>
+      <a href={localPath('/projects/', en)}>
+        <span>{en ? 'Portfolio' : '作品集'}</span>
+        {!en && <small>Works</small>}
       </a>
-      <a href="/about/">
-        <span>關於我</span>
-        <small>About</small>
+      <a href={localPath('/about/', en)}>
+        <span>{en ? 'About' : '關於我'}</span>
+        {!en && <small>About</small>}
       </a>
     </nav>
   </div>
   <div class="controls">
-    <div class="weather" role="group" aria-label="切換季節">
-      <button data-prev-season aria-label="上一個季節">
+    <div class="weather" role="group" aria-label={en ? 'Change season' : '切換季節'}>
+      <button data-prev-season aria-label={en ? 'Previous season' : '上一個季節'}>
         <Icon name="forward" size={19} />
       </button>
-      <button data-choose aria-expanded="false" aria-controls="seasons" aria-label="選擇季節">
+      <button
+        data-choose
+        aria-expanded="false"
+        aria-controls="seasons"
+        aria-label={en ? 'Choose a season' : '選擇季節'}
+      >
         <span class="motif">
           <SeasonIcon />
         </span>
         <span aria-live="polite" data-label></span>
       </button>
-      <button data-next-season aria-label="下一個季節">
+      <button data-next-season aria-label={en ? 'Next season' : '下一個季節'}>
         <Icon name="forward" size={19} />
       </button>
       <div id="seasons" hidden>
@@ -93,16 +106,17 @@ const seasons = [
         ))}
       </div>
     </div>
-    <a href="#journal" class="descend" aria-label="往下閱讀">
+    <a href="#journal" class="descend" aria-label={en ? 'Scroll to journal' : '往下閱讀'}>
       <Icon name="down" size={26} />
     </a>
-    <button class="view" data-view aria-label="隱藏介面，欣賞風景">
+    <button class="view" data-view aria-label={en ? 'Hide UI and enjoy the view' : '隱藏介面，欣賞風景'}>
       <Icon name="expand" size={21} />
-      <span>看風景</span>
+      <span>{en ? 'Hide UI' : '看風景'}</span>
     </button>
   </div>
   <button type="button" class="restore" hidden>
-    <span class="gesture"></span>回到主選單
+    <span class="gesture"></span>
+    {en ? 'Back to menu' : '回到主選單'}
   </button>
   <div class="notice" role="status"></div>
 </section>

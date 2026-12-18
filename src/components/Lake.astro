@@ -1,5 +1,6 @@
 ---
 import Portrait from './Portrait.astro';
+import { isEnglish } from '../i18n';
 // All positions here refer to the same view of the lake, 2042 × 770.
 // Keep the lit windows paired with their reflection on the shoreline.
 const windows = [
@@ -31,7 +32,15 @@ const windows = [
 ---
 
 <div class="land" data-unlit>
-  <div class="sky" role="img" aria-label="阿努莉絲和旅人牽著手，遠眺湖對岸的城堡。"></div>
+  <div
+    class="sky"
+    role="img"
+    aria-label={
+      isEnglish(Astro.url)
+        ? 'Anulis and the traveler hold hands, gazing across the lake at the castle.'
+        : '阿努莉絲和旅人牽著手，遠眺湖對岸的城堡。'
+    }
+  ></div>
   <Portrait />
   <div class="tint" aria-hidden="true"></div>
   <div class="hours" aria-hidden="true"></div>

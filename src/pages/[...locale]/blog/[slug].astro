@@ -1,0 +1,138 @@
+---
+import { render } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import '../../../styles/prose.css';
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import Language from '../../../components/Language.astro';
+import { locales, isEnglish, localPath, tagHref } from '../../../i18n';
+import { getPosts, minutes, postSlug, postHref } from '../../../utils';
+
+export async function getStaticPaths() {
+  return (
+    await Promise.all(
+      locales().map(async ({ params }) => {
+        const posts = await getPosts(params.locale === 'en');
+        return posts.map((post, i) => ({
+          params: { ...params, slug: postSlug(post.id) },
+          props: { post, prev: posts[i + 1], next: posts[i - 1] },
+        }));
+      })
+    )
+  ).flat();
+}
+const en = isEnglish(Astro.url);
+const journal = localPath('/blog/', en);
+const contents = en ? 'Contents' : '文章目錄';
+const copy = en ? 'Copy link to this passage' : '複製閱讀位置連結';
+const top = en ? 'Back to the top' : '回到文章開頭';
+const { post, prev, next } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const { title, description, author, pubDate, updatedDate, tags, cover } = post.data;
+const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
+---
+
+<Base
+  title={title}
+  description={description}
+  article={{ author, published: pubDate, modified: updatedDate, tags, cover }}
+>
+  <article id="story">
+    <header class="story-head" style={cover && { '--cover': 'url(' + cover + ')' }}>
+      <div class="wrap">
+        <a class="overline" href={journal}>
+          <Icon name="book" size={24} /> Journal
+        </a>
+        <h1>{title}</h1>
+        <div class="meta">
+          <time datetime={pubDate.toISOString()}>{fmt(pubDate)}</time>
+          {updatedDate && (
+            <span>
+              {en ? 'Updated' : '更新於'} {fmt(updatedDate)}
+            </span>
+          )}
+          <span>{minutes(post.body, en)}</span>
+          {author && <span class="byline">{author}</span>}
+          <span class="story-tags" style="display:flex;gap:9px;flex-wrap:wrap">
+            {tags.map((t) => (
+              <a class="tag" href={tagHref(t, en)}>
+                {t}
+              </a>
+            ))}
+          </span>
+        </div>
+      </div>
+    </header>
+    <div class:list={['wrap', 'paper', { 'has-toc': toc.length > 1 }]}>
+      <aside class="toc" aria-label={en ? 'Reading tools' : '閱讀工具'}>
+        {toc.length > 1 && (
+          <button
+            class="toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="contents"
+            aria-label={contents}
+          >
+            <Icon name="book" size={20} />
+            <span>{contents}</span>
+            <Icon name="down" size={16} />
+          </button>
+        )}
+        <div class="toc-title">
+          <Icon name="book" size={21} />
+          {toc.length > 1 ? contents : en ? 'Journal' : '日誌'}
+        </div>
+        {toc.length > 1 && (
+          <nav id="contents" aria-label={contents}>
+            {toc.map((h) => (
+              <a href={'#' + h.slug}>{h.text}</a>
+            ))}
+          </nav>
+        )}
+        <Language />
+        <button type="button" data-copy-link aria-label={copy} title={copy}>
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            aria-hidden="true"
+          >
+            <path d="M9 14l6-6M7 10l-3 3a5 5 0 0 0 7 7l3-3M17 14l3-3a5 5 0 0 0-7-7l-3 3" />
+          </svg>
+        </button>
+        <a class="top" aria-label={top} title={top} href="#main">
+          <Icon name="down" size={19} />
+        </a>
+        <span role="status"></span>
+      </aside>
+      <div class="prose">
+        <Content />
+        {author && (
+          <p class="signature">
+            <Icon name="sparkle" size={18} /> {author}
+          </p>
+        )}
+      </div>
+      <nav class="pager" aria-label={en ? 'Browse journal' : '日誌導覽'}>
+        {prev && <a href={postHref(prev.id)}>← {prev.data.title}</a>}
+        <a href={journal}>
+          <Icon name="book" /> {en ? 'All entries' : '所有文章'}
+        </a>
+        {next && <a href={postHref(next.id)}>{next.data.title} →</a>}
+      </nav>
+      <progress
+        class="reading-progress"
+        max="1"
+        value="0"
+        aria-label={en ? 'Reading progress' : '閱讀進度'}
+      ></progress>
+    </div>
+  </article>
+</Base>
+<script>
+  import '../../../scripts/reading';
+</script>

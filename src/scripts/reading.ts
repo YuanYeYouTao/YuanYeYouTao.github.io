@@ -11,13 +11,14 @@ function atLine(elements: HTMLElement[], y: number) {
 }
 
 function remember(path: string, id?: string) {
+  const last = path.startsWith('/en/') ? 'last-reading:en' : 'last-reading';
   try {
     if (id) {
       localStorage.setItem('bookmark:' + path, id);
-      localStorage.setItem('last-reading', path);
+      localStorage.setItem(last, path);
     } else {
       localStorage.removeItem('bookmark:' + path);
-      if (localStorage.getItem('last-reading') === path) localStorage.removeItem('last-reading');
+      if (localStorage.getItem(last) === path) localStorage.removeItem(last);
     }
   } catch {
     // Reading and sharing still work with storage disabled.
@@ -33,6 +34,11 @@ function mountReader() {
   const controller = new AbortController();
   const { signal } = controller;
   const path = location.pathname;
+  const en = document.documentElement.lang === 'en';
+  const contents = en ? 'Contents' : '文章目錄';
+  const failure = en ? 'Could not copy' : '複製失敗';
+  const expand = en ? 'Enlarge diagram' : '放大圖表';
+  const copyText = en ? 'Copy' : '複製';
   const bar = story.querySelector('progress')!;
   const prose = story.querySelector<HTMLElement>('.prose')!;
   const strip = story.querySelector<HTMLElement>('.toc')!;
@@ -92,7 +98,7 @@ function mountReader() {
       selected?.removeAttribute('aria-current');
       selected = link;
       selected?.setAttribute('aria-current', 'location');
-      if (label) label.textContent = selected?.textContent || '文章目錄';
+      if (label) label.textContent = selected?.textContent || contents;
       revealSection();
     }
     const bookmark = end ? null : block?.id;
@@ -117,9 +123,9 @@ function mountReader() {
     try {
       await navigator.clipboard.writeText(link.href);
       copy.setAttribute('data-copied', '');
-      status.textContent = '已複製閱讀連結';
+      status.textContent = en ? 'Link copied' : '已複製閱讀連結';
     } catch {
-      status.textContent = '複製失敗';
+      status.textContent = failure;
     }
     clearTimeout(timer);
     timer = window.setTimeout(() => {
@@ -132,11 +138,11 @@ function mountReader() {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-pressed', 'false');
-    button.textContent = '放大圖表';
+    button.textContent = expand;
     button.onclick = () => {
       const expanded = button.getAttribute('aria-pressed') !== 'true';
       button.setAttribute('aria-pressed', String(expanded));
-      button.textContent = expanded ? '縮回全圖 · 可左右滑動' : '放大圖表';
+      button.textContent = expanded ? (en ? 'Fit diagram · swipe to pan' : '縮回全圖 · 可左右滑動') : expand;
     };
     caption.prepend(button);
   }
@@ -145,16 +151,16 @@ function mountReader() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'copy';
-    button.textContent = '複製';
-    button.setAttribute('aria-label', '複製程式碼');
+    button.textContent = copyText;
+    button.setAttribute('aria-label', en ? 'Copy code' : '複製程式碼');
     button.onclick = async () => {
       try {
         await navigator.clipboard.writeText(pre.innerText);
-        button.textContent = '已複製';
+        button.textContent = en ? 'Copied' : '已複製';
       } catch {
-        button.textContent = '複製失敗';
+        button.textContent = failure;
       }
-      setTimeout(() => (button.textContent = '複製'), 1500);
+      setTimeout(() => (button.textContent = copyText), 1500);
     };
     const wrapper = document.createElement('div');
     wrapper.className = 'code-wrap';
@@ -166,7 +172,13 @@ function mountReader() {
   window.addEventListener('resize', layout, { signal });
   document.addEventListener(
     'astro:before-swap',
-    () => {
+    (event) => {
+      // Parallel translations have matching blocks but language-specific permanent fragments.
+      if (current && event.sourceElement?.closest('[data-language]')) {
+        const next = event.newDocument.querySelectorAll('.prose > [id]');
+        const target = next[blocks.indexOf(current)];
+        if (target && next.length === blocks.length) event.to.hash = target.id;
+      }
       clearTimeout(timer);
       controller.abort();
     },

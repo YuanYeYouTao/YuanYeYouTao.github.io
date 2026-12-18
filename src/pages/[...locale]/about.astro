@@ -1,0 +1,121 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Title from '../../components/Title.astro';
+import { EMAIL, GITHUB } from '../../consts';
+import { locales, isEnglish, localPath } from '../../i18n';
+
+export const getStaticPaths = locales;
+
+const en = isEnglish(Astro.url);
+const description = en
+  ? 'Yuanye builds AI agents and backend systems and works as a research assistant in medical AI at Central South University.'
+  : '遠野，AI Agent 與後端開發者，中南大學醫學人工智慧研究助理。';
+---
+
+<Base title={en ? 'About' : '關於'} description={description}>
+  <Title title={en ? 'About me' : '關於遠野'} label={en ? 'Profile' : 'About'} />
+  <section class="wrap spread">
+    <div class="copy">
+      <h2>{en ? 'Hi, I’m Yuanye.' : '嗨，我是遠野。'}</h2>
+      <p>
+        {en
+          ? 'I have a degree in mathematics from Fuzhou University. These days I build AI agents and backend systems. I’m also a research assistant at Central South University, where I work on medical AI.'
+          : '我畢業於福州大學數學系，現在主要做 AI Agent 和後端開發，同時在中南大學擔任研究助理，研究方向是醫學人工智慧。'}
+      </p>
+      <p>
+        {en ? 'On GitHub I go by' : '在 GitHub 上，我叫'}
+        <a class="inline-link" href={GITHUB}>YuanYeYouTao</a>{en
+          ? '. In my spare time I mostly work on'
+          : '。空閒時寫得最多的是'}
+        <a class="inline-link" href={localPath('/projects/#yuki', en)}>Yuki</a>{en
+          ? ', an agent I talk to and work with every day.'
+          : '，一個每天都和我說話、一起做事的 Agent。'}
+      </p>
+      <p>
+        {en
+          ? 'I love math, music, anime and a game called ASTLIBRA Revision. Whatever the season, you’ll find two people on the hillside here, looking out at the lights across the lake.'
+          : '我喜歡數學、音樂和動畫，也很喜歡《神之天平》。這個網站裡，一年四季都有兩個人站在山上，望著湖對岸的燈火。'}
+      </p>
+      <p class="question" lang="en">
+        How much can we leave unsaid?
+      </p>
+      <p>{en ? 'Feel free to write to me in English or Chinese.' : '可以用中文或英文寫信給我。'}</p>
+      <a class="more" href={'mailto:' + EMAIL}>
+        <Icon name="mail" />
+        {EMAIL}
+      </a>
+    </div>
+    <aside aria-labelledby="credits">
+      <img
+        src="/art/grasslands.webp"
+        width="1650"
+        height="550"
+        alt={
+          en
+            ? 'The party from ASTLIBRA Revision gathers in a field of flowers.'
+            : '《神之天平》的夥伴們在花海相聚。'
+        }
+        decoding="async"
+      />
+      <h2 id="credits">
+        <Icon name="sparkle" size={17} />
+        {en ? 'Art and music' : '畫面與音樂'}
+      </h2>
+      <p>
+        {en ? 'The landscapes on this site are AI-assisted fan art inspired by ' : '本站風景為《'}<a
+          class="inline-link"
+          href="https://www.keizo.games/astlibra-revision"
+          >{en ? 'ASTLIBRA Revision' : '神之天平'}</a>{en
+          ? '. The game and character designs belong to their original creators.'
+          : '》同人插畫，以 AI 輔助創作。遊戲與角色設計歸原作者所有。'}
+      </p>
+      <p>
+        {en ? 'The music box plays “追憶の海” by' : '音樂盒裡的〈追憶の海〉由'}
+        <a class="inline-link" href="https://melodisk-her.amebaownd.com/pages/748841/samples"
+          >{en ? '神庭 Neon (Neosold.)' : '神庭 Neon（Neosold.）'}</a>{en
+          ? ' and “The Long Way Home,” a piece your browser synthesizes in real time. The arrangement changes with the seasons.'
+          : ' 作曲。另一首〈The Long Way Home〉用瀏覽器即時合成，隨四季變奏。'}
+      </p>
+    </aside>
+  </section>
+</Base>
+<style>
+  h2 {
+    font: clamp(22px, 2vw, 26px)/1.3 var(--pixel);
+  }
+  .copy p {
+    text-wrap: pretty;
+  }
+  .copy p:lang(en):not(.question) {
+    line-height: 1.75;
+    letter-spacing: normal;
+  }
+  .copy .question {
+    font: italic clamp(23px, 2.3vw, 32px)/1.3 var(--serif);
+    text-wrap: balance;
+    color: var(--gold);
+    margin-block: 28px;
+  }
+  .copy p:has(+ .more) {
+    margin-bottom: 2px;
+  }
+  .spread aside img {
+    border: 0;
+  }
+  #credits {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: var(--gold);
+    font-size: 18px;
+  }
+  .more {
+    min-height: 44px;
+    color: var(--highlight);
+    font-size: 16px;
+  }
+  .more:hover {
+    color: var(--gold);
+  }
+</style>

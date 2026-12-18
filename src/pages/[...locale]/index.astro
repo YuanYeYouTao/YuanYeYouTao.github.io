@@ -1,28 +1,32 @@
 ---
-import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
-import Scene from '../components/Scene.astro';
-import PostList from '../components/PostList.astro';
-import { getPosts } from '../utils';
-import WorkIcon from '../components/WorkIcon.astro';
-import { works } from '../works';
-const posts = await getPosts();
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Scene from '../../components/Scene.astro';
+import PostList from '../../components/PostList.astro';
+import { locales, isEnglish, localPath } from '../../i18n';
+import { getPosts, postHref } from '../../utils';
+import WorkIcon from '../../components/WorkIcon.astro';
+import { getWorks } from '../../works';
+
+export const getStaticPaths = locales;
+const en = isEnglish(Astro.url);
+const works = getWorks(en);
+const posts = await getPosts(en);
+const journal = localPath('/blog/', en);
+const portfolio = localPath('/projects/', en);
 ---
 
 <Base>
-  <Scene
-    latest={posts.length ? '/blog/' + posts[0].id + '/' : '/blog/'}
-    paths={posts.map((p) => '/blog/' + p.id + '/')}
-  />
+  <Scene latest={posts.length ? postHref(posts[0].id) : journal} paths={posts.map((p) => postHref(p.id))} />
   <div class="wrap chapters">
     <section id="journal" aria-labelledby="journal-title">
       <div class="heading">
         <Icon name="book" size={32} />
-        <h2 id="journal-title">冒險日誌</h2>
-        <small lang="en">Journal</small>
+        <h2 id="journal-title">{en ? 'Journal' : '冒險日誌'}</h2>
+        {!en && <small lang="en">Journal</small>}
         <span class="rule"></span>
-        <a href="/blog/" class="more">
-          全部文章 <Icon name="arrow" size={16} />
+        <a href={journal} class="more">
+          {en ? 'All entries' : '全部文章'} <Icon name="arrow" size={16} />
         </a>
       </div>
       <PostList posts={posts.slice(0, 3)} />
@@ -30,11 +34,11 @@ const posts = await getPosts();
     <section aria-labelledby="project-title">
       <div class="heading">
         <Icon name="sword" size={31} />
-        <h2 id="project-title">精選作品</h2>
-        <small lang="en">Works</small>
+        <h2 id="project-title">{en ? 'Selected work' : '精選作品'}</h2>
+        {!en && <small lang="en">Works</small>}
         <span class="rule"></span>
-        <a class="more" href="/projects/">
-          全部作品 <Icon name="arrow" size={16} />
+        <a class="more" href={portfolio}>
+          {en ? 'Portfolio' : '全部作品'} <Icon name="arrow" size={16} />
         </a>
       </div>
       <div class="project">
@@ -43,11 +47,12 @@ const posts = await getPosts();
             Yuki <Icon name="sparkle" size={17} />
           </h3>
           <p>
-            我每天都和 Yuki 說話。有時請她追一個
-            bug，聊著聊著又說起音樂。過了幾個小時，我想只問一句「後來呢？」，她就知道我指的是哪件事。
+            {en
+              ? 'I talk to Yuki every day. I’ll ask her to track down a bug and we’ll end up talking about music. Hours later, I’d like to ask “So, how did it go?” and have her know which thing I mean.'
+              : '我每天都和 Yuki 說話。有時請她追一個 bug，聊著聊著又說起音樂。過了幾個小時，我想只問一句「後來呢？」，她就知道我指的是哪件事。'}
           </p>
-          <a class="more" href="/projects/#yuki">
-            認識 Yuki <Icon name="arrow" size={16} />
+          <a class="more" href={portfolio + '#yuki'}>
+            {en ? 'Meet Yuki' : '認識 Yuki'} <Icon name="arrow" size={16} />
           </a>
         </div>
         <img
@@ -55,15 +60,19 @@ const posts = await getPosts();
           src="/art/grasslands.webp"
           width="1650"
           height="550"
-          alt="《神之天平》的夥伴們在花海相聚。"
+          alt={
+            en
+              ? 'The companions from ASTLIBRA Revision meet in a meadow of wildflowers.'
+              : '《神之天平》的夥伴們在花海相聚。'
+          }
           loading="lazy"
           decoding="async"
           fetchpriority="low"
         />
       </div>
-      <nav class="selection" aria-label="更多精選作品">
+      <nav class="selection" aria-label={en ? 'More selected projects' : '更多精選作品'}>
         {works.slice(1).map((work) => (
-          <a href={'/projects/#' + work.id}>
+          <a href={portfolio + '#' + work.id}>
             <WorkIcon id={work.id} />
             <span>{work.name}</span>
             <small>{work.short}</small>

@@ -1,9 +1,0 @@
----
-import Journal from '../../components/Journal.astro';
-import { getPosts, getTags } from '../../utils';
-export async function getStaticPaths() {
-  return getTags(await getPosts()).map(([tag]) => ({ params: { tag } }));
-}
----
-
-<Journal tag={Astro.params.tag} />

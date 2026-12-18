@@ -1,14 +1,31 @@
 ---
+import { isEnglish } from '../i18n';
+
+const en = isEnglish(Astro.url);
 const samples = [
-  ['找版本', '同名的歌，哪首是現場版？', 'music_search', '搜尋同名歌曲', 'get_songs', '比對歌手和專輯'],
-  ['讀歌詞', '這首歌有日文的羅馬音嗎？', 'get_songs', '確認曲目', 'get_lyrics', '查看原文、翻譯和羅馬音'],
   [
-    '看歌單',
-    '這張歌單裡誰的歌最多？',
+    en ? 'Versions' : '找版本',
+    en ? 'Which one is the live version?' : '同名的歌，哪首是現場版？',
+    'music_search',
+    en ? 'Search by song title' : '搜尋同名歌曲',
+    'get_songs',
+    en ? 'Compare artists and albums' : '比對歌手和專輯',
+  ],
+  [
+    en ? 'Lyrics' : '讀歌詞',
+    en ? 'Can I get the lyrics in rōmaji?' : '這首歌有日文的羅馬音嗎？',
+    'get_songs',
+    en ? 'Check the track' : '確認曲目',
+    'get_lyrics',
+    en ? 'Read the lyrics, translation and rōmaji' : '查看原文、翻譯和羅馬音',
+  ],
+  [
+    en ? 'Playlist' : '看歌單',
+    en ? 'Who has the most songs on this playlist?' : '這張歌單裡誰的歌最多？',
     'get_playlist',
-    '取得歌單資訊',
+    en ? 'Get playlist details' : '取得歌單資訊',
     'get_playlist_statistics',
-    '統計歌手的曲目數',
+    en ? 'Count tracks by artist' : '統計歌手的曲目數',
   ],
 ];
 ---
@@ -19,7 +36,7 @@ const samples = [
     <i></i>
   </div>
   <div class="examples">
-    <span lang="en">MCP · 查詢示例</span>
+    <span>{en ? 'MCP · Sample queries' : 'MCP · 查詢示例'}</span>
     {samples.map(([, question, first, a, second, b], i) => (
       <div class="sample" hidden={i > 0}>
         <p>{question}</p>
@@ -31,7 +48,7 @@ const samples = [
     ))}
   </div>
 </div>
-<div role="group" aria-label="網易雲音樂查詢示例">
+<div role="group" aria-label={en ? 'Sample queries for NetEase Cloud Music' : '網易雲音樂查詢示例'}>
   {samples.map(([label], i) => (
     <button data-query aria-pressed={i === 0}>
       {label}
@@ -64,6 +81,10 @@ const samples = [
   .examples {
     padding: clamp(20px, 2.2vw, 34px);
     text-shadow: 1px 1px 6px #0a1125;
+  }
+  .examples:lang(en) {
+    max-width: 80%;
+    text-wrap: pretty;
   }
   span {
     font: 16px var(--pixel);
@@ -146,6 +167,9 @@ const samples = [
     .disc {
       opacity: 0.51;
       right: -34%;
+    }
+    .examples:lang(en) {
+      max-width: 94%;
     }
   }
 </style>

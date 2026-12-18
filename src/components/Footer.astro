@@ -1,14 +1,16 @@
 ---
 import { GITHUB, EMAIL } from '../consts';
 import Icon from './Icon.astro';
-const home = Astro.url.pathname === '/';
+import { basePath, localPath, isEnglish } from '../i18n';
+const en = isEnglish(Astro.url);
+const home = basePath(Astro.url) === '/';
 ---
 
 <footer class="wrap">
   <div class="ornament">
-    <a class="lake" href={home ? '#main' : '/'}>
+    <a class="lake" href={home ? '#main' : localPath('/', en)}>
       <Icon name="sparkle" size={16} />
-      回到湖畔
+      {en ? 'Back to the lake' : '回到湖畔'}
       <Icon name={home ? 'down' : 'arrow'} size={16} />
     </a>
   </div>
@@ -19,14 +21,14 @@ const home = Astro.url.pathname === '/';
         Music by <a href="https://melodisk-her.amebaownd.com/">Neosold.</a>
       </span>
     </div>
-    <nav aria-label="聯絡與訂閱">
+    <nav aria-label={en ? 'Contact and subscribe' : '聯絡與訂閱'}>
       <a href={GITHUB} aria-label="GitHub" title="GitHub">
         <Icon name="github" />
       </a>
       <a href={'mailto:' + EMAIL} aria-label="Email" title={EMAIL}>
         <Icon name="mail" />
       </a>
-      <a href="/rss.xml" aria-label="RSS" title="RSS" data-astro-reload>
+      <a href={localPath('/rss.xml', en)} aria-label="RSS" title="RSS" data-astro-reload>
         <Icon name="rss" />
       </a>
     </nav>

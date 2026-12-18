@@ -1,13 +1,16 @@
 ---
 import Icon from './Icon.astro';
+import { isEnglish } from '../i18n';
+import { musicText } from '../scripts/music';
+const words = musicText(isEnglish(Astro.url));
 const tracks = [
-  { id: 'sea', name: '追憶の海' },
+  { id: 'sea', name: words.sea },
   { id: 'home', name: 'The Long Way Home' },
 ];
 ---
 
 <div class="music-box" transition:persist="music-box">
-  <button type="button" data-music aria-pressed="false" aria-label="播放追憶の海">
+  <button type="button" data-music aria-pressed="false" aria-label={words.play + words.sea}>
     <Icon name="note" size={23} />
     <span class="bars" aria-hidden="true">
       <i></i>
@@ -16,13 +19,19 @@ const tracks = [
       <i></i>
     </span>
   </button>
-  <button type="button" aria-controls="music-list" aria-label="音樂盒" aria-expanded="false" title="音樂盒">
+  <button
+    type="button"
+    aria-controls="music-list"
+    aria-label={words.title}
+    aria-expanded="false"
+    title={words.title}
+  >
     <Icon name="down" size={16} />
   </button>
-  <div id="music-list" role="group" aria-label="音樂盒" hidden>
+  <div id="music-list" role="group" aria-label={words.title} hidden>
     <div class="music-heading">
       <Icon name="sparkle" size={14} />
-      音樂盒
+      <span data-heading>{words.title}</span>
       <span aria-hidden="true"></span>
       <small aria-hidden="true">
         <b data-number>01</b> / {String(tracks.length).padStart(2, '0')}
@@ -34,14 +43,16 @@ const tracks = [
           <span class="symbol" aria-hidden="true">
             <Icon name="play" size={16} />
           </span>
-          {name}
+          <span data-track-name title={id === 'sea' ? '追憶の海' : undefined}>
+            {name}
+          </span>
         </button>
         {id === 'sea' ? (
           <a href="https://melodisk-her.amebaownd.com/" target="_blank" rel="noopener">
             Neosold. · Melodisk her. <Icon name="external" size={12} />
           </a>
         ) : (
-          <small>四季變奏</small>
+          <small data-variation>{words.variation}</small>
         )}
       </div>
     ))}
@@ -49,7 +60,7 @@ const tracks = [
       <svg aria-hidden="true" width="18" height="18" fill="currentColor" viewBox="0 0 18 18">
         <path d="M1 6h4V4h2V2h2v14H7v-2H5v-2H1zm10 0h2v6h-2zm2-3h2v2h2v8h-2v2h-2v-2h2V5h-2z" />
       </svg>
-      <input type="range" aria-label="音量" min="0" max="100" value="30" />
+      <input type="range" aria-label={words.volume} min="0" max="100" value="30" />
       <output>30%</output>
     </label>
     <div role="status"></div>
@@ -57,7 +68,7 @@ const tracks = [
 </div>
 
 <script>
-  import { setMusic, setMusicSeason, setMusicVolume } from '../scripts/music';
+  import { musicText, setMusic, setMusicSeason, setMusicVolume } from '../scripts/music';
   import type { Track } from '../scripts/music';
 
   const box = document.querySelector<HTMLElement>('.music-box')!;
@@ -68,6 +79,7 @@ const tracks = [
   const slider = panel.querySelector('input')!;
   const status = panel.querySelector<HTMLElement>('[role=status]')!;
   const number = panel.querySelector<HTMLElement>('[data-number]')!;
+  let words = musicText(document.documentElement.lang === 'en');
   let selected = tracks[0];
   let playing = false;
   let loading = false;
@@ -96,7 +108,7 @@ const tracks = [
       const on = target === selected && playing;
       button.setAttribute('aria-pressed', String(on));
       button.setAttribute('aria-busy', String(on && loading));
-      button.title = (on ? '暫停' : '播放') + target.dataset.name;
+      button.title = (on ? words.pause : words.play) + target.dataset.name;
       button.setAttribute('aria-label', button.title);
     }
     for (const track of tracks) track.setAttribute('aria-current', String(track === selected));
@@ -105,7 +117,7 @@ const tracks = [
   function failed() {
     playing = loading = false;
     update();
-    status.textContent = '播放失敗，請再試一次。';
+    status.textContent = words.error;
     openPanel(true);
   }
 
@@ -167,6 +179,21 @@ const tracks = [
     }
   });
   document.addEventListener('astro:before-swap', () => openPanel(false));
+  // The same player stays mounted when switching languages, even mid-track.
+  document.addEventListener('astro:after-swap', () => {
+    words = musicText(document.documentElement.lang === 'en');
+    arrow.title = words.title;
+    arrow.setAttribute('aria-label', words.title);
+    panel.setAttribute('aria-label', words.title);
+    panel.querySelector('[data-heading]')!.textContent = words.title;
+    panel.querySelector('[data-variation]')!.textContent = words.variation;
+    slider.setAttribute('aria-label', words.volume);
+    const sea = panel.querySelector<HTMLButtonElement>('[data-track=sea]')!;
+    sea.dataset.name = words.sea;
+    sea.querySelector('[data-track-name]')!.textContent = words.sea;
+    if (status.textContent) status.textContent = words.error;
+    update();
+  });
   window.addEventListener('seasonchange', (e) => setMusicSeason((e as CustomEvent<string>).detail));
   setMusicSeason(document.documentElement.dataset.season || 'winter');
   setLevel();
@@ -252,11 +279,10 @@ const tracks = [
     line-height: 1.4;
   }
   @media (max-width: 480px) {
-    #music-list {
-      right: -84px;
-    }
-    :global(.home) #music-list {
-      right: -48px;
+    /* Anchor the panel to the toolbar as adjacent buttons come and go. */
+    .music-box {
+      position: static;
+      filter: none;
     }
   }
   .music-heading,
@@ -272,7 +298,7 @@ const tracks = [
     letter-spacing: 0.08em;
     margin-bottom: 9px;
   }
-  .music-heading span {
+  .music-heading span[aria-hidden] {
     flex: 1;
     height: 1px;
     background: #f5d9a642;

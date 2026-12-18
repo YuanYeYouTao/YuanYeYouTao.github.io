@@ -13,9 +13,13 @@ npm run build
 npm run preview
 ```
 
-## 寫作
+## 中英文與寫作
 
-在 `src/content/blog/` 新增 Markdown，檔名會成為網址的一部分。文章可使用 KaTeX。封面放在 `public/art/`，在 frontmatter 加入 `cover` 即可。不指定封面時，閱讀頁會使用當季風景。
+中文網址保持不變，英文放在 [/en/](https://yuanyeyoutao.github.io/en/)。頁面共用 `src/pages/[...locale]/`。兩份 RSS 分別位於 [中文](https://yuanyeyoutao.github.io/rss.xml) 和 [英文](https://yuanyeyoutao.github.io/en/rss.xml)，各自只收錄本語言的文章。
+
+文章以同名的兩份 Markdown 配對，中文在 `src/content/blog/`，英文在 `src/content/blog/en/`。翻譯時保留標題、段落、清單、圖表和程式碼區塊的順序。讀者從目錄切換語言時，瀏覽器會取譯文對應區塊的永久連結。各語言分別保留閱讀進度。標籤若使用不同名稱，請在 `src/i18n.ts` 登記兩種寫法。
+
+檔名會成為網址的一部分。可用 `author` 指定文章署名，首頁、文章頁與 RSS 會一併顯示。文章可使用 KaTeX。封面放在 `public/art/`，在 frontmatter 加入 `cover` 即可。不指定封面時，閱讀頁會使用當季風景。
 
 ```yaml
 ---
@@ -57,6 +61,8 @@ uvx --from 'fonttools[woff]' pyftsubset public/fonts/ark.woff2 --text-file=.astr
 ```
 
 ## 創作與授權
+
+- 第二篇日誌的封面是為這篇文章生成的像素插畫。兩篇日誌的英文版含各自的圖說。
 
 - 四季湖畔與書房為 AI 輔助繪製的《神之天平》同人插畫。角色參考 [KEIZO](https://www.keizo.games/astlibra-revision) 與 [ASTLIBRA Revision](https://en.astlibrarevision.com/) 的官方美術。花田圖沿用[個人 GitHub 首頁](https://github.com/YuanYeYouTao/YuanYeYouTao/blob/main/ART.md)。作品與角色的相關權利屬於原作者，本站為個人網站。
 - 〈追憶の海〉由 [Neosold.（神庭 Neon）](https://melodisk-her.amebaownd.com/) 作曲。本個人網站使用作者在 [SAMPLES](https://melodisk-her.amebaownd.com/pages/748841/samples) 提供的版本，依[使用規定](https://melodisk-her.amebaownd.com/pages/749026/readme)在本站託管作為背景音樂。請勿作為素材轉載或直接連結音檔。其他用途請至作者網站查閱條款。

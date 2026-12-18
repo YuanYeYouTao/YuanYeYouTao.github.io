@@ -448,3 +448,23 @@ a.tag[aria-current] {
     font-size: 22px;
   }
 }
+
+/* Keep the pixel lettering, with less tracking for Latin text. */
+html[lang='en'] .heading h2 {
+  font: clamp(26px, 5.6vw, 39px)/1 var(--display);
+  letter-spacing: 0.015em;
+}
+html[lang='en'] .subhead h1 {
+  font: clamp(44px, 6.4vw, 76px)/0.98 var(--display);
+}
+html[lang='en'] .heading .more {
+  letter-spacing: 0;
+}
+@media (max-width: 360px) {
+  html[lang='en'] .heading {
+    gap: 6px;
+  }
+  html[lang='en'] .heading .rule {
+    margin: 0 2px;
+  }
+}

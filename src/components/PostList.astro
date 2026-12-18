@@ -1,12 +1,14 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
-import { readingMinutes, tagHref } from '../utils';
+import { isEnglish, basePath, tagHref } from '../i18n';
+import { minutes, postHref } from '../utils';
 interface Props {
   posts: CollectionEntry<'blog'>[];
 }
 const { posts } = Astro.props;
-const home = Astro.url.pathname === '/';
+const home = basePath(Astro.url) === '/';
+const en = isEnglish(Astro.url);
 const Heading = home ? 'h3' : 'h2';
 ---
 
@@ -31,15 +33,16 @@ const Heading = home ? 'h3' : 'h2';
           <time datetime={data.pubDate.toISOString()}>
             {data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.')}
           </time>
-          <span>約 {readingMinutes(body)} 分鐘閱讀</span>
+          <span>{minutes(body, en)}</span>
+          {data.author && <span class="author">{data.author}</span>}
         </div>
         <Heading class="title">
-          <a href={'/blog/' + id + '/'}>{data.title}</a>
+          <a href={postHref(id)}>{data.title}</a>
         </Heading>
         <p>{data.description}</p>
         <div class="tags">
           {data.tags.map((tag) => (
-            <a href={tagHref(tag)}>{tag}</a>
+            <a href={tagHref(tag, en)}>{tag}</a>
           ))}
         </div>
       </div>
@@ -76,7 +79,8 @@ const Heading = home ? 'h3' : 'h2';
   .meta {
     display: flex;
     align-items: center;
-    gap: 13px;
+    flex-wrap: wrap;
+    gap: 5px 13px;
     color: var(--muted);
     font-size: 13px;
   }
@@ -93,6 +97,9 @@ const Heading = home ? 'h3' : 'h2';
     width: 3px;
     transform: rotate(45deg);
     margin: 0 13px 3px 0;
+  }
+  .author {
+    color: var(--highlight);
   }
   .title {
     margin: 10px 0;

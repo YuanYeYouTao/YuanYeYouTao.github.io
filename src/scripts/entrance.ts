@@ -10,7 +10,9 @@ function setupEntrance() {
   const nav = hero.querySelector<HTMLElement>('.destinations')!;
   const resume = nav.querySelector<HTMLAnchorElement>('[data-start]')!;
   try {
-    const last = localStorage.getItem('last-reading');
+    const last = localStorage.getItem(
+      document.documentElement.lang === 'en' ? 'last-reading:en' : 'last-reading'
+    );
     if (last && JSON.parse(resume.dataset.paths!).includes(last)) resume.href = last;
     const saved = localStorage.getItem('bookmark:' + resume.pathname);
     if (saved) {
@@ -50,6 +52,7 @@ function setupEntrance() {
   if (!arrived && !location.hash && scrollY === 0) hero.classList.add('entering');
   arrived = true;
   const lamp = hero.querySelector<HTMLButtonElement>('[data-lantern]')!;
+  const lampLabel = lamp.getAttribute('aria-label')!;
   if (hero.classList.contains('entering') && !reduced.matches) {
     const start = () => lightPath(hero, lamp, signal);
     for (const type of ['pointerdown', 'keydown', 'scroll']) {
@@ -77,7 +80,7 @@ function setupEntrance() {
     } else delete hero.dataset.quiet;
     for (const layer of overlays) layer.inert = on;
     lamp.setAttribute('aria-pressed', String(on));
-    lamp.setAttribute('aria-label', on ? '提燈 · 顯示介面' : '提燈 · 隱藏介面');
+    lamp.setAttribute('aria-label', on ? lamp.dataset.restore! : lampLabel);
     restore.hidden = !on;
     if (!on) opener.focus({ preventScroll: true });
     else restore.focus({ preventScroll: true });

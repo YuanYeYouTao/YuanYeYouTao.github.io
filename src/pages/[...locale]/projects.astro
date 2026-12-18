@@ -1,12 +1,22 @@
 ---
-import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
-import Title from '../components/Title.astro';
-import ProjectGallery from '../components/ProjectGallery.astro';
-import WorkIcon from '../components/WorkIcon.astro';
-import MusicQueries from '../components/MusicQueries.astro';
-import { works } from '../works';
-import { GITHUB } from '../consts';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Title from '../../components/Title.astro';
+import ProjectGallery from '../../components/ProjectGallery.astro';
+import WorkIcon from '../../components/WorkIcon.astro';
+import MusicQueries from '../../components/MusicQueries.astro';
+import { getWorks } from '../../works';
+import { locales, isEnglish } from '../../i18n';
+import { GITHUB } from '../../consts';
+
+export const getStaticPaths = locales;
+
+const en = isEnglish(Astro.url);
+const works = getWorks(en);
+const title = en ? 'Portfolio' : '作品集';
+const description = en
+  ? 'Yuanye’s projects and open source contributions, from Yuki and Liquid Glass to SeekTTY and NetEase Cloud Music.'
+  : '遠野的作品與開源協作。從 Yuki、液態玻璃到 SeekTTY 和網易雲音樂 MCP。';
 
 // One column per week, one row per weekday, from the dates in hello-2004.
 const message = [
@@ -18,10 +28,10 @@ const message = [
 ];
 ---
 
-<Base title="作品集" description="遠野的作品與開源協作。從 Yuki、液態玻璃到 SeekTTY 和網易雲音樂 MCP。">
-  <Title title="作品集" label="Selected works" />
+<Base title={title} description={description}>
+  <Title title={title} label="Selected works" />
   <div class="wrap portfolio">
-    <nav aria-label="作品索引">
+    <nav aria-label={en ? 'Project index' : '作品索引'}>
       {works.map((work) => (
         <a href={'#' + work.id}>
           <WorkIcon id={work.id} />
@@ -59,13 +69,21 @@ const message = [
       <div>
         <h2>hello-2004</h2>
         <p>
-          如果把 GitHub 的每一格都當作一個像素呢？我把一組提交的日期排在 2004 年，給那一年的日曆留了句問候。
+          {en
+            ? 'What if each square on GitHub’s contribution graph were a pixel? I set the dates on a series of commits to leave a little greeting on the calendar for 2004.'
+            : '如果把 GitHub 的每一格都當作一個像素呢？我把一組提交的日期排在 2004 年，給那一年的日曆留了句問候。'}
         </p>
         <a class="more" href={GITHUB + '/hello-2004'}>
-          看這張日曆 <Icon name="external" size={16} />
+          {en ? 'See the calendar' : '看這張日曆'} <Icon name="external" size={16} />
         </a>
       </div>
-      <div class="pixels" role="img" aria-label="用 47 個綠色格子在日曆上拼成 HELLO">
+      <div
+        class="pixels"
+        role="img"
+        aria-label={
+          en ? '47 green squares spelling HELLO on the calendar' : '用 47 個綠色格子在日曆上拼成 HELLO'
+        }
+      >
         {message
           .join('')
           .split('')
@@ -126,6 +144,9 @@ const message = [
   }
   p + p {
     margin-top: 0.8em;
+  }
+  p:lang(en) {
+    line-height: 1.72;
   }
   .links {
     margin-top: 15px;
