@@ -4,17 +4,22 @@ import Icon from '../components/Icon.astro';
 import Scene from '../components/Scene.astro';
 import PostList from '../components/PostList.astro';
 import { getPosts } from '../utils';
+import WorkIcon from '../components/WorkIcon.astro';
+import { works } from '../works';
 const posts = await getPosts();
 ---
 
 <Base>
-  <Scene latest={posts.length ? '/blog/' + posts[0].id + '/' : '/blog/'} />
+  <Scene
+    latest={posts.length ? '/blog/' + posts[0].id + '/' : '/blog/'}
+    paths={posts.map((p) => '/blog/' + p.id + '/')}
+  />
   <div class="wrap chapters">
-    <section id="journal">
+    <section id="journal" aria-labelledby="journal-title">
       <div class="heading">
         <Icon name="book" size={32} />
-        <h2>冒險日誌</h2>
-        <small>Journal</small>
+        <h2 id="journal-title">冒險日誌</h2>
+        <small lang="en">Journal</small>
         <span class="rule"></span>
         <a href="/blog/" class="more">
           全部文章 <Icon name="arrow" size={16} />
@@ -22,93 +27,156 @@ const posts = await getPosts();
       </div>
       <PostList posts={posts.slice(0, 3)} />
     </section>
-    <section class="quest">
+    <section aria-labelledby="project-title">
       <div class="heading">
         <Icon name="sword" size={31} />
-        <h2>進行中的專案</h2>
-        <small>Project</small>
+        <h2 id="project-title">精選作品</h2>
+        <small lang="en">Works</small>
         <span class="rule"></span>
+        <a class="more" href="/projects/">
+          全部作品 <Icon name="arrow" size={16} />
+        </a>
       </div>
       <div class="project">
         <div>
-          <a href="/projects/" class="name">
+          <h3>
             Yuki <Icon name="sparkle" size={17} />
-          </a>
+          </h3>
           <p>
             我每天都和 Yuki 說話。有時請她追一個
             bug，聊著聊著又說起音樂。過了幾個小時，我想只問一句「後來呢？」，她就知道我指的是哪件事。
           </p>
-          <a class="more" href="/projects/">
+          <a class="more" href="/projects/#yuki">
             認識 Yuki <Icon name="arrow" size={16} />
           </a>
         </div>
-        <div class="art"></div>
+        <img
+          class="art"
+          src="/art/grasslands.webp"
+          width="1650"
+          height="550"
+          alt="《神之天平》的夥伴們在花海相聚。"
+          loading="lazy"
+          decoding="async"
+          fetchpriority="low"
+        />
       </div>
+      <nav class="selection" aria-label="更多精選作品">
+        {works.slice(1).map((work) => (
+          <a href={'/projects/#' + work.id}>
+            <WorkIcon id={work.id} />
+            <span>{work.name}</span>
+            <small>{work.short}</small>
+            <Icon name="forward" size={18} />
+          </a>
+        ))}
+      </nav>
     </section>
   </div>
 </Base>
 <style>
   .chapters {
-    padding-top: 42px;
+    padding-top: clamp(32px, 4vw, 62px);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 56px;
+    gap: clamp(44px, 5vw, 76px);
+  }
+  .more {
+    min-height: 44px;
   }
   .project {
     position: relative;
-    isolation: isolate;
-    border: 1px solid var(--line);
-    padding: 32px 38px;
-    background: #0f1a2f;
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: clamp(24px, 4vw, 64px);
+    align-items: center;
   }
   .art {
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: 64%;
-    background:
-      linear-gradient(90deg, #0f1a2f, transparent 50%),
-      url(/art/grasslands.webp) 64% 48% / cover;
-    z-index: -1;
+    pointer-events: none;
+    width: 100%;
+    mask-image: linear-gradient(90deg, transparent, black 9%);
   }
-  .name {
-    font: 50px/0.95 var(--display);
-    display: inline-flex;
-    gap: 12px;
+  h3 {
+    display: flex;
     align-items: center;
-    color: var(--cream);
+    gap: 12px;
+    font: clamp(44px, 4vw, 60px)/0.95 var(--display);
   }
-  .name :global(.icon) {
+  h3 :global(.icon) {
     color: var(--gold);
   }
   .project p {
-    margin: 12px 0 17px;
-    max-width: 43%;
+    margin: 12px 0 6px;
     font-size: 16px;
     line-height: 1.85;
     color: #c1cde3;
+    text-wrap: pretty;
   }
   .project .more {
     color: var(--gold);
+    font-size: 16px;
   }
-  @media (max-width: 800px) {
-    .chapters {
-      padding-top: 33px;
-      gap: 38px;
+  .project .more::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .project .more:is(:hover, :focus-visible) {
+    color: var(--cream);
+  }
+  .project:has(.more:is(:hover, :focus-visible)) h3 :global(.icon) {
+    filter: drop-shadow(0 0 7px #ffbf5d);
+  }
+  @media (max-width: 900px) {
+    .project {
+      grid-template-columns: 1fr;
+      gap: 20px;
     }
     .art {
-      inset: 0 0 auto;
-      width: 100%;
-      height: 36vw;
-      background:
-        linear-gradient(0deg, #0f1a2f, transparent 25%),
-        url(/art/grasslands.webp) 61% center/cover;
-    }
-    .project {
-      padding: 37vw 22px 22px;
+      grid-row: 1;
+      mask-image: linear-gradient(black 85%, transparent);
     }
     .project p {
-      max-width: none;
       font-size: 15px;
+    }
+  }
+  .selection {
+    margin-top: 26px;
+  }
+  .selection a {
+    display: grid;
+    grid-template-columns: 30px minmax(238px, 30%) 1fr 28px;
+    align-items: center;
+    gap: 13px;
+    min-height: 65px;
+    border-top: 1px solid var(--line);
+    font: 27px/1.2 var(--display);
+    color: var(--cream);
+  }
+  .selection small {
+    font: 15px/1.6 var(--sans);
+    color: #b3c3dd;
+  }
+  .selection a:is(:hover, :focus-visible) {
+    color: var(--gold);
+  }
+  .selection :global(.i-forward) {
+    color: var(--gold);
+    justify-self: end;
+  }
+  @media (max-width: 700px) {
+    .selection a {
+      grid-template-columns: 26px 1fr 22px;
+      gap: 4px 10px;
+      padding: 14px 0;
+      font-size: 25px;
+    }
+    .selection small {
+      grid-column: 2;
+      font-size: 14px;
+    }
+    .selection :global(.i-forward) {
+      grid-area: 1/3/3;
     }
   }
 </style>

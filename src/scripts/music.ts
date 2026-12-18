@@ -97,88 +97,104 @@ export type Track = 'sea' | 'home';
 let season = 'winter';
 let level = 0.3;
 
-// Keep the player outside the DOM so page swaps never interrupt playback.
-function player(track: Track) {
+interface Player {
+  track: Track;
+  ctx: AudioContext;
+  volume: GainNode;
+  stop: number;
+  audio?: HTMLAudioElement;
+  ready?: Promise<void>;
+  vary?: () => void;
+}
+
+// One lazy clock per track. Suspending it preserves the playhead, including
+// any pitch changes in the seasonal arrangement, without rendering it again.
+function player(track: Track): Player {
   const ctx = new AudioContext();
   const volume = ctx.createGain();
   volume.gain.value = 0;
   volume.connect(ctx.destination);
-  const running = ctx.resume();
+  const p: Player = { track, ctx, volume, stop: 0 };
   if (track === 'sea') {
     const audio = new Audio();
     audio.loop = true;
     audio.preload = 'none';
     audio.src = '/music/sea.mp3';
-    audio.currentTime = position.sea;
     ctx.createMediaElementSource(audio).connect(volume);
-    const ready = Promise.all([running, audio.play()]);
-    function release() {
-      audio.pause();
-      position.sea = audio.currentTime;
-    }
-    return { track, ctx, volume, ready, release, stop: 0 };
+    p.audio = audio;
+  } else {
+    const source = ctx.createBufferSource();
+    const tone = ctx.createBiquadFilter();
+    source.connect(tone).connect(volume);
+    p.vary = () => {
+      const [shift, cutoff] = color[season];
+      source.playbackRate.setTargetAtTime(2 ** (shift / 12), ctx.currentTime, 0.07);
+      tone.frequency.setTargetAtTime(cutoff, ctx.currentTime, 0.07);
+    };
+    p.ready = renderScore().then((buffer) => {
+      if (ctx.state === 'closed') return;
+      source.buffer = buffer;
+      source.loop = true;
+      source.loopStart = leadIn;
+      source.start(ctx.currentTime, leadIn);
+    });
   }
-
-  const source = ctx.createBufferSource();
-  const tone = ctx.createBiquadFilter();
-  source.connect(tone).connect(volume);
-  let start = 0;
-  function mark() {
-    if (source.buffer) position.home += (ctx.currentTime - start) * source.playbackRate.value;
-    start = ctx.currentTime;
-  }
-  function vary() {
-    mark();
-    const [shift, cutoff] = color[season];
-    source.playbackRate.setTargetAtTime(2 ** (shift / 12), ctx.currentTime, 0.07);
-    tone.frequency.setTargetAtTime(cutoff, ctx.currentTime, 0.07);
-  }
-  vary();
-  const ready = Promise.all([running, renderScore()]).then(([, buffer]) => {
-    if (ctx.state === 'closed') return;
-    start = ctx.currentTime;
-    source.buffer = buffer;
-    source.loop = true;
-    source.loopStart = leadIn;
-    source.start(start, leadIn + (position.home % (score.length * bar)));
-  });
-  return { track, ctx, volume, ready, release: mark, vary, stop: 0 };
+  return p;
 }
 
-const position = { sea: 0, home: 0 };
-let active: ReturnType<typeof player> | undefined;
+const players = new Map<Track, Player>();
+let active: Player | undefined;
 
 export function setMusicSeason(value: string) {
+  if (value === season) return;
   season = value;
   active?.vary?.();
 }
 
 export function setMusicVolume(value: number) {
   level = value;
-  if (active && !active.stop) active.volume.gain.setTargetAtTime(value, active.ctx.currentTime, 0.03);
+  if (active) active.volume.gain.setTargetAtTime(value, active.ctx.currentTime, 0.03);
 }
 
-function close() {
-  if (!active) return;
-  window.clearTimeout(active.stop);
-  active.release();
-  void active.ctx.close();
-  active = undefined;
+function fadeOut(p: Player) {
+  p.volume.gain.setTargetAtTime(0, p.ctx.currentTime, 0.025);
+  p.stop = window.setTimeout(() => {
+    p.audio?.pause();
+    void p.ctx.suspend();
+  }, 150);
 }
 
-export async function setMusic(playing: boolean, track: Track = 'home'): Promise<void> {
-  if (!playing && !active) return;
-  if (playing && active?.track !== track) close();
-  const p = (active ??= player(track));
+export async function setMusic(track: Track | null, onError: () => void) {
+  if (active && active.track !== track) {
+    fadeOut(active);
+    active = undefined;
+  }
+  if (!track) return;
+
+  const p = players.get(track) ?? player(track);
+  players.set(track, p);
+  active = p;
   window.clearTimeout(p.stop);
-  p.volume.gain.setTargetAtTime(playing ? level : 0, p.ctx.currentTime, 0.03);
-  p.stop = playing ? 0 : window.setTimeout(close, 180);
-  if (!playing) return;
+  p.vary?.();
+
+  // A failed load must be retried from a fresh source. An old request that
+  // fails after a track switch must never interrupt the newly selected song.
+  function failed() {
+    if (players.get(p.track) !== p) return;
+    players.delete(p.track);
+    window.clearTimeout(p.stop);
+    p.audio?.pause();
+    void p.ctx.close();
+    if (active === p) {
+      active = undefined;
+      onError();
+    }
+  }
+  if (p.audio) p.audio.onerror = failed;
   try {
-    await p.ready;
-  } catch (err) {
-    if (active !== p || p.stop) return;
-    close();
-    throw err;
+    await Promise.all([p.ctx.resume(), p.audio?.play() ?? p.ready]);
+    if (active === p) p.volume.gain.setTargetAtTime(level, p.ctx.currentTime, 0.045);
+  } catch {
+    failed();
   }
 }

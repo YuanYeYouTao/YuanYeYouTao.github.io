@@ -6,6 +6,8 @@ interface Props {
   posts: CollectionEntry<'blog'>[];
 }
 const { posts } = Astro.props;
+const home = Astro.url.pathname === '/';
+const Heading = home ? 'h3' : 'h2';
 ---
 
 <div class="entries">
@@ -13,7 +15,15 @@ const { posts } = Astro.props;
     <article class:list={{ illustrated: data.cover }}>
       {data.cover && (
         <div class="picture">
-          <img src={data.cover} width="1200" height="675" alt="" loading="lazy" />
+          <img
+            src={data.cover}
+            width="1200"
+            height="675"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            fetchpriority={home ? 'low' : 'auto'}
+          />
         </div>
       )}
       <div class="summary">
@@ -23,15 +33,13 @@ const { posts } = Astro.props;
           </time>
           <span>約 {readingMinutes(body)} 分鐘閱讀</span>
         </div>
-        <h3>
+        <Heading class="title">
           <a href={'/blog/' + id + '/'}>{data.title}</a>
-        </h3>
+        </Heading>
         <p>{data.description}</p>
         <div class="tags">
           {data.tags.map((tag) => (
-            <a href={tagHref(tag)} class="tag">
-              {tag}
-            </a>
+            <a href={tagHref(tag)}>{tag}</a>
           ))}
         </div>
       </div>
@@ -42,66 +50,28 @@ const { posts } = Astro.props;
   ))}
 </div>
 <style>
-  .entries {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
   article {
     display: grid;
     align-items: center;
     position: relative;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: clamp(22px, 2.5vw, 42px);
-    padding: 25px 30px;
-    background: linear-gradient(105deg, #121f39, #0d172c);
-    border: 1px solid #2b3c58;
-    transition: border-color 0.2s;
+    gap: clamp(22px, 3vw, 44px);
+  }
+  article + article {
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
   }
   article.illustrated {
-    grid-template-columns: 33% minmax(0, 1fr) auto;
-    padding: 0 26px 0 0;
-  }
-  article::before,
-  article::after {
-    position: absolute;
-    content: '';
-    z-index: 1;
-    width: 10px;
-    height: 10px;
-    border: solid #e4b979;
-    pointer-events: none;
-  }
-  article::before {
-    top: -1px;
-    left: -1px;
-    border-width: 2px 0 0 2px;
-  }
-  article::after {
-    bottom: -1px;
-    right: -1px;
-    border-width: 0 2px 2px 0;
-  }
-  article:hover {
-    border-color: #ac966c;
-  }
-  .picture {
-    height: 100%;
-    position: relative;
-    min-height: 190px;
+    grid-template-columns: 35% minmax(0, 1fr) auto;
   }
   img {
-    object-fit: cover;
     width: 100%;
-    height: 100%;
-    position: absolute;
-    inset: 0;
+    aspect-ratio: 16/9;
+    object-fit: cover;
   }
   .summary {
     min-width: 0;
-  }
-  .illustrated .summary {
-    padding: 23px 0;
   }
   .meta {
     display: flex;
@@ -124,72 +94,78 @@ const { posts } = Astro.props;
     transform: rotate(45deg);
     margin: 0 13px 3px 0;
   }
-  h3 {
-    margin: 9px 0 8px;
-    font-size: clamp(19px, 1.72vw, 26px);
+  .title {
+    margin: 10px 0;
+    font-size: clamp(20px, 1.8vw, 27px);
     font-weight: 650;
     letter-spacing: 0.01em;
+    text-wrap: balance;
   }
-  h3 a:after {
+  .title a::after {
     content: '';
     position: absolute;
     inset: 0;
-    z-index: 1;
   }
-  h3 a:focus-visible,
-  article:hover h3 a {
+  .title a:is(:focus-visible, :hover) {
     color: var(--gold);
   }
   p {
-    color: #b1bfd8;
+    color: #bfcde2;
     font-size: 15px;
-    line-height: 1.75;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    line-height: 1.8;
+    text-wrap: pretty;
   }
   .tags {
     display: flex;
-    gap: 9px;
-    margin-top: 15px;
+    gap: 0 18px;
+    margin-top: 7px;
     flex-wrap: wrap;
   }
   .tags a {
     position: relative;
-    z-index: 2;
+    color: var(--highlight);
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  .tags a::before {
+    content: '#';
+    margin-right: 3px;
+    opacity: 0.7;
+    font: 18px var(--display);
+  }
+  .tags a:hover {
+    color: var(--gold);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .read {
     color: #cbaf78;
+    transition: translate 0.2s;
+    pointer-events: none;
   }
-  @media (max-width: 940px) {
+  article:has(.title a:is(:hover, :focus-visible)) .read {
+    color: var(--gold);
+    translate: 4px 0;
+  }
+  @media (max-width: 1000px) {
     article.illustrated {
-      grid-template-columns: 35% minmax(0, 1fr);
-      padding-right: 19px;
-      gap: 20px;
+      grid-template-columns: 39% minmax(0, 1fr);
     }
     .read {
       display: none;
     }
-    p {
-      font-size: 14px;
-    }
   }
-  @media (max-width: 700px) {
-    article,
-    article.illustrated {
+  @media (max-width: 760px) {
+    article {
       display: block;
-      padding: 0;
     }
     .picture {
-      width: 100%;
-      min-height: 0;
-      height: auto;
-      aspect-ratio: 16/8.4;
+      margin-bottom: 20px;
     }
-    .summary,
-    .illustrated .summary {
-      padding: 20px;
+    .tags a {
+      min-height: 44px;
     }
   }
 </style>

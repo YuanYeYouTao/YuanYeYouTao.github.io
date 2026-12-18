@@ -1,4 +1,9 @@
 @font-face {
+  font-family: 'Ark UI';
+  src: url('/fonts/ark-ui.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
   font-family: Ark;
   src: url('/fonts/ark.woff2') format('woff2');
   font-display: swap;
@@ -13,7 +18,7 @@
   --cream: #fff6df;
   --gold: #ffda8a;
   --highlight: #9ad8fa;
-  --pixel: Ark, monospace;
+  --pixel: 'Ark UI', Ark, monospace;
   --display: 'Jersey 10', var(--pixel);
   --serif: 'Crimson Pro', Georgia, serif;
   --sans:
@@ -22,6 +27,9 @@
   --pad: clamp(24px, 8vw, 140px);
   --scene: url('/art/winter.webp');
   --aura: #173264;
+  --night: 0;
+  --dawn: 0;
+  --dusk: 0;
   font: 16px/1.7 var(--sans);
   background-color: var(--bg);
   color: var(--text);
@@ -299,16 +307,7 @@ a.tag[aria-current] {
   isolation: isolate;
   padding: 66px 0 46px;
 }
-.subhead::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background:
-    linear-gradient(0deg, var(--bg), transparent 64%),
-    linear-gradient(90deg, #080e1efa 0%, #080e1eab 52%, #080e1e22),
-    var(--scene) 50% 64% / cover;
-}
+
 .subhead h1 {
   margin-top: 8px;
   font: 400 clamp(36px, 4.1vw, 58px)/1.18 var(--pixel);
@@ -323,7 +322,7 @@ a.tag[aria-current] {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin: 16px 0 34px;
+  margin-block: 16px 34px;
 }
 @media (max-width: 1050px) {
   :root {
@@ -354,9 +353,6 @@ a.tag[aria-current] {
   }
   .subhead {
     padding: 46px 0 38px;
-  }
-  .subhead::before {
-    background-position: 74% 62%;
   }
 }
 @media (max-width: 380px) {

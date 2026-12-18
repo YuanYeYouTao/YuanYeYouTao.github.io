@@ -1,0 +1,650 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  color: var(--cream);
+  height: clamp(565px, 100svh, 77vw);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 61% 65%, var(--aura), #060e21 75%);
+  --inset: clamp(22px, 4.4vw, 100px);
+}
+.hero .stage,
+.hero .veil,
+.hero .stars,
+.hero canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero .stage {
+  container-type: size;
+}
+
+.hero .stars,
+.hero .veil,
+.hero canvas,
+.hero .water {
+  pointer-events: none;
+}
+.hero .veil {
+  background:
+    linear-gradient(
+      180deg,
+      #030b20af,
+      transparent 23%,
+      transparent 73%,
+      #06102c42 85%,
+      #050c1bc9 96%,
+      var(--bg)
+    ),
+    linear-gradient(90deg, #020921c4 0%, #040f2d84 27%, #040c2526 51%, transparent 64%);
+  transition: opacity 0.55s;
+}
+[data-season='summer'] .hero .veil,
+[data-season='autumn'] .hero .veil {
+  background:
+    linear-gradient(180deg, #030b20ad, transparent 20%, transparent 76%, #050c1bbd 95%, var(--bg)),
+    linear-gradient(90deg, #06112be0 0%, #0b193aa1 26%, #04112d30 49%, transparent 62%);
+}
+.hero .stars {
+  opacity: calc(0.28 + var(--night) * 0.72);
+  height: 38%;
+  mask-image: linear-gradient(black, transparent);
+}
+.hero .stars i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #fffdf0;
+  opacity: 0.5;
+}
+.hero .stars i:nth-child(13n) {
+  background: #ffeca3;
+  box-shadow:
+    0 -3px #ffefbd,
+    0 3px #ffefbd,
+    3px 0 #ffefbd,
+    -3px 0 #ffefbd,
+    0 0 9px #ffd578;
+}
+.hero .water {
+  position: absolute;
+  left: 39%;
+  width: 27%;
+  top: 70.5%;
+  height: 11%;
+  mix-blend-mode: screen;
+}
+.hero .water i {
+  position: absolute;
+  background: #ffe096;
+  height: 2px;
+  opacity: 0.4;
+}
+.hero .water i:nth-child(even) {
+  background: #c0f3ff;
+  height: 1px;
+}
+.hero [data-lantern] {
+  position: absolute;
+  left: 84.95%;
+  top: 76.6%;
+  transform: translate(-50%, -50%);
+  width: max(44px, 3.7%);
+  height: max(48px, 11.5%);
+  border-radius: 50%;
+}
+.hero [data-lantern] span {
+  pointer-events: none;
+  position: absolute;
+  inset: -55%;
+  background: radial-gradient(ellipse closest-side, #ffcb65b8, #ff8e233a 48%, transparent);
+  mix-blend-mode: screen;
+  transition: scale 0.38s;
+}
+.hero [data-lantern]:is(:hover, :focus-visible) span {
+  scale: 1.65;
+}
+.hero [data-lantern]:focus-visible {
+  outline: 1px dashed var(--gold);
+}
+.hero .intro {
+  position: absolute;
+  left: 8.9%;
+  top: 48%;
+  transform: translateY(-50%);
+  text-shadow: 0 2px 11px #000b25;
+  transition: opacity 0.38s;
+}
+.hero .signature h1 {
+  margin: 0 0 0.115em -0.012em;
+  letter-spacing: 0.005em;
+  font: 400 clamp(48px, 7.2vw, 154px)/0.96 var(--display);
+  color: #fff6da;
+  text-shadow:
+    0 0.035em #b97f44,
+    0.036em 0.071em #081025,
+    0 0 30px #08113077;
+}
+.hero .signature p {
+  font: italic 400 clamp(22px, 2.02vw, 38px)/1.3 var(--serif);
+  color: #fffae9;
+}
+.hero .destinations {
+  margin-top: clamp(30px, 5.5vh, 76px);
+  width: max-content;
+  display: grid;
+  gap: 5px;
+  position: relative;
+  font: clamp(21px, 1.65vw, 34px)/1.25 var(--pixel);
+}
+.hero .destinations a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 5.1em auto;
+  padding: 0 1em 0 2.15em;
+  min-height: clamp(46px, 5.4vh, 74px);
+  color: #f2f1ff;
+  letter-spacing: 0.115em;
+  position: relative;
+  width: 100%;
+  text-shadow:
+    1px 2px 2px #040c23,
+    0 0 12px #070c2a;
+}
+.hero .destinations a::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -18% 0 -0.5em;
+  background: linear-gradient(90deg, transparent, #ffdc7b20 18%, #ffdc7b0c 60%, transparent);
+  opacity: 0;
+  transition: opacity 0.24s;
+}
+.hero .destinations a.lit::before {
+  opacity: 1;
+}
+.hero .destinations small {
+  font: 400 0.86em/1 var(--display);
+  text-transform: uppercase;
+  color: #d5e4faaf;
+  letter-spacing: 0.115em;
+}
+.hero .destinations .lit,
+.hero .destinations .lit small {
+  color: var(--gold);
+}
+.hero .pointer {
+  left: 0;
+  top: var(--row, 24px);
+  position: absolute;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: top 0.21s cubic-bezier(0.18, 0.8, 0.3, 1);
+  filter: drop-shadow(0 0 6px #ffc060a8);
+}
+.hero .pointer svg {
+  width: 1.29em;
+  height: auto;
+}
+.hero .controls {
+  position: absolute;
+  bottom: clamp(24px, 3.8svh, 56px);
+  left: var(--inset);
+  right: var(--inset);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: opacity 0.36s;
+  font: 18px/1.2 var(--pixel);
+}
+.hero .controls button,
+.hero .descend {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  letter-spacing: 0.07em;
+  text-shadow: 1px 2px 3px #030714;
+}
+.hero .controls button:hover,
+.hero .descend:hover {
+  color: var(--gold);
+}
+.hero .weather {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin-left: -14px;
+}
+.hero [data-choose] {
+  padding: 0 7px;
+}
+.hero [data-prev-season] svg {
+  transform: rotate(180deg);
+}
+.hero .descend {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--gold);
+}
+.hero .motif svg > * {
+  display: none;
+}
+[data-season='winter'] .hero .winter,
+[data-season='spring'] .hero .spring,
+[data-season='summer'] .hero .summer,
+[data-season='autumn'] .hero .autumn {
+  display: block;
+}
+.hero[data-quiet] :is(.intro, .controls, .veil) {
+  opacity: 0;
+  pointer-events: none;
+}
+.hero .restore {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #060e20b0;
+  border: 1px solid #edf2ff40;
+  color: #fff2bf;
+  padding: 6px 14px;
+  letter-spacing: 0.08em;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero .stars i {
+    animation: twinkle 4.5s infinite alternate ease-in-out;
+  }
+  .hero .water i {
+    animation: shine 3s infinite ease-in-out;
+  }
+  .hero [data-lantern] span {
+    animation: lantern 3.6s infinite alternate ease-in-out;
+  }
+  .hero .pointer svg {
+    animation: lantern 2.4s ease-in-out infinite alternate;
+  }
+  .hero .descend svg {
+    animation: beckon 2.5s infinite ease-in-out;
+  }
+  .hero.entering .signature {
+    animation: arrive 0.72s 0.07s backwards cubic-bezier(0.17, 0.76, 0.28, 1);
+  }
+  .hero.entering .destinations {
+    animation: arrive 0.62s 0.26s backwards cubic-bezier(0.17, 0.76, 0.28, 1);
+  }
+  .hero.entering .controls {
+    animation: arrive 0.7s 0.31s backwards ease-out;
+  }
+  .hero .restore:not(:focus-visible) {
+    animation: depart 0.6s 2s both ease;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes depart {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes shine {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.62;
+    }
+  }
+  @keyframes twinkle {
+    from {
+      opacity: 0.12;
+    }
+    to {
+      opacity: 0.9;
+    }
+  }
+  @keyframes lantern {
+    0% {
+      opacity: 0.67;
+    }
+    38% {
+      opacity: 0.97;
+    }
+    54% {
+      opacity: 0.78;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes beckon {
+    50% {
+      translate: 0 5px;
+    }
+  }
+}
+@media (max-aspect-ratio: 11/10), (max-width: 720px) and (min-height: 561px) {
+  .hero {
+    height: 100svh;
+    background:
+      radial-gradient(ellipse at 40% 55%, rgb(56 161 235 / calc(0.34 * var(--dawn))), transparent 62%),
+      radial-gradient(ellipse at 45% 52%, rgb(244 78 114 / calc(0.24 * var(--dusk))), transparent 64%),
+      linear-gradient(rgb(2 5 20 / calc(0.6 * var(--night))), transparent 72%),
+      radial-gradient(ellipse at 42% 46%, var(--aura), transparent 68%), #060e23;
+  }
+  .hero .stage {
+    top: auto;
+    height: min(72%, 131vw);
+    mask-image: linear-gradient(transparent, #000 28%);
+  }
+  .hero .land {
+    left: 83%;
+    transform: translate(-83%, -50%);
+  }
+  .hero .stars {
+    height: 59%;
+  }
+  .hero .intro {
+    left: 0;
+    right: 0;
+    transform: none;
+    top: clamp(92px, 16.5svh, 225px);
+    text-align: center;
+  }
+  .hero .signature h1 {
+    font-size: clamp(46px, 14.8vw, 106px);
+  }
+  .hero .signature p {
+    font-size: clamp(19px, 5.3vw, 32px);
+  }
+  .hero .destinations {
+    display: flex;
+    justify-content: center;
+    gap: clamp(10px, 5.4vw, 40px);
+    margin: clamp(25px, 4.8svh, 58px) auto 0;
+    font-size: clamp(17px, 4.9vw, 25px);
+  }
+  .hero .destinations a {
+    display: flex;
+    padding: 0 3px;
+    width: auto;
+    letter-spacing: 0.075em;
+  }
+  .hero .destinations a::before {
+    inset: 0 -15px;
+    background: radial-gradient(ellipse, #ffdc7b0e, transparent);
+  }
+  .hero .destinations small {
+    display: none;
+  }
+  .hero .pointer {
+    top: -10px;
+    left: var(--col);
+    transform: translate(-50%, -50%);
+    transition-property: left;
+  }
+  .hero .pointer svg {
+    width: 1.05em;
+  }
+  .hero .controls {
+    font-size: 16px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .hero .controls button {
+    gap: 7px;
+  }
+  .hero .descend {
+    display: none;
+  }
+  .hero .weather {
+    margin-left: -12px;
+  }
+  .hero .controls .view {
+    margin-right: -9px;
+  }
+  .hero .veil,
+  [data-season] .hero .veil {
+    background: linear-gradient(#040b213a, transparent 45%, transparent 80%, #07122b80 91%, var(--bg) 100%);
+  }
+  .hero .destinations:has([data-start]:not([hidden])) {
+    gap: clamp(9px, 2.6vw, 30px);
+    font-size: clamp(15px, 4vw, 24px);
+  }
+}
+@media (max-height: 700px) and (max-width: 720px) and (max-aspect-ratio: 11/10) {
+  .hero .intro {
+    top: clamp(84px, 14svh, 102px);
+  }
+  .hero .signature h1 {
+    font-size: clamp(46px, 13vw, 80px);
+  }
+  .hero .destinations {
+    margin-top: 24px;
+  }
+  .hero .stage {
+    height: 64%;
+  }
+}
+@media (max-aspect-ratio: 11/10) and (min-width: 721px) {
+  .hero .stage {
+    height: 66%;
+  }
+  .hero .intro {
+    top: 13.7svh;
+  }
+}
+
+/* A short gesture from the lantern to the cursor, never a loading gate. */
+.hero .mote {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  z-index: 2;
+  background: #fffcee;
+  box-shadow:
+    0 0 5px 2px #ffe678,
+    0 0 15px 6px #ffb036b3;
+  pointer-events: none;
+  opacity: 0;
+}
+.hero .mote::before,
+.hero .mote::after {
+  content: '';
+  position: absolute;
+  background: #fff4b3;
+  inset: -5px 3px;
+}
+.hero .mote::after {
+  inset: 3px -5px;
+}
+.hero.in-flight .pointer {
+  opacity: 0;
+}
+
+@media (max-height: 560px) and (min-aspect-ratio: 11/10) {
+  .hero {
+    height: max(320px, 100svh);
+  }
+  .hero .destinations {
+    gap: 0;
+    font-size: 17px;
+  }
+  .hero .signature h1 {
+    font-size: min(6.8vw, 15vh);
+  }
+  .hero .controls button,
+  .hero .descend {
+    height: 36px;
+  }
+  .home .site-head .wrap {
+    height: 55px;
+  }
+  .home .site-head .brand {
+    font-size: 23px;
+  }
+  .home .site-head .brand img {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (max-aspect-ratio: 11/10), (max-width: 720px) and (min-height: 561px) {
+  .hero .destinations a {
+    min-width: 44px;
+    justify-content: center;
+  }
+}
+.hero #seasons {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 8px;
+  width: clamp(172px, 14vw, 204px);
+  padding: 7px;
+  background: linear-gradient(145deg, #16294afc, #080f21fc);
+  border: 1px solid #c6a672;
+  outline: 2px solid #080f20;
+  box-shadow:
+    inset 0 0 0 3px #0d1528,
+    inset 0 0 0 4px #f5d9a62e,
+    0 12px 30px #03071370;
+}
+.hero #seasons button {
+  padding-inline: 14px 10px;
+  width: 100%;
+  font-size: 16px;
+  justify-content: start;
+  gap: 12px;
+}
+.hero #seasons button:hover,
+.hero #seasons button:focus-visible {
+  background: #afcaff19;
+}
+.hero #seasons button:focus-visible {
+  outline-offset: -2px;
+}
+.hero #seasons [data-choice='auto'] {
+  border-bottom: 1px solid #f5d9a628;
+}
+.hero #seasons [aria-pressed='true'] {
+  color: var(--gold);
+}
+.hero #seasons [aria-pressed='true']::after {
+  content: '';
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--gold);
+  box-shadow: 0 0 7px #ffcd65;
+}
+.hero .notice:not(:empty) {
+  position: absolute;
+  bottom: 95px;
+  left: var(--inset);
+  padding: 5px 12px;
+  background: #080f20ee;
+  font-size: 14px;
+}
+.hero .restore {
+  font-size: 14px;
+  white-space: nowrap;
+  padding: 10px 16px;
+  background: #060e20ce;
+  min-height: 44px;
+}
+.hero .restore .gesture::before {
+  content: '← → 換季　·　';
+  color: #fffbec;
+}
+@media (pointer: coarse) {
+  .hero .restore .gesture::before {
+    content: '左右滑動換季　·　';
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero #seasons {
+    transform-origin: bottom left;
+    animation: arrive 0.2s ease-out;
+  }
+  .hero [aria-busy='true'] .motif {
+    animation: lantern 0.48s alternate infinite;
+  }
+  .hero .destinations a:active,
+  .hero .controls button:active {
+    translate: 0 2px;
+  }
+  .hero .destinations a {
+    transition: color 0.2s;
+  }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 11/10) {
+  .hero .controls {
+    bottom: 6px;
+    font-size: 16px;
+  }
+  .hero .controls .view {
+    margin-right: -4px;
+  }
+  .hero .intro {
+    top: 51%;
+    left: 7%;
+  }
+  .hero .destinations {
+    margin-top: clamp(5px, 2.6vh, 16px);
+  }
+  .hero .destinations a {
+    min-height: clamp(32px, 9.3vh, 42px);
+  }
+  .hero .destinations small {
+    font-size: 16px;
+  }
+  .hero .signature p {
+    font-size: clamp(16px, 2.6vw, 20px);
+  }
+  .hero #seasons button {
+    height: clamp(37px, 10vh, 44px);
+  }
+  .hero .land {
+    left: 79%;
+    transform: translate(-79%, -50%);
+  }
+  .hero .notice:not(:empty) {
+    bottom: 50px;
+  }
+}
+@media (max-height: 420px) and (max-width: 720px) {
+  .hero .controls button,
+  .hero .controls .descend {
+    min-width: 36px;
+    gap: 6px;
+  }
+  .hero .controls {
+    font-size: 15px;
+  }
+  .home .site-head .wrap {
+    height: 48px;
+  }
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  .hero .controls .view {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .hero .controls .weather button:not([data-choice]) {
+    min-width: 37px;
+  }
+}

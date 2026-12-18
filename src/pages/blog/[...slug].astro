@@ -47,23 +47,49 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
       </div>
     </header>
     <div class:list={['wrap', 'paper', { 'has-toc': toc.length > 1 }]}>
-      {toc.length > 1 && (
-        <aside class="toc">
-          <button class="toggle" aria-expanded="false" aria-controls="contents">
+      <aside class="toc" aria-label="閱讀工具">
+        {toc.length > 1 && (
+          <button
+            class="toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="contents"
+            aria-label="文章目錄"
+          >
             <Icon name="book" size={20} />
-            文章目錄 <Icon name="down" size={18} />
+            <span>文章目錄</span>
+            <Icon name="down" size={16} />
           </button>
-          <div class="toc-title">
-            <Icon name="book" size={21} />
-            文章目錄
-          </div>
+        )}
+        <div class="toc-title">
+          <Icon name="book" size={21} />
+          {toc.length > 1 ? '文章目錄' : '日誌'}
+        </div>
+        {toc.length > 1 && (
           <nav id="contents" aria-label="文章目錄">
             {toc.map((h) => (
               <a href={'#' + h.slug}>{h.text}</a>
             ))}
           </nav>
-        </aside>
-      )}
+        )}
+        <button type="button" data-copy-link aria-label="複製閱讀位置連結" title="複製閱讀位置連結">
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            aria-hidden="true"
+          >
+            <path d="M9 14l6-6M7 10l-3 3a5 5 0 0 0 7 7l3-3M17 14l3-3a5 5 0 0 0-7-7l-3 3" />
+          </svg>
+        </button>
+        <a class="top" aria-label="回到文章開頭" title="回到文章開頭" href="#main">
+          <Icon name="down" size={19} />
+        </a>
+        <span role="status"></span>
+      </aside>
       <div class="prose">
         <Content />
       </div>
@@ -75,75 +101,9 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
         {next && <a href={'/blog/' + next.id + '/'}>{next.data.title} →</a>}
       </nav>
       <progress class="reading-progress" max="1" value="0" aria-label="閱讀進度"></progress>
-      <a class="top" aria-label="回到文章開頭" href="#main" hidden>
-        <Icon name="down" size={22} />
-      </a>
     </div>
   </article>
 </Base>
 <script>
-  document.addEventListener('astro:page-load', () => {
-    const story = document.getElementById('story');
-    if (!story) return;
-    const bar = story.querySelector('progress')!;
-    const up = story.querySelector<HTMLAnchorElement>('.top')!;
-    const menu = story.querySelector<HTMLButtonElement>('.toggle');
-    const links = [...story.querySelectorAll<HTMLAnchorElement>('#contents a')];
-    const sections = [...story.querySelectorAll<HTMLElement>('.prose h2[id]')];
-    const toggle = (on: boolean) => menu?.setAttribute('aria-expanded', String(on));
-    menu?.addEventListener('click', () => toggle(menu.getAttribute('aria-expanded') !== 'true'));
-    links.forEach((link) => link.addEventListener('click', () => toggle(false)));
-    let active = -1;
-    const key = 'bookmark:' + location.pathname;
-    function remember(anchor?: string) {
-      try {
-        if (anchor) localStorage.setItem(key, anchor);
-        else localStorage.removeItem(key);
-      } catch {
-        /* Private browsing can disallow storage. */
-      }
-    }
-    let finished = false;
-    function progress() {
-      const height = story!.getBoundingClientRect().bottom + scrollY - innerHeight;
-      bar.value = scrollY / Math.max(1, height);
-      up.hidden = scrollY < innerHeight * 0.8;
-      if (!finished && bar.value >= 1) {
-        finished = true;
-        remember();
-      }
-      const index = sections.filter((h) => h.getBoundingClientRect().top < innerHeight * 0.25).length - 1;
-      if (index !== active) {
-        links[active]?.removeAttribute('aria-current');
-        links[index]?.setAttribute('aria-current', 'location');
-        active = index;
-        if (!finished && sections[index]) remember(sections[index].id);
-      }
-    }
-    const controller = new AbortController();
-    for (const type of ['resize', 'scroll'])
-      window.addEventListener(type, progress, { passive: true, signal: controller.signal });
-    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
-    progress();
-
-    for (const pre of story.querySelectorAll('pre')) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'copy';
-      btn.textContent = '複製';
-      btn.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(pre.innerText);
-          btn.textContent = '已複製';
-        } catch {
-          btn.textContent = '複製失敗';
-        }
-        setTimeout(() => (btn.textContent = '複製'), 1500);
-      };
-      const wrapper = document.createElement('div');
-      wrapper.className = 'code-wrap';
-      pre.replaceWith(wrapper);
-      wrapper.append(pre, btn);
-    }
-  });
+  import '../../scripts/reading';
 </script>

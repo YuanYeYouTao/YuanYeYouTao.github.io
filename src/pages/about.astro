@@ -20,7 +20,7 @@ import { EMAIL, GITHUB } from '../consts';
           YuanYeYouTao
         </a>
         。空閒時寫得最多的是{' '}
-        <a class="inline-link" href="/projects/">
+        <a class="inline-link" href="/projects/#yuki">
           Yuki
         </a>
         ，一個每天都和我說話、一起做事的 Agent。
@@ -37,8 +37,18 @@ import { EMAIL, GITHUB } from '../consts';
         {EMAIL}
       </a>
     </div>
-    <aside>
-      <img src="/art/grasslands.webp" width="1650" height="550" alt="《神之天平》的夥伴們在花海相聚。" />
+    <aside aria-labelledby="credits">
+      <img
+        src="/art/grasslands.webp"
+        width="1650"
+        height="550"
+        alt="《神之天平》的夥伴們在花海相聚。"
+        decoding="async"
+      />
+      <h2 id="credits">
+        <Icon name="sparkle" size={17} />
+        畫面與音樂
+      </h2>
       <p>
         本站風景為《
         <a class="inline-link" href="https://www.keizo.games/astlibra-revision">
@@ -57,13 +67,37 @@ import { EMAIL, GITHUB } from '../consts';
   </section>
 </Base>
 <style>
-  .question {
-    font: italic 30px/1.3 var(--serif);
+  h2 {
+    font: clamp(22px, 2vw, 26px)/1.3 var(--pixel);
+  }
+  .copy p {
+    text-wrap: pretty;
+  }
+  .copy .question {
+    font: italic clamp(23px, 2.3vw, 32px)/1.3 var(--serif);
+    text-wrap: balance;
     color: var(--gold);
-    margin: 32px 0;
+    margin-block: 28px;
+  }
+  .copy p:has(+ .more) {
+    margin-bottom: 2px;
+  }
+  .spread aside img {
+    border: 0;
+  }
+  #credits {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: var(--gold);
+    font-size: 18px;
   }
   .more {
+    min-height: 44px;
     color: var(--highlight);
     font-size: 16px;
+  }
+  .more:hover {
+    color: var(--gold);
   }
 </style>

@@ -2,37 +2,217 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Title from '../components/Title.astro';
+import ProjectGallery from '../components/ProjectGallery.astro';
+import WorkIcon from '../components/WorkIcon.astro';
+import MusicQueries from '../components/MusicQueries.astro';
+import { works } from '../works';
 import { GITHUB } from '../consts';
+
+// One column per week, one row per weekday, from the dates in hello-2004.
+const message = [
+  '100101110100010000110',
+  '100101000100010001001',
+  '111101110100010001001',
+  '100101000100010001001',
+  '100101110111011100110',
+];
 ---
 
-<Base title="Yuki" description="一個會記得人、在不同對話之間接著做事的開源 AI Agent。">
-  <Title title="Yuki" label="Project" />
-  <section class="wrap spread">
-    <div class="copy">
-      <h2>從一個會記得人的 QQ bot 開始</h2>
-      <p>
-        最初，我只想讓群裡的 bot
-        記得昨天聊過什麼。可是在一個幾十人的群裡，光是判斷現在該不該接話，就夠我琢磨很久。
-      </p>
-      <p>
-        現在，Yuki 可以在 QQ、Telegram 和飛書裡跟人聊天，也有自己的 Linux 工作區。我常讓她找 Claude 和 Codex
-        一起做事，再把結果帶回原來的對話。
-      </p>
-      <h2>我還在試的一件事</h2>
-      <p>
-        假如一個人和 Yuki
-        一起工作了一年，他還需要花多少時間解釋自己的習慣？我希望她越來越懂得怎麼接手，也越來越知道什麼時候該停下來問我。
-      </p>
-      <a class="action" href={GITHUB + '/Yuki'}>
-        <Icon name="github" size={20} />
-        查看原始碼
-      </a>
-    </div>
-    <aside>
-      <img src="/art/cover.webp" width="1200" height="675" alt="燭光下，阿努莉絲和書頁上的藍色光靈相望。" />
-      <a class="more" href="/blog/yuki-dev-journey/">
-        <Icon name="book" size={24} />讀 Yuki 的開發日誌 <Icon name="arrow" size={17} />
-      </a>
-    </aside>
-  </section>
+<Base title="作品集" description="遠野的作品與開源協作。從 Yuki、液態玻璃到 SeekTTY 和網易雲音樂 MCP。">
+  <Title title="作品集" label="Selected works" />
+  <div class="wrap portfolio">
+    <nav aria-label="作品索引">
+      {works.map((work) => (
+        <a href={'#' + work.id}>
+          <WorkIcon id={work.id} />
+          {work.name}
+        </a>
+      ))}
+    </nav>
+    {works.map((work) => (
+      <section id={work.id} aria-labelledby={'title-' + work.id}>
+        <div class="entry">
+          <span class="overline">
+            <WorkIcon id={work.id} />
+            {work.kind}
+          </span>
+          <h2 id={'title-' + work.id}>{work.name}</h2>
+          {work.body.map((text) => (
+            <p>{text}</p>
+          ))}
+          <div class="links">
+            {work.links.map(([label, url], i) => (
+              <a href={url}>
+                <Icon
+                  name={i === 0 ? 'github' : url.startsWith('/') ? 'book' : 'external'}
+                  size={i === 0 ? 19 : 16}
+                />
+                {label}
+              </a>
+            ))}
+          </div>
+        </div>
+        {work.examples ? <ProjectGallery name={work.name} examples={work.examples} /> : <MusicQueries />}
+      </section>
+    ))}
+    <section id="hello-2004" aria-label="hello-2004">
+      <div>
+        <h2>hello-2004</h2>
+        <p>
+          如果把 GitHub 的每一格都當作一個像素呢？我把一組提交的日期排在 2004 年，給那一年的日曆留了句問候。
+        </p>
+        <a class="more" href={GITHUB + '/hello-2004'}>
+          看這張日曆 <Icon name="external" size={16} />
+        </a>
+      </div>
+      <div class="pixels" role="img" aria-label="用 47 個綠色格子在日曆上拼成 HELLO">
+        {message
+          .join('')
+          .split('')
+          .map((bit) => (
+            <i class:list={{ on: bit === '1' }}></i>
+          ))}
+      </div>
+    </section>
+  </div>
 </Base>
+<style>
+  nav,
+  .links,
+  nav a,
+  .links a {
+    display: flex;
+    align-items: center;
+  }
+  nav {
+    flex-wrap: wrap;
+    gap: 0 clamp(20px, 4vw, 58px);
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--line);
+  }
+  nav a {
+    gap: 9px;
+    font: 24px/1.25 var(--display);
+    color: #c3d0e7;
+    min-height: 46px;
+  }
+  nav a:hover,
+  nav a:focus-visible,
+  .links a:hover {
+    color: var(--gold);
+  }
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.09fr);
+    gap: clamp(34px, 5vw, 72px);
+    align-items: center;
+    padding: clamp(42px, 5.2vw, 76px) 0;
+  }
+  section + section {
+    border-top: 1px solid var(--line);
+  }
+  section:target h2 {
+    color: var(--gold);
+  }
+  h2 {
+    font: clamp(44px, 4.7vw, 70px)/1.03 var(--display);
+    margin: 9px 0 18px;
+  }
+  p {
+    font-size: 16px;
+    line-height: 1.9;
+    text-wrap: pretty;
+    color: #c9d4e8;
+  }
+  p + p {
+    margin-top: 0.8em;
+  }
+  .links {
+    margin-top: 15px;
+    gap: 0 21px;
+    flex-wrap: wrap;
+  }
+  .links a {
+    gap: 6px;
+    font-size: 15px;
+    min-height: 44px;
+    color: var(--highlight);
+  }
+  .links a:first-child {
+    color: var(--gold);
+  }
+  .links a:first-child:hover {
+    color: var(--cream);
+  }
+  #hello-2004 {
+    padding-bottom: 10px;
+  }
+  #hello-2004 h2 {
+    font-size: 38px;
+    margin: 0 0 10px;
+  }
+  #hello-2004 .more {
+    min-height: 44px;
+    color: var(--gold);
+  }
+  .pixels {
+    display: grid;
+    grid-template-columns: repeat(21, 1fr);
+    gap: clamp(2px, 0.3vw, 5px);
+    margin: 0 5%;
+  }
+  .pixels i {
+    aspect-ratio: 1;
+    border-radius: 1px;
+    background: #14243a;
+  }
+  .pixels .on {
+    background: #68dfba;
+    box-shadow: 0 0 8px #55ffd42a;
+  }
+  @media (max-width: 920px) {
+    section {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 23px;
+      padding-block: 36px;
+    }
+    nav {
+      gap: 0 22px;
+    }
+    nav a {
+      font-size: 22px;
+    }
+    .portfolio {
+      max-width: 720px;
+    }
+    .pixels {
+      margin: 0;
+    }
+    h2 {
+      font-size: clamp(35px, 10.6vw, 54px);
+    }
+  }
+  @media (max-width: 620px) {
+    nav {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      column-gap: 6px;
+    }
+    nav a {
+      font-size: clamp(18px, 5.3vw, 22px);
+      gap: 7px;
+    }
+    nav :global(svg) {
+      width: 21px;
+    }
+    p {
+      font-size: 15px;
+    }
+    .links {
+      gap: 0 16px;
+    }
+    .links a {
+      font-size: 14px;
+    }
+  }
+</style>

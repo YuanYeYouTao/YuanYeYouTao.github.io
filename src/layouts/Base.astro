@@ -43,11 +43,21 @@ const home = Astro.url.pathname === '/';
       <meta property="article:tag" content={t} />
     ))}
     <meta name="theme-color" content="#080e1e" />
+    <link rel="preload" href="/fonts/ark-ui.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
       window.currentSeason = () =>
         ['winter', 'spring', 'summer', 'autumn'][Math.floor(((new Date().getMonth() + 1) % 12) / 3)];
-      document.documentElement.dataset.season = window.currentSeason();
+      if (!document.documentElement.dataset.season)
+        document.documentElement.dataset.season = window.currentSeason();
     </script>
+    {!article?.cover && <script is:inline>
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.fetchPriority = 'high';
+      preload.href = '/art/' + document.documentElement.dataset.season + '.webp';
+      document.head.append(preload);
+    </script>}
     <ClientRouter />
   </head>
   <body class:list={{ home }}>

@@ -1,0 +1,151 @@
+---
+const samples = [
+  ['找版本', '同名的歌，哪首是現場版？', 'music_search', '搜尋同名歌曲', 'get_songs', '比對歌手和專輯'],
+  ['讀歌詞', '這首歌有日文的羅馬音嗎？', 'get_songs', '確認曲目', 'get_lyrics', '查看原文、翻譯和羅馬音'],
+  [
+    '看歌單',
+    '這張歌單裡誰的歌最多？',
+    'get_playlist',
+    '取得歌單資訊',
+    'get_playlist_statistics',
+    '統計歌手的曲目數',
+  ],
+];
+---
+
+<div class="queries">
+  <div class="disc" aria-hidden="true">
+    <b></b>
+    <i></i>
+  </div>
+  <div class="examples">
+    <span lang="en">MCP · 查詢示例</span>
+    {samples.map(([, question, first, a, second, b], i) => (
+      <div class="sample" hidden={i > 0}>
+        <p>{question}</p>
+        <code>{first}</code>
+        <small>{a}</small>
+        <code>{second}</code>
+        <small>{b}</small>
+      </div>
+    ))}
+  </div>
+</div>
+<div role="group" aria-label="網易雲音樂查詢示例">
+  {samples.map(([label], i) => (
+    <button data-query aria-pressed={i === 0}>
+      {label}
+    </button>
+  ))}
+</div>
+<script>
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as Element).closest('[data-query]');
+    if (!trigger) return;
+    const samples = document.querySelectorAll<HTMLElement>('.queries .sample');
+    document.querySelectorAll('[data-query]').forEach((item, i) => {
+      item.setAttribute('aria-pressed', String(item === trigger));
+      samples[i].hidden = item !== trigger;
+    });
+  });
+</script>
+<style>
+  .queries {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: 264px;
+    aspect-ratio: 1.67;
+    background: radial-gradient(ellipse at 88% 50%, #783953, #14203c 65%, #0c172f);
+    border-left: 2px solid #f49a89;
+  }
+  .examples {
+    padding: clamp(20px, 2.2vw, 34px);
+    text-shadow: 1px 1px 6px #0a1125;
+  }
+  span {
+    font: 16px var(--pixel);
+    color: #ffb7b0;
+  }
+  .sample p {
+    font-size: clamp(16px, 1.3vw, 20px);
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  code,
+  small {
+    display: block;
+  }
+  code {
+    font:
+      14px/1.5 ui-monospace,
+      monospace;
+    color: #ffdca0;
+  }
+  small {
+    font-size: 13px;
+    color: #ccdaef;
+    margin-bottom: 9px;
+  }
+  .disc {
+    position: absolute;
+    z-index: -1;
+    right: -27%;
+    width: 66%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      repeating-radial-gradient(circle, transparent 0 2px, #8c91c023 3px 4px),
+      conic-gradient(
+        from 40deg,
+        #49416b,
+        #0d142f 18%,
+        #1a2142 35%,
+        #454567 47%,
+        #131730 60%,
+        #14152d 90%,
+        #49416b
+      );
+    box-shadow: -8px 8px 35px #0a0c2591;
+  }
+  .disc b,
+  .disc i {
+    position: absolute;
+    border-radius: 50%;
+    inset: 30%;
+    background: #de5d69;
+    box-shadow:
+      inset 0 0 0 4px #9e384a,
+      inset 0 0 0 6px #f99891;
+  }
+  .disc i {
+    inset: 47%;
+    background: #12152e;
+    box-shadow: 0 0 0 4px #ffc799;
+  }
+  [role='group'] {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    margin-top: 7px;
+  }
+  button {
+    min-height: 42px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  button:is(:hover, [aria-pressed='true']) {
+    color: var(--gold);
+  }
+  @media (max-width: 520px) {
+    .queries {
+      aspect-ratio: auto;
+    }
+    .disc {
+      opacity: 0.51;
+      right: -34%;
+    }
+  }
+</style>

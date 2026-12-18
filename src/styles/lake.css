@@ -1,0 +1,208 @@
+/* One coordinate space for the large illustration and the cropped page headers. */
+.land {
+  position: absolute;
+  isolation: isolate;
+  width: max(100cqw, 265.195cqh);
+  height: max(100cqh, 37.708cqw);
+  top: 50%;
+  left: 81.5%;
+  transform: translate(-81.5%, -50%);
+  --moonlight: 0.32;
+}
+[data-season='winter'] .land {
+  --moonlight: 0.09;
+}
+[data-season='spring'] .land {
+  --moonlight: 0.25;
+}
+[data-season] .land[data-unlit] {
+  visibility: hidden;
+}
+.land .sky,
+.land .hours,
+.land .windows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.land .sky {
+  background: var(--scene) center / cover no-repeat;
+  filter: saturate(calc(1 - var(--night) * 0.18 - var(--dawn) * 0.08))
+    brightness(calc(1 - var(--night) * var(--moonlight) + var(--dawn) * 0.07));
+}
+.land .sky .previous {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+@media (min-resolution: 2dppx) {
+  .land .sky,
+  .land .anulis image {
+    image-rendering: pixelated;
+  }
+}
+/* Shift the hue of the sky more than the foreground. Warm lanterns sit above it. */
+.land .tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: color;
+  background:
+    linear-gradient(
+      to bottom,
+      rgb(44 91 209 / calc(0.92 * var(--night))),
+      rgb(34 84 185 / calc(0.82 * var(--night))) 45%,
+      rgb(32 83 181 / calc(0.13 * var(--night))) 65%,
+      rgb(20 58 142 / calc(0.63 * var(--night)))
+    ),
+    linear-gradient(
+      to bottom,
+      rgb(152 77 199 / calc(0.55 * var(--dusk))),
+      rgb(250 102 37 / calc(0.69 * var(--dusk))) 41%,
+      rgb(255 131 56 / calc(0.48 * var(--dusk))) 56%,
+      transparent 78%
+    ),
+    linear-gradient(
+      to bottom,
+      rgb(91 195 248 / calc(0.79 * var(--dawn))),
+      rgb(191 156 239 / calc(0.57 * var(--dawn))) 36%,
+      rgb(255 190 128 / calc(0.66 * var(--dawn))) 48%,
+      transparent 61%
+    );
+}
+.land .tint {
+  mask-image: radial-gradient(ellipse 14% 39% at 78% 61%, transparent 16%, #0004 51%, black);
+}
+[data-season='winter'] .land .tint {
+  opacity: calc(0.82 - var(--night) * 0.59);
+}
+[data-season='winter'] .land .hours {
+  background:
+    radial-gradient(ellipse 19% 10% at 60% 73%, rgb(205 240 255 / calc(0.43 * var(--dawn))), transparent),
+    radial-gradient(ellipse 7% 13% at 64.7% 27%, rgb(103 226 255 / calc(0.21 * var(--night))), transparent),
+    linear-gradient(
+      rgb(10 32 95 / calc(0.13 * var(--night))),
+      rgb(4 9 45 / calc(0.08 * var(--night))) 65%,
+      rgb(6 14 60 / calc(0.45 * var(--night)))
+    );
+}
+/* Light on the ridge, atmosphere over the water and the blue hour. */
+.land .hours {
+  background:
+    radial-gradient(ellipse 6% 14% at 85% 76%, rgb(255 191 87 / calc(0.2 * var(--night))), transparent),
+    radial-gradient(ellipse 9% 18% at 76% 55%, rgb(255 195 89 / calc(0.08 * var(--night))), transparent),
+    radial-gradient(ellipse 24% 13% at 62% 73%, rgb(205 240 255 / calc(0.43 * var(--dawn))), transparent),
+    linear-gradient(
+      to bottom,
+      rgb(5 9 42 / calc(0.66 * var(--night))),
+      rgb(24 30 87 / calc(0.14 * var(--night))) 45%,
+      rgb(9 16 56 / calc(0.05 * var(--night))) 76%,
+      rgb(12 17 64 / calc(0.34 * var(--night)))
+    );
+}
+.land .hours::before,
+.land .hours::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+}
+.land .hours::before {
+  opacity: calc(0.76 * var(--dawn));
+  background:
+    radial-gradient(ellipse 25% 17% at 57% 49%, #ffd5a7c4, #ff87ac38 65%, transparent),
+    linear-gradient(180deg, #6796d438, #768cff4a 27%, #f3b8d365 43%, #87cbff17 62%, transparent 80%);
+}
+.land .hours::after {
+  opacity: calc(0.75 * var(--dusk));
+  background:
+    radial-gradient(ellipse 31% 23% at 56% 48%, #ff991bd9, #ff502565 48%, transparent),
+    radial-gradient(ellipse 12% 8% at 59% 74%, #ffab364f, transparent),
+    linear-gradient(180deg, #2d113f44, #cf396442 36%, #fa651848 46%, transparent 63%);
+}
+.land .windows {
+  mix-blend-mode: screen;
+  opacity: clamp(0, calc(0.08 + var(--night) * 1.2 + var(--dusk) * 0.74 + var(--dawn) * 0.34), 1);
+  background:
+    radial-gradient(ellipse 3.6% 6% at 64% 59%, #ff942675, transparent),
+    radial-gradient(ellipse 14% 2.7% at 59% 69%, #ff9c2463, transparent),
+    radial-gradient(ellipse 2.5% 12% at 63% 72%, #ffcd423d, transparent);
+}
+.windows i {
+  position: absolute;
+  background: #ffefa3;
+  width: max(1px, 0.105%);
+  height: max(2px, 0.45%);
+  box-shadow:
+    0 0 3px 1px #ff982acc,
+    0 0 9px 2px #ff780b99;
+}
+.windows i:nth-child(3n) {
+  background: #fff3dd;
+  height: max(1px, 0.27%);
+}
+.windows i:nth-child(even) {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero .windows :is(i, b) {
+    animation: windows var(--speed) var(--delay) infinite steps(5, end);
+  }
+  @keyframes windows {
+    0%,
+    26%,
+    100% {
+      opacity: 0.36;
+    }
+    45%,
+    69% {
+      opacity: 0.96;
+    }
+    78% {
+      opacity: 0.7;
+    }
+  }
+}
+.panorama {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  z-index: -1;
+  mask-image: linear-gradient(0deg, transparent, #000 58%);
+}
+.panorama .land {
+  left: 68%;
+  top: 58%;
+  transform: translate(-68%, -58%);
+}
+.panorama::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #080e1efa, #080e1e99 50%, #080e1e22);
+}
+@media (max-width: 640px) {
+  .panorama .land {
+    left: 77%;
+    transform: translate(-77%, -58%);
+  }
+}
+
+.windows b {
+  position: absolute;
+  top: 70.8%;
+  width: max(0.16%, 2px);
+  height: 1px;
+  background: #ffe899;
+  box-shadow:
+    -2px 4px #ffdc90d9,
+    1px 7px #ffb441ad,
+    -1px 9px #ffa93274,
+    3px 14px #ffc44e68,
+    -2px 20px #ffbd3e4a;
+}
+.windows b:nth-child(odd) {
+  scale: 0.75 0.58;
+}

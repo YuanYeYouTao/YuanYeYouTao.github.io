@@ -1,11 +1,16 @@
 ---
 import { GITHUB, EMAIL } from '../consts';
 import Icon from './Icon.astro';
+const home = Astro.url.pathname === '/';
 ---
 
 <footer class="wrap">
-  <div class="ornament" aria-hidden="true">
-    <Icon name="sparkle" size={16} />
+  <div class="ornament">
+    <a class="lake" href={home ? '#main' : '/'}>
+      <Icon name="sparkle" size={16} />
+      回到湖畔
+      <Icon name={home ? 'down' : 'arrow'} size={16} />
+    </a>
   </div>
   <div class="row">
     <div>
@@ -15,13 +20,13 @@ import Icon from './Icon.astro';
       </span>
     </div>
     <nav aria-label="聯絡與訂閱">
-      <a href={GITHUB} aria-label="GitHub">
+      <a href={GITHUB} aria-label="GitHub" title="GitHub">
         <Icon name="github" />
       </a>
-      <a href={'mailto:' + EMAIL} aria-label="Email">
+      <a href={'mailto:' + EMAIL} aria-label="Email" title={EMAIL}>
         <Icon name="mail" />
       </a>
-      <a href="/rss.xml" aria-label="RSS" data-astro-reload>
+      <a href="/rss.xml" aria-label="RSS" title="RSS" data-astro-reload>
         <Icon name="rss" />
       </a>
     </nav>
@@ -29,20 +34,37 @@ import Icon from './Icon.astro';
 </footer>
 <style>
   footer {
-    padding: 68px 0 42px;
+    padding: clamp(34px, 4vw, 60px) 0 34px;
     font-size: 14px;
     color: var(--muted);
   }
   .row,
   nav,
-  a {
+  nav a,
+  .lake {
     display: flex;
     align-items: center;
+  }
+  .lake {
+    min-height: 44px;
+    gap: 10px;
+    color: var(--gold);
+    font: 16px var(--pixel);
+    letter-spacing: 0.08em;
+  }
+  .lake :global(.i-down) {
+    rotate: 180deg;
+  }
+  .lake:is(:hover, :focus-visible) {
+    color: var(--cream);
+  }
+  .lake:is(:hover, :focus-visible) :global(.i-sparkle) {
+    filter: drop-shadow(0 0 6px var(--gold));
   }
   .row {
     justify-content: space-between;
     gap: 16px;
-    padding-top: 22px;
+    padding-top: 14px;
   }
   .credit {
     display: inline-block;
@@ -50,30 +72,29 @@ import Icon from './Icon.astro';
     font-size: 13px;
   }
   .credit a {
-    display: inline;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--line);
   }
   a:hover {
     color: var(--gold);
   }
   nav {
-    gap: 6px;
+    margin-right: -12px;
   }
   nav a {
-    padding: 9px;
+    width: 44px;
+    height: 44px;
+    justify-content: center;
   }
   @media (max-width: 640px) {
     .credit {
       display: block;
-      margin: 5px 0 0;
-    }
-    footer {
-      padding: 38px 0;
-    }
-    nav {
-      gap: 0;
+      margin: 4px 0 0;
     }
     .row {
       gap: 4px;
+      font-size: 13px;
     }
   }
 </style>

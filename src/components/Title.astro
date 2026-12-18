@@ -1,9 +1,13 @@
 ---
+import Lake from './Lake.astro';
 import Icon from './Icon.astro';
 const { title, label } = Astro.props;
 ---
 
 <header class="subhead">
+  <div class="panorama" aria-hidden="true">
+    <Lake />
+  </div>
   <div class="wrap">
     <span class="overline">
       <Icon name="sparkle" size={16} />

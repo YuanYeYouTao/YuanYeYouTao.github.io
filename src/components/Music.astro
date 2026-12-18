@@ -19,10 +19,14 @@ const tracks = [
   <button type="button" aria-controls="music-list" aria-label="音樂盒" aria-expanded="false" title="音樂盒">
     <Icon name="down" size={16} />
   </button>
-  <div id="music-list" hidden>
+  <div id="music-list" role="group" aria-label="音樂盒" hidden>
     <div class="music-heading">
       <Icon name="sparkle" size={14} />
       音樂盒
+      <span aria-hidden="true"></span>
+      <small aria-hidden="true">
+        <b data-number>01</b> / {String(tracks.length).padStart(2, '0')}
+      </small>
     </div>
     {tracks.map(({ id, name }) => (
       <div class="track">
@@ -42,11 +46,11 @@ const tracks = [
       </div>
     ))}
     <label>
-      <svg width="18" height="18" fill="currentColor" viewBox="0 0 18 18" aria-hidden="true">
+      <svg aria-hidden="true" width="18" height="18" fill="currentColor" viewBox="0 0 18 18">
         <path d="M1 6h4V4h2V2h2v14H7v-2H5v-2H1zm10 0h2v6h-2zm2-3h2v2h2v8h-2v2h-2v-2h2V5h-2z" />
       </svg>
       <input type="range" aria-label="音量" min="0" max="100" value="30" />
-      <output>30</output>
+      <output>30%</output>
     </label>
     <div role="status"></div>
   </div>
@@ -60,11 +64,25 @@ const tracks = [
   const main = box.querySelector<HTMLButtonElement>('[data-music]')!;
   const arrow = box.querySelector<HTMLButtonElement>('[aria-controls]')!;
   const panel = box.querySelector<HTMLElement>('#music-list')!;
-  const tracks = panel.querySelectorAll<HTMLButtonElement>('[data-track]');
+  const tracks = [...panel.querySelectorAll<HTMLButtonElement>('[data-track]')];
   const slider = panel.querySelector('input')!;
   const status = panel.querySelector<HTMLElement>('[role=status]')!;
+  const number = panel.querySelector<HTMLElement>('[data-number]')!;
   let selected = tracks[0];
   let playing = false;
+  let loading = false;
+
+  // The next visit starts silent, with the visitor's track and level ready.
+  try {
+    const track = localStorage.getItem('music:track');
+    selected = tracks.find((button) => button.dataset.track === track) ?? selected;
+    slider.value = localStorage.getItem('music:volume') ?? slider.value;
+  } catch {}
+  function remember(key: string, value: string) {
+    try {
+      localStorage.setItem('music:' + key, value);
+    } catch {}
+  }
 
   function openPanel(open: boolean) {
     panel.hidden = !open;
@@ -72,42 +90,74 @@ const tracks = [
   }
 
   function update() {
+    number.textContent = String(tracks.indexOf(selected) + 1).padStart(2, '0');
     for (const button of [main, ...tracks]) {
       const target = button === main ? selected : button;
       const on = target === selected && playing;
       button.setAttribute('aria-pressed', String(on));
+      button.setAttribute('aria-busy', String(on && loading));
       button.title = (on ? '暫停' : '播放') + target.dataset.name;
       button.setAttribute('aria-label', button.title);
     }
     for (const track of tracks) track.setAttribute('aria-current', String(track === selected));
   }
 
+  function failed() {
+    playing = loading = false;
+    update();
+    status.textContent = '播放失敗，請再試一次。';
+    openPanel(true);
+  }
+
   async function toggle(track: HTMLButtonElement) {
     playing = track !== selected || !playing;
+    loading = playing;
     selected = track;
     status.textContent = '';
     update();
     try {
-      await setMusic(playing, selected.dataset.track as Track);
-    } catch {
-      playing = false;
+      await setMusic(playing ? (selected.dataset.track as Track) : null, failed);
+      if (selected !== track || !playing) return;
+      loading = false;
       update();
-      status.textContent = '播放失敗，請再試一次。';
-      openPanel(true);
+      remember('track', track.dataset.track!);
+    } catch {
+      failed();
     }
+  }
+
+  function setLevel() {
+    const level = slider.value + '%';
+    panel.querySelector('output')!.value = level;
+    slider.style.setProperty('--level', level);
+    slider.setAttribute('aria-valuetext', level);
+    setMusicVolume(slider.valueAsNumber / 100);
   }
 
   main.onclick = () => toggle(selected);
   for (const track of tracks) track.onclick = () => toggle(track);
-  slider.oninput = () => {
-    panel.querySelector('output')!.value = slider.value;
-    slider.style.setProperty('--level', slider.value + '%');
-    setMusicVolume(slider.valueAsNumber / 100);
+  slider.oninput = setLevel;
+  slider.onchange = () => remember('volume', slider.value);
+
+  arrow.onclick = (e) => {
+    openPanel(panel.hidden);
+    if (!panel.hidden && e.detail === 0) selected.focus();
   };
-  arrow.onclick = () => openPanel(panel.hidden);
+  arrow.onkeydown = (e) => {
+    if (e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    openPanel(true);
+    selected.focus();
+  };
+  panel.onkeydown = (e) => {
+    const index = tracks.indexOf(e.target as HTMLButtonElement);
+    if (index < 0 || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    e.preventDefault();
+    tracks[(index + (e.key === 'ArrowDown' ? 1 : -1) + tracks.length) % tracks.length].focus();
+  };
   for (const type of ['click', 'focusin']) {
     document.addEventListener(type, (e) => {
-      if (!box.contains(e.target as Node)) openPanel(false);
+      if (!panel.hidden && !box.contains(e.target as Node)) openPanel(false);
     });
   }
   document.addEventListener('keydown', (e) => {
@@ -119,6 +169,7 @@ const tracks = [
   document.addEventListener('astro:before-swap', () => openPanel(false));
   window.addEventListener('seasonchange', (e) => setMusicSeason((e as CustomEvent<string>).detail));
   setMusicSeason(document.documentElement.dataset.season || 'winter');
+  setLevel();
   update();
 </script>
 
@@ -132,27 +183,24 @@ const tracks = [
     filter: drop-shadow(0 2px 1px #070e2255);
   }
   button {
-    cursor: pointer;
-    color: inherit;
-    border: 0;
-    background: none;
-    padding: 0;
-    font: inherit;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   [data-music] {
-    width: 52px;
-    height: 40px;
+    width: 50px;
+    height: 44px;
     gap: 7px;
   }
   [aria-controls] {
-    width: 28px;
-    height: 40px;
+    width: 34px;
+    height: 44px;
   }
-  [aria-expanded='true'] {
-    transform: rotate(180deg);
+  [aria-controls] :global(svg) {
+    transition: rotate 0.2s ease;
+  }
+  [aria-expanded='true'] :global(svg) {
+    rotate: 180deg;
   }
   button:hover,
   [aria-expanded='true'],
@@ -181,39 +229,19 @@ const tracks = [
   i:nth-child(4) {
     height: 12px;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    [aria-pressed='true'] i {
-      height: 16px;
-      animation: meter 0.72s steps(5) infinite alternate;
-    }
-    i:nth-child(2) {
-      animation-delay: -0.5s;
-    }
-    i:nth-child(3) {
-      animation-delay: -0.8s;
-    }
-    i:nth-child(4) {
-      animation-delay: -0.3s;
-    }
-    @keyframes meter {
-      from {
-        transform: scaleY(0.25);
-      }
-      to {
-        transform: scaleY(1);
-      }
-    }
-  }
 
   #music-list {
     position: absolute;
     right: 0;
-    top: calc(100% + 10px);
+    top: calc(100% + 7px);
     z-index: 30;
-    width: min(262px, 100vw - 84px);
-    padding: 15px 16px 9px;
+    width: min(290px, 100vw - 52px);
+    max-height: calc(100svh - 90px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px 13px 9px;
     color: var(--text);
-    background: linear-gradient(#172441, var(--bg));
+    background: linear-gradient(140deg, #1d2c4c, #0b142b 70%);
     border: 1px solid #c6a672;
     outline: 2px solid #080f20;
     box-shadow:
@@ -225,7 +253,10 @@ const tracks = [
   }
   @media (max-width: 480px) {
     #music-list {
-      right: -56px;
+      right: -84px;
+    }
+    :global(.home) #music-list {
+      right: -48px;
     }
   }
   .music-heading,
@@ -234,33 +265,84 @@ const tracks = [
     align-items: center;
     gap: 9px;
     color: var(--gold);
+    margin-inline: 6px;
   }
   .music-heading {
     font: 16px/1.25 var(--pixel);
     letter-spacing: 0.08em;
     margin-bottom: 9px;
   }
-  .music-heading::after {
-    content: '';
-    height: 1px;
+  .music-heading span {
     flex: 1;
+    height: 1px;
     background: #f5d9a642;
   }
+  .music-heading small {
+    font: 18px/1 var(--display);
+    letter-spacing: 0.04em;
+    color: #b7c6e2;
+  }
+  .music-heading b {
+    font-weight: 400;
+    color: var(--gold);
+  }
+
   .track {
-    padding: 3px 0 7px;
+    position: relative;
+    padding: 7px 6px 7px 53px;
+    line-height: 20px;
+  }
+  .track + .track {
+    margin-top: 4px;
+  }
+  .track:has([aria-current='true']) {
+    background: linear-gradient(90deg, #f5c25e18, #f5c25e06);
+    box-shadow: inset 2px 0 #fbd682;
   }
   .track button {
-    justify-content: start;
-    width: 100%;
-    min-height: 28px;
     font-size: 15px;
     font-weight: 600;
+    text-align: left;
+  }
+  .track button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .track button:focus-visible {
+    outline: none;
+  }
+  .track button:focus-visible::after {
+    outline: 2px solid var(--gold);
+    outline-offset: -1px;
   }
   .symbol {
-    width: 16px;
+    position: absolute;
+    top: calc(50% - 16px);
+    left: 10px;
+    width: 32px;
+    height: 30px;
     display: grid;
     place-items: center;
-    margin-right: 9px;
+    color: #d5dff2;
+    background: #253557;
+    border: 1px solid #4b5c7a;
+    box-shadow:
+      inset 0 2px #394b6a,
+      0 2px #080e1f;
+  }
+  [aria-current='true'] .symbol,
+  .track button:hover .symbol {
+    color: #321c11;
+    background: #ffd17a;
+    border-color: #ffe2a8;
+    box-shadow:
+      inset 0 2px #fff3d6,
+      0 2px #a06c42;
+  }
+  .track button:active .symbol {
+    translate: 0 2px;
+    box-shadow: none;
   }
   [aria-pressed='true'] .symbol::before {
     content: '';
@@ -272,28 +354,31 @@ const tracks = [
   [aria-pressed='true'] .symbol :global(svg) {
     display: none;
   }
-  small,
-  a {
+  .track small,
+  .track a {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    margin-left: 25px;
-    color: #b7c6e2;
+    gap: 5px;
     font-size: 12px;
+    color: #b7c6e2;
+    vertical-align: top;
   }
-  a:hover {
+  .track a {
+    position: relative;
+  }
+  .track a:hover {
     color: var(--gold);
   }
   label {
-    margin-top: 3px;
+    margin-top: 8px;
     border-top: 1px solid #f5d9a630;
-    padding: 7px 0 0;
+    padding: 5px 0 0;
   }
   input {
     appearance: none;
     min-width: 0;
     flex: 1;
-    height: 28px;
+    height: 32px;
     margin: 0;
     cursor: pointer;
     background: linear-gradient(to right, var(--gold) var(--level, 30%), #43506b var(--level, 30%)) center /
@@ -307,19 +392,68 @@ const tracks = [
     box-shadow: 0 0 0 2px var(--bg);
   }
   input::-moz-range-thumb {
+    appearance: none;
     width: 10px;
     height: 14px;
     background: var(--gold);
+    box-shadow: 0 0 0 2px var(--bg);
+    border: 0;
     border-radius: 0;
-    border: 2px solid var(--bg);
   }
   output {
     text-align: right;
-    width: 28px;
+    width: 38px;
     font: 20px/1 var(--display);
   }
   [role='status'] {
     color: #ffb2a9;
     font-size: 13px;
+    margin-inline: 6px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #music-list {
+      animation: reveal 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+    [aria-pressed='true'] i {
+      height: 16px;
+      animation: meter 0.72s steps(5) infinite alternate;
+    }
+    i:nth-child(2) {
+      animation-delay: -0.5s;
+    }
+    i:nth-child(3) {
+      animation-delay: -0.8s;
+    }
+    i:nth-child(4) {
+      animation-delay: -0.3s;
+    }
+    [aria-busy='true'] .bars,
+    [aria-busy='true'] .symbol {
+      animation: waiting 0.5s ease-in-out infinite alternate;
+    }
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        translate: 0 -6px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+    @keyframes meter {
+      from {
+        transform: scaleY(0.25);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+    @keyframes waiting {
+      to {
+        opacity: 0.45;
+      }
+    }
   }
 </style>

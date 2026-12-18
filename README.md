@@ -31,9 +31,30 @@ draft: true
 
 ## 湖畔的四季
 
-預設依訪客裝置的當地月份選圖。三至五月為春天，六至八月為夏天，九至十一月為秋天，其餘為冬天。左右箭頭可切換風景，點季節名稱可切回自動。手動選擇在站內切頁時保留，重新載入即回到自動。開啟減少動態效果時會停止飄落的粒子。
+依訪客裝置的當地月份選圖。三至五月為春天，六至八月為夏天，九至十一月為秋天，其餘為冬天。按箭頭或在風景上左右滑動可以換季，點季節名稱可選「跟隨日期」。手動選擇在站內切頁時保留，重新載入回到自動。點提燈或「看風景」暫時隱藏介面，按左右鍵仍可換季，輕點畫面或按 Esc 返回。
 
-音樂預設關閉，第一次按下播放才載入。訪客可在音樂盒裡切歌或調整音量。閱讀進度只記在瀏覽器本機，按首頁的「繼續閱讀」可回到最新日誌上次讀到的章節。
+光線每分鐘依本地時間更新，不取用定位。清晨和傍晚的色溫、深夜的窗燈和倒影由 src/scripts/almanac.ts 與 src/styles/lake.css 控制。四季共用一套湖岸座標。人物是靜態插畫。流星、飄雪、花瓣等畫在獨立的低解析度畫布上。離開首屏或切到背景時暫停，開啟減少動態效果後，特殊天象保留靜止畫面。
+
+- 7 月 23 日，Yuki 第一次提交程式碼的日子，天空會出現一組 Y 形的星。
+- 8 月 12 日晚間七點到隔天清晨五點，流星會成群出現。
+- 12 月 31 日晚間八點到元旦清晨五點，有跨年煙火。
+
+音樂預設關閉，第一次按下播放才載入。音樂盒在本機保留曲目與音量。閱讀位置按段落或圖表存放在本機，首頁「繼續閱讀」可回到上次的位置。在文章目錄列可複製該位置的連結。段落錨點依內容產生，插入前文不影響既有連結，重寫該段可能改變錨點。
+
+## 作品與素材
+
+作品文字、連結與展示順序在 src/works.ts。展示圖放在 public/works/，動圖由訪客點選後載入。下列圖片直接取自各專案的公開展示目錄，附帶授權文件同放在 public/works/。
+
+- [Yuki Desktop](https://github.com/Institute-of-Agent-Life/Yuki-Desktop/tree/main/img/showcase) 的對話和工作詳情，以及 [meniscus-glass](https://github.com/YuanYeYouTao/meniscus-glass/tree/main/docs/media) 的元件、滑桿和融合示範，見 Yuki-Contributors-LICENSE.txt。
+- [SeekTTY](https://github.com/Hilbert-beinghappy/seektty/tree/main/assets) 的程式碼、深色及淺色介面，見 seektty-LICENSE.txt。
+- [網易雲音樂 MCP](https://github.com/YuanYeYouTao/netease-music-mcp) 以本機範例說明工具的用途，不連線查詢音樂帳戶。[hello-2004](https://github.com/YuanYeYouTao/hello-2004) 的 47 格由原始提交日期重現。
+
+介面使用 Ark Pixel 的字型子集 ark-ui.woff2，遇到其他字元會回退至完整字型。新增常用的介面文字後可在專案根目錄執行以下指令更新子集。
+
+```sh
+find src -type f \( -name '*.astro' -o -name '*.ts' \) -exec cat {} + > .astro/interface.txt
+uvx --from 'fonttools[woff]' pyftsubset public/fonts/ark.woff2 --text-file=.astro/interface.txt --unicodes=U+0020-007E --flavor=woff2 --output-file=public/fonts/ark-ui.woff2
+```
 
 ## 創作與授權
 

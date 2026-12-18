@@ -5,7 +5,7 @@ import { GITHUB } from '../consts';
 const links = [
   ['/', '首頁'],
   ['/blog/', '日誌'],
-  ['/projects/', '專案'],
+  ['/projects/', '作品'],
   ['/about/', '關於'],
 ];
 const path = Astro.url.pathname;
@@ -206,5 +206,21 @@ const current = (url: string) =>
       left: 30px;
       bottom: calc(50% - 3px);
     }
+  }
+
+  :global(.home) .site-head nav,
+  :global(.home) .site-head .menu {
+    display: none;
+  }
+  :global(.home) .site-head .wrap {
+    width: calc(100% - 2 * clamp(22px, 4.4vw, 100px));
+    height: clamp(70px, 8vw, 110px);
+  }
+  :global(.home) .site-head {
+    transition: opacity 0.4s ease;
+  }
+  :global(.home:has(.hero[data-quiet])) .site-head {
+    opacity: 0;
+    pointer-events: none;
   }
 </style>

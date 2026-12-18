@@ -1,0 +1,35 @@
+<!-- Align to the collar in the 2042 × 770 landscape. The bow and ribbons stay in the original scene. -->
+<svg class="anulis" aria-hidden="true" viewBox="0 0 480 480">
+  <defs>
+    <clipPath id="anulis-frame">
+      <path
+        clip-rule="evenodd"
+        d="M128 230 109 218 100 204 107 191 97 182 98 168 109 155 119 155 114 138 121 123 136 120 143 104 164 75 190 55 228 36 265 29 298 33 335 39 358 52 384 75 406 106 418 134 421 158 418 176 409 188 420 216 420 236 413 252 412 275 403 291 396 294 391 312 377 326 398 344 374 353 345 371 314 410 287 441 270 452 208 462 157 440 140 430 154 348 181 350 195 324 223 243 217 229 191 225 155 229 Z M347 310 356 279 374 278 370 297 362 316 Z"
+      />
+    </clipPath>
+  </defs>
+  <image href="/art/anulis-pixel.webp" width="480" height="480" clip-path="url(#anulis-frame)" />
+</svg>
+<style>
+  .anulis {
+    position: absolute;
+    pointer-events: none;
+    left: calc(1489.2 / 2042 * 100%);
+    top: calc(370.3 / 770 * 100%);
+    width: calc(76 / 2042 * 100%);
+    height: calc(76 / 770 * 100%);
+    --light: brightness(0.9) saturate(0.91);
+    filter: var(--light) brightness(calc(1 - var(--night) * var(--moonlight)))
+      saturate(calc(1 - var(--night) * 0.32)) drop-shadow(0 0 0.8px #1c102c)
+      drop-shadow(0 -0.5px 0.35px #28132a);
+  }
+  :global([data-season='spring']) .anulis {
+    --light: brightness(1.02) saturate(0.96);
+  }
+  :global([data-season='summer']) .anulis {
+    --light: saturate(0.96);
+  }
+  :global([data-season='autumn']) .anulis {
+    --light: sepia(0.26) saturate(1.32) brightness(0.94);
+  }
+</style>
