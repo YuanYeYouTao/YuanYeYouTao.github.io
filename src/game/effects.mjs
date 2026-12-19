@@ -73,10 +73,11 @@ export function combatEffects(c, p, snow, glow, t) {
     c.restore();
   }
 }
-export function comboMark(c, p, clock) {
+export function comboMark(c, p, clock, touch) {
   if (!p.combo) return;
   c.save();
-  c.translate(788, 57);
+  if (touch && c.canvas.width === 854) c.translate(566, 146);
+  else c.translate(c.canvas.width - 66, 57);
   c.globalAlpha = Math.min(1, p.keep * 3.4);
   const z = 1 + 0.1 * Math.max(0, (p.keep - 1.44) / 0.16);
   c.scale(z, z);

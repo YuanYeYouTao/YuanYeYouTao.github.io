@@ -46,35 +46,76 @@ export function text(c, s, x, y, n, col = ivory, align = 'left', style = '') {
   c.shadowBlur = c.shadowOffsetY = 0;
 }
 
-const values = ['level', 'xp', 'nextXp', 'hp', 'maxHp', 'sp', 'magic', 'dodge'];
+const hpColors = ['#f9c6bc', '#d56756', '#b13c35', '#652329'];
+const spColors = ['#f8ffff', '#79c8ed', '#3c6cad', '#283e69'];
+const xpColors = ['#f7efac', '#c3bf51', '#5c752b'];
+const vitals = ['level', 'xp', 'nextXp', 'hp', 'maxHp', 'sp'];
+const values = [...vitals, 'magic', 'dodge'];
 
-export function statusPanel(art) {
+export function statusPanel(art, touch) {
   const canvas = document.getElementById('rail');
   const b = canvas.getContext('2d');
-  const touch = matchMedia('(pointer:coarse),(max-width:760px)');
   const arrow = new Path2D('M5 0L-4 -5L-2 0L-4 5Z');
   const shown = {};
+
+  const buttons = [...document.querySelectorAll('#skills button')];
+  const [, ice, dash, , storm] = buttons;
+
+  function paintTouch(p) {
+    const { kills, total, dir } = p;
+    // The face, health and the next enemy stay visible above the player's thumbs.
+    b.clearRect(0, 0, 240, 58);
+    b.drawImage(art.bar, 11, 8, 58, 58, 0, 0, 58, 58);
+    text(b, 'Lv.' + p.level, 63, 17, 14, gold, 'left', 'bold');
+    text(b, p.hp + ' / ' + p.maxHp, 148, 17, 15, ivory, 'center', 'bold');
+    text(b, kills + '/' + total, 220, 17, 13, gold, 'right');
+    if (dir) {
+      b.save();
+      b.translate(230, 12);
+      b.scale(dir, 1);
+      b.fillStyle = gold;
+      b.fill(arrow);
+      b.restore();
+    }
+    strip(b, 64, 23, 167, 8, p.hp / p.maxHp, hpColors);
+    strip(b, 64, 36, 123, 5, p.sp / 100, spColors);
+    text(b, 'SP ' + p.sp, 233, 43, 11, '#b8ebff', 'right');
+    strip(b, 64, 48, 167, 3, p.xp / p.nextXp, xpColors);
+  }
+
+  function layout() {
+    canvas.width = touch.matches ? 480 : 1708;
+    canvas.height = touch.matches ? 116 : 152;
+    if (touch.matches) {
+      storm.classList.toggle('ready', shown.sp >= 100);
+      buttons.forEach((button, i) => {
+        const tile = button.querySelector('canvas');
+        tile.getContext('2d').drawImage(art.controls, i * 64, 0, 64, 64, 0, 0, 64, 64);
+      });
+    }
+    if (shown.level) paint();
+  }
 
   function paint() {
     const p = shown;
     const { kills, total, dir, active } = p;
-    const compact = touch.matches;
-    const patina = compact ? art.compact : art.bar;
-    b.setTransform(1, 0, 0, 1, 0, 0);
-    b.drawImage(patina, 0, 0, canvas.width, canvas.height);
     b.setTransform(2, 0, 0, 2, 0, 0);
-    const x = compact ? 125 : 78;
-    if (!compact) text(b, 'Yuki', x, 28, 18, ivory, 'left', 'italic bold');
+    if (touch.matches) {
+      paintTouch(p);
+      return;
+    }
+    b.drawImage(art.bar, 0, 0, 854, 76);
+    text(b, 'Yuki', 78, 28, 18, ivory, 'left', 'italic bold');
     text(b, 'Lv.', 135, 28, 12, gold);
     text(b, p.level, 157, 29, 21, ivory);
-    strip(b, x + 1, 38, 184 - x, 5, p.xp / p.nextXp, ['#f7efac', '#c3bf51', '#5c752b']);
-    text(b, 'EXP', x, 60, 9.5, gold);
+    strip(b, 79, 38, 106, 5, p.xp / p.nextXp, xpColors);
+    text(b, 'EXP', 78, 60, 9.5, gold);
     text(b, p.xp + ' / ' + p.nextXp, 186, 60, 10.5, ivory, 'right');
     text(b, 'HP', 214, 28, 13, gold);
     text(b, p.hp + ' / ' + p.maxHp, 319, 29, 22, ivory, 'center');
-    strip(b, 215, 35, 190, 10, p.hp / p.maxHp, ['#f9c6bc', '#d56756', '#b13c35', '#652329']);
+    strip(b, 215, 35, 190, 10, p.hp / p.maxHp, hpColors);
     text(b, 'SP', 214, 64, 11, gold);
-    strip(b, 239, 56, 116, 6, p.sp / 100, ['#f8ffff', '#79c8ed', '#3c6cad', '#283e69']);
+    strip(b, 239, 56, 116, 6, p.sp / 100, spColors);
     text(b, p.sp + ' / 100', 407, 63, 10, ivory, 'right');
     const ratio = [0, p.magic / 2, p.dodge / 0.77, 0, 1 - p.sp / 100];
     ratio.forEach((r, i) => {
@@ -105,18 +146,28 @@ export function statusPanel(art) {
     }
     line(b, 746, 839, 34, '#938059');
   }
-  touch.addEventListener('change', paint);
+  layout();
+  touch.addEventListener('change', layout);
 
-  // The rail has its own canvas. Preserve the full cooldown values for the smooth overlay.
+  // Don't redraw the mobile HUD on each cooldown tick. Use the buttons themselves.
+  function cooldown(button, remaining) {
+    const label = remaining > 0 ? (Math.ceil(remaining * 10) / 10).toFixed(1) : '';
+    if (button.dataset.cooldown !== label) button.dataset.cooldown = label;
+  }
   return (p, kills, total, dir) => {
+    if (touch.matches) {
+      cooldown(ice, p.magic);
+      cooldown(dash, p.dodge);
+      if (shown.sp !== p.sp) storm.classList.toggle('ready', p.sp >= 100);
+    }
     const action = p.action === 'rise' || p.action === 'thrust' ? 'slash' : p.action;
-    const active = slots.findIndex(([kind]) => kind === action);
+    const active = touch.matches ? -1 : slots.findIndex(([kind]) => kind === action);
     if (
       shown.kills === kills &&
       shown.total === total &&
       shown.dir === dir &&
       shown.active === active &&
-      values.every((key) => shown[key] === p[key])
+      (touch.matches ? vitals : values).every((key) => shown[key] === p[key])
     )
       return;
 

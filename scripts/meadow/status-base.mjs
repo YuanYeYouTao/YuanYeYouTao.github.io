@@ -110,14 +110,32 @@ function portrait(c, img) {
   c.restore();
 }
 
-export function buildPanel(img, touch) {
+export function buildControls() {
+  const sheet = document.createElement('canvas');
+  sheet.width = 64 * slots.length;
+  sheet.height = 64;
+  const c = sheet.getContext('2d');
+  slots.forEach(([kind], i) => {
+    const x = i * 64 + 32;
+    if (kind === 'storm') {
+      c.save();
+      c.translate(x, 32);
+      c.scale(1.5, 1.5);
+      crystal(c, 0, 0);
+      c.restore();
+    } else icon(c, kind, x, 32, 62);
+  });
+  return pigment(sheet, 1, 12);
+}
+
+export function buildPanel(img) {
   const base = document.createElement('canvas');
   base.width = 854 * 2;
   base.height = 76 * 2;
   const c = base.getContext('2d');
   c.setTransform(2, 0, 0, 2, 0, 0);
   engraving(c);
-  if (!touch) portrait(c, img);
+  portrait(c, img);
   slots.forEach(([kind, key], i) => {
     const x = 433 + 59 * i;
     c.fillStyle = tint(c, 9, 58, ['#987d48', '#645438', '#332e29', '#817253']);

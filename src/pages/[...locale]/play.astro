@@ -33,17 +33,19 @@ const skills = [
   <body>
     <main id="game">
       <canvas id="world" width="854" height="404" aria-label={description}></canvas>
-      <canvas id="rail" width="1708" height="152"></canvas>
-      <div id="tools">
-        <button type="button" id="sound" title={en ? 'Sound (M)' : '聲音 (M)'} aria-label={en ? 'Sound' : '聲音'}>
-          <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"></path><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"></path></svg>
-        </button>
-        <button type="button" id="pause" title={en ? 'Pause (P)' : '暫停 (P)'} aria-label={en ? 'Pause' : '暫停'}>
-          <svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-width="3.6"></path></svg>
-        </button>
-        <button type="button" id="fs" title={en ? 'Fullscreen (F)' : '全螢幕 (F)'} aria-label={en ? 'Fullscreen' : '全螢幕'}>
-          <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"></path></svg>
-        </button>
+      <div id="hud">
+        <canvas id="rail" width="1708" height="152"></canvas>
+        <div id="tools">
+          <button type="button" id="sound" title={en ? 'Sound (M)' : '聲音 (M)'} aria-label={en ? 'Sound' : '聲音'}>
+            <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"></path><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"></path></svg>
+          </button>
+          <button type="button" id="pause" title={en ? 'Pause (P)' : '暫停 (P)'} aria-label={en ? 'Pause' : '暫停'}>
+            <svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-width="3.6"></path></svg>
+          </button>
+          <button type="button" id="fs" title={en ? 'Fullscreen (F)' : '全螢幕 (F)'} aria-label={en ? 'Fullscreen' : '全螢幕'}>
+            <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"></path></svg>
+          </button>
+        </div>
       </div>
       <div id="credits">Creature art &nbsp;·&nbsp; HI-TIME / Tomo</div>
       <div id="pad">
@@ -52,14 +54,19 @@ const skills = [
           <button data-key="KeyD" aria-label={en ? 'Right' : '向右'}><svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8"></path></svg></button>
         </div>
         <div id="skills">
-          {skills.map(([code,key,word,hint]) => <button data-key={code} title={key+' · '+hint} aria-label={hint}>{word}</button>)}
+          {skills.map(([code,key,word,hint]) => <button data-key={code} title={key+' · '+hint} aria-label={hint}>
+            <canvas width="64" height="64" aria-hidden="true"></canvas>
+            <span>{word}</span>
+          </button>)}
         </div>
+        <div id="tip">{en ? 'Slide to turn · Hold Slash to chain hits' : '滑動換向　·　按住「斬」連擊'}</div>
       </div>
       <section id="veil">
         <small id="status" role="status">{en ? 'Loading…' : '載入中…'}</small>
         <h1>{en ? 'Wind on the Meadow' : '風吹過草原'}</h1>
         <button hidden id="again">{en ? 'Resume' : '繼續'}</button>
         <label id="volume">{en ? 'Music' : '配樂音量'}<input id="music-level" type="range" min="0" max="100" value="42" /></label>
+        <label id="layout"><input id="swap" type="checkbox" />{en ? 'Swap Jump and Dash' : '跳躍與閃避換位'}</label>
         <div class="byline">
           <a id="art-credit" href="http://raineru03.web.fc2.com/" target="_blank" rel="noopener noreferrer">HI-TIME / Tomo</a>
           <a id="music-credit" lang="ja" href="https://youfulca.com/2022/08/14/boss_beast-from-hell/" target="_blank" rel="noopener noreferrer">音楽：ユーフルカ · <span lang="en">Beast From Hell</span></a>

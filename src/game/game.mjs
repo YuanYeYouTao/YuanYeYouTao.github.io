@@ -1,3 +1,4 @@
+import { controls } from './controls.mjs';
 import { statusPanel } from './status.mjs';
 import { combatEffects, comboMark } from './effects.mjs';
 import { loadArt } from './assets.mjs';
@@ -31,8 +32,16 @@ const ground = (x) =>
                   : 336;
 let art, planes;
 let sound;
-const held = new Set(),
-  presses = new Map();
+let input;
+const presses = new Map();
+const touch = matchMedia('(pointer:coarse),(max-width:760px)');
+const portrait = matchMedia('(max-aspect-ratio:4/5)');
+const sceneWidth = () => (touch.matches && portrait.matches ? 540 : 854);
+
+function clearInput() {
+  input.clear();
+  presses.clear();
+}
 const timers = ['boost', 'keep', 'safe', 'magic', 'dodge', 'skid', 'sink', 'guard', 'grace'];
 const chain = Object.keys(moves);
 const active = {
@@ -86,8 +95,7 @@ function reset() {
   };
   for (const timer of timers) p[timer] = 0;
   pack = creatures(art, ground, event);
-  held.clear();
-  presses.clear();
+  clearInput();
   bolts.length = particles.length = shades.length = 0;
   clock = cam = kills = shake = stop = red = finish = 0;
   show('play');
@@ -111,17 +119,16 @@ function show(next) {
     return;
   }
   cancelAnimationFrame(frameId);
-  held.clear();
-  presses.clear();
-  document.querySelectorAll('#pad button').forEach((b) => b.classList.remove('active'));
+  clearInput();
   $('status').textContent = next === 'pause' ? 'Y U K I' : kills + '  /  ' + pack.list.length;
   $('veil').querySelector('h1').textContent = (
     en
       ? { pause: 'Paused', won: 'Meadow cleared', lost: 'Yuki fell' }
       : { pause: '暫停', won: '討伐完成', lost: 'Yuki 倒下了' }
   )[next];
-  $('again').textContent =
-    next === 'pause' ? (en ? 'Resume · P' : '繼續 · P') : en ? 'Try again · R' : '再玩一次 · R';
+  const paused = next === 'pause';
+  const label = paused ? (en ? 'Resume' : '繼續') : en ? 'Try again' : '再玩一次';
+  $('again').textContent = touch.matches ? label : label + (paused ? ' · P' : ' · R');
 }
 function enter(name) {
   p.action = name;
@@ -251,7 +258,7 @@ function attack(kind) {
   if (kind === 'cast') p.magic = 2;
 }
 const speed = 210;
-const axis = () => Number(held.has('KeyD')) - Number(held.has('KeyA'));
+const axis = () => Number(input.held.has('KeyD')) - Number(input.held.has('KeyA'));
 function control() {
   for (const [key, input] of presses) if (clock > input.until) presses.delete(key);
   const dx = axis();
@@ -290,7 +297,7 @@ function control() {
   }
   const move = moves[p.action];
   const next =
-    presses.has('KeyK') && !p.magic ? 'KeyK' : presses.has('KeyJ') || held.has('KeyJ') ? 'KeyJ' : null;
+    presses.has('KeyK') && !p.magic ? 'KeyK' : presses.has('KeyJ') || input.held.has('KeyJ') ? 'KeyJ' : null;
   if (next && (!active[p.action] || (move && p.age >= move.link))) {
     p.dir = presses.get(next)?.dir || dx || p.dir;
     presses.delete(next);
@@ -344,7 +351,7 @@ function physical(dt) {
   if (!dash) {
     // Cut the remaining upward velocity once, preserving all heights
     // between a short tap and holding through the apex.
-    if (p.hopping && !held.has('Space')) {
+    if (p.hopping && !input.held.has('Space')) {
       p.vy *= 0.64;
       p.hopping = false;
     }
@@ -445,6 +452,16 @@ function fight(dt) {
     if (b.ttl <= 0 || b.x <= 0 || b.x >= 2300) bolts.splice(i, 1);
   }
 }
+const cameraTarget = () => clamp(p.x - Math.round((canvas.width * 354) / 854), 0, 2300 - canvas.width);
+function fitCamera() {
+  // Frame Yuki more closely on narrow phones without scaling the physics.
+  if (canvas.width === sceneWidth()) return;
+  canvas.width = sceneWidth();
+  cam = cameraTarget();
+  world();
+  hud();
+}
+
 function simulate(dt) {
   if (stop > 0) {
     stop -= dt;
@@ -485,7 +502,7 @@ function simulate(dt) {
       return;
     }
   }
-  cam += (clamp(p.x - 354, 0, 1446) - cam) * (1 - Math.exp(-dt * 11));
+  cam += (cameraTarget() - cam) * (1 - Math.exp(-dt * 11));
   for (const list of [shades, particles]) {
     for (let i = list.length - 1; i >= 0; i--) {
       const v = list[i];
@@ -645,7 +662,7 @@ function hud() {
     c.fillStyle = 'rgba(224,40,15,' + red * 0.62 + ')';
     c.fillRect(0, 0, 854, 404);
   }
-  comboMark(c, p, clock);
+  comboMark(c, p, clock, touch.matches);
   const closest = nearestFoe(p.x);
   panel(p, kills, pack.list.length, closest ? Math.sign(closest.x - p.x) : 0);
 }
@@ -685,66 +702,39 @@ function fullscreen() {
   else document.documentElement.webkitRequestFullscreen?.();
 }
 function inputs() {
-  const alias = {
-    ArrowRight: 'KeyD',
-    ArrowLeft: 'KeyA',
-    ArrowUp: 'Space',
-    KeyW: 'Space',
-    ShiftLeft: 'KeyL',
-    ShiftRight: 'KeyL',
-    Escape: 'KeyP',
-  };
-  const keys = ['KeyD', 'KeyA', 'Space', 'KeyJ', 'KeyK', 'KeyL', 'KeyI', 'KeyP', 'KeyR', 'KeyM', 'KeyF'];
-  function push(code) {
-    sound.start();
-    if (code === 'KeyP') return togglePause();
-    if (code === 'KeyM') return mute();
-    if (code === 'KeyF') return fullscreen();
-    if (code === 'KeyR') return reset();
-    if (mode !== 'play') return;
-    if (code === 'KeyI' && p.sp < 100) {
-      float(p.x, p.y - 73, 'SP ' + p.sp + ' / 100', '#d7f2ff');
-      return;
-    }
-    held.add(code);
-    if (code === 'KeyA' || code === 'KeyD') return;
-    // Preserve the direction of a quick tap during hit stop. The most recent
-    // sword or spell tap occupies the single follow-up slot.
-    const combo = code === 'KeyJ' || code === 'KeyK';
-    if (combo) presses.delete(code === 'KeyJ' ? 'KeyK' : 'KeyJ');
-    const link = combo && moves[p.action] ? moves[p.action].link - p.age : 0;
-    presses.set(code, { dir: axis(), until: clock + Math.max(0.15, link + 1 / 120) });
-  }
-  addEventListener('keydown', (e) => {
-    if (e.target === $('music-level') && e.code.startsWith('Arrow')) return;
-    const key = alias[e.code] || e.code;
-    if (e.metaKey || e.ctrlKey || e.altKey || !keys.includes(key)) return;
-    e.preventDefault();
-    if (!e.repeat) push(key);
-  });
-  addEventListener('keyup', (e) => held.delete(alias[e.code] || e.code));
-  for (const el of document.querySelectorAll('[data-key]')) {
-    el.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      el.setPointerCapture(e.pointerId);
-      el.classList.add('active');
-      push(el.dataset.key);
-    });
-    el.addEventListener('lostpointercapture', () => {
-      el.classList.remove('active');
-      held.delete(el.dataset.key);
-    });
-  }
+  input = controls(
+    (code) => {
+      sound.start();
+      if (code === 'KeyP') return togglePause();
+      if (code === 'KeyM') return mute();
+      if (code === 'KeyF') return fullscreen();
+      if (code === 'KeyR') return reset();
+      if (code === 'KeyI' && p.sp < 100) {
+        float(p.x, p.y - 73, 'SP ' + p.sp + ' / 100', '#d7f2ff');
+        return;
+      }
+      if (code === 'KeyA' || code === 'KeyD') return;
+      // Preserve the direction of a quick tap during hit stop. The most recent
+      // sword or spell tap occupies the single follow-up slot.
+      const combo = code === 'KeyJ' || code === 'KeyK';
+      if (combo) presses.delete(code === 'KeyJ' ? 'KeyK' : 'KeyJ');
+      const link = combo && moves[p.action] ? moves[p.action].link - p.age : 0;
+      presses.set(code, { dir: axis(), until: clock + Math.max(0.15, link + 1 / 120) });
+    },
+    () => mode === 'play'
+  );
   addEventListener('contextmenu', (e) => e.preventDefault());
-  addEventListener('blur', () => {
-    held.clear();
-    presses.clear();
-  });
+  addEventListener('blur', clearInput);
+  matchMedia('(orientation:portrait)').addEventListener('change', clearInput);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && mode === 'play') show('pause');
   });
   $('sound').onclick = mute;
   $('music-level').oninput = (e) => sound.volume(Number(e.target.value) / 100);
+  // Secondary contacts don't generate a click while another thumb is held.
+  $('pause').onpointerdown = (e) => {
+    if (!e.isPrimary) togglePause();
+  };
   $('pause').onclick = togglePause;
   $('fs').onclick = fullscreen;
   if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen)
@@ -773,11 +763,14 @@ async function init() {
   art = scene.art;
   planes = scene.planes;
   drawYuki = animator(scene.frames);
-  panel = statusPanel(art);
+  panel = statusPanel(art, touch);
   sound = meadowAudio();
   inputs();
+  canvas.width = sceneWidth();
   window.meadow = { state };
   reset();
+  touch.addEventListener('change', fitCamera);
+  portrait.addEventListener('change', fitCamera);
 }
 init().catch((e) => {
   $('status').textContent = en ? 'Game unavailable' : '遊戲載入失敗';

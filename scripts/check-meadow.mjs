@@ -10,6 +10,46 @@ await mkdir(out, { recursive: true });
 const browser = useWebKit ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
 const results = [];
 
+// Playwright's tap releases immediately. Keep one contact down while the other attacks and pauses.
+async function twoThumbs(p) {
+  const cdp = await p.context().newCDPSession(p);
+  const touch = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const point = async (selector, id) => {
+    const { x, y, width, height } = await p.locator(selector).boundingBox();
+    return { id, x: x + width / 2, y: y + height / 2 };
+  };
+  const left = await point('[data-key=KeyA]', 1);
+  const right = await point('[data-key=KeyD]', 1);
+  const sword = await point('[data-key=KeyJ]', 2);
+  const pause = await point('#pause', 2);
+  const position = () => p.evaluate(() => meadow.state().x);
+  const start = await position();
+  await touch('touchStart', left);
+  await p.waitForFunction((x) => meadow.state().x < x, start, { timeout: 1000 });
+  await touch('touchMove', right);
+  await p.waitForFunction((x) => meadow.state().x > x, start, { timeout: 1000 });
+  await touch('touchStart', right, sword);
+  await p.waitForFunction(() => meadow.state().action === 'slash', null, { timeout: 1000 });
+  await touch('touchEnd', sword);
+  await p.waitForFunction(() => meadow.state().action === 'run', null, { timeout: 1000 });
+  await touch('touchStart', right, pause);
+  await touch('touchEnd', pause);
+  await p.locator('#again').waitFor({ timeout: 1000 });
+  assert.equal(await p.evaluate(() => meadow.state().mode), 'pause');
+  const stopped = await position();
+  await touch('touchEnd', right);
+  await p.locator('#again').tap();
+  await p.waitForFunction(
+    () => {
+      const { mode, action } = meadow.state();
+      return mode === 'play' && action === 'idle';
+    },
+    null,
+    { timeout: 1000 }
+  );
+  assert.equal(await position(), stopped);
+}
+
 try {
   for (const compact of [false, true]) {
     const id = compact ? 'touch' : 'desktop';
@@ -73,11 +113,16 @@ try {
     await p.waitForFunction((n) => stats.frames > n + 3, paused, { polling: 50 });
     await p.keyboard.press('r');
     assert.equal(await p.evaluate(() => meadow.state().kills), 0);
+    await p.screenshot({ path: out + '/' + id + '.png' });
+    if (compact) {
+      await p.setViewportSize({ width: 844, height: 390 });
+      await p.screenshot({ path: out + '/landscape.png' });
+      if (!useWebKit) await twoThumbs(p);
+    }
     assert.deepEqual(errors, []);
     assert.equal(packs.filter((name) => name.startsWith('meadow-visuals')).length, 1);
     assert.equal(packs.filter((name) => name.startsWith('meadow-aac')).length, 1);
     assert.equal(packs.filter((name) => name.startsWith('meadow-ogg')).length, Number(compact));
-    await p.screenshot({ path: out + '/' + id + '.png' });
     results.push({ id, packs, stats: await p.evaluate(() => stats) });
     await p.close();
   }

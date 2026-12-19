@@ -1,5 +1,5 @@
 // Run the original canvas painters once, using the same coordinate system as the game.
-import { buildPanel } from './status-base.mjs';
+import { buildControls, buildPanel } from './status-base.mjs';
 import { buildPlanes } from './planes.mjs';
 import { buildSprites } from './sprites.mjs';
 
@@ -27,7 +27,7 @@ export async function render(sources) {
     dx,
     dy,
   }));
-  save('bar', buildPanel(portrait, false));
-  save('compact', buildPanel(portrait, true));
+  save('bar', buildPanel(portrait));
+  save('controls', buildControls());
   return { images, planes, frames };
 }
