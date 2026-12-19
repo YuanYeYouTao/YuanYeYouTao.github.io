@@ -1,8 +1,8 @@
 import visuals from './generated/meadow-visuals.pack?url';
 
 // A newline separates the short JSON index from the concatenated binary content.
-export async function loadPack(url, priority) {
-  const response = await fetch(url, { priority });
+export async function loadPack(url, options) {
+  const response = await fetch(url, options);
   if (!response.ok) throw new Error('HTTP ' + response.status);
   const bytes = new Uint8Array(await response.arrayBuffer());
   const end = bytes.indexOf(10);
@@ -11,10 +11,12 @@ export async function loadPack(url, priority) {
 }
 
 export async function loadArt() {
+  // Match the browser's plain same-origin <link rel="preload" as="fetch">.
+  // A different mode or credential setting makes WebKit download the pack again.
   const {
     index: { entries, planes, frames },
     data,
-  } = await loadPack(visuals, 'high');
+  } = await loadPack(visuals, { priority: 'high', mode: 'no-cors', credentials: 'include' });
   const art = {};
   let offset = 0;
   await Promise.all(

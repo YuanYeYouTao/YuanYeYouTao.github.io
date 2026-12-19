@@ -1,12 +1,13 @@
 // Browser acceptance run against "npm run preview" or a deployed Pages URL.
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 
-const site = process.argv[2] ?? 'http://127.0.0.1:4321';
-const out = '.astro/meadow-check';
+const useWebKit = process.argv.includes('--webkit');
+const site = process.argv.slice(2).find((arg) => arg !== '--webkit') ?? 'http://127.0.0.1:4321';
+const out = '.astro/meadow-check/' + (useWebKit ? 'webkit' : 'chrome');
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = useWebKit ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
 const results = [];
 
 try {

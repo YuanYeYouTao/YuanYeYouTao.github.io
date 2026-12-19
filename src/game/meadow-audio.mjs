@@ -12,7 +12,7 @@ export function meadowAudio() {
   const active = new Set();
 
   // Prime only the preferred edition once the scene is ready. Effects never wait for music.
-  let primary = loadPack(aac, 'low').catch(() => null);
+  let primary = loadPack(aac, { priority: 'low' }).catch(() => null);
   async function startScore() {
     async function decode({ index, data }) {
       const buffer = await context.decodeAudioData(data.buffer.slice(data.byteOffset));
@@ -22,7 +22,7 @@ export function meadowAudio() {
     primary = null;
     // AAC preserves the full intro and loop on WebKit. Only fetch Vorbis on failure.
     const score = preferred && (await decode(preferred).catch(() => null));
-    const { buffer, start, end } = score || (await decode(await loadPack(ogg, 'low')));
+    const { buffer, start, end } = score || (await decode(await loadPack(ogg, { priority: 'low' })));
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.loop = true;

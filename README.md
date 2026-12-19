@@ -62,7 +62,7 @@ draft: true
 
 `src/game/meadow.assets.json` 是建置用的原始素材，瀏覽器不會下載它。`npm run dev` 和 `npm run build` 先執行 `scripts/meadow/build.mjs`，產出兩種遊戲配樂包。圖像包 `src/game/generated/meadow-visuals.pack` 隨倉庫保存。素材或繪製程式變動時，建置會用本機 Chrome 重畫六層景物、角色的 32 幀動作與殘影、桌面與觸控介面的底圖。怪物保留原始 PNG 色彩描述。更新圖像時請一起提交產出的圖像包。戰鬥、握劍、粒子與視差位移仍在 `src/game/` 即時計算，模擬步長為 1/120 秒。
 
-本機執行 `npm run preview` 後，另開終端執行 `npm run test:meadow`。測試使用 Chrome 檢查配樂延遲時的操作、備用格式、暫停、恢復和重開，將截圖和請求記錄存入 `.astro/meadow-check/`。也可以用 `npm run test:meadow -- https://yuanyeyoutao.github.io` 驗證發布版本。
+本機執行 `npm run preview` 後，另開終端執行 `npm run test:meadow`。測試使用 Chrome 檢查配樂延遲時的操作、備用格式、暫停、恢復和重開，將截圖和請求記錄存入 `.astro/meadow-check/`。安裝 Playwright WebKit 後可另跑 `npm run test:meadow -- --webkit`，兩者都會確認圖像包只下載一次。也可以用 `npm run test:meadow -- https://yuanyeyoutao.github.io` 驗證發布版本。
 
 ## 作品與素材
 
