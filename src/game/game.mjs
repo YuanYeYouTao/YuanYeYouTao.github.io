@@ -1,11 +1,10 @@
 import { statusPanel } from './status.mjs';
 import { combatEffects, comboMark } from './effects.mjs';
-import { createMeadow } from './meadow.mjs';
+import { loadArt } from './assets.mjs';
 import { moves, strike, cut, contact } from './blade.mjs';
 import { animator } from './yuki.mjs';
 import { meadowAudio } from './meadow-audio.mjs';
 import { creatures } from './critters.mjs';
-import resources from './meadow.assets.json?url';
 const en = document.documentElement.lang === 'en';
 const $ = (id) => document.getElementById(id);
 const canvas = $('world'),
@@ -30,7 +29,7 @@ const ground = (x) =>
                 : x < 1901
                   ? 315
                   : 336;
-const art = {};
+let art, planes;
 let sound;
 const held = new Set(),
   presses = new Map();
@@ -44,7 +43,6 @@ const active = {
   hurt: 0.22,
 };
 let panel,
-  drawField,
   drawYuki,
   pack,
   p,
@@ -95,6 +93,7 @@ function reset() {
   show('play');
 }
 function show(next) {
+  const playing = mode === 'play';
   mode = next;
   const play = next === 'play';
   $('veil').hidden = play;
@@ -103,7 +102,15 @@ function show(next) {
   $('again').style.display = 'grid';
   $('again').hidden = false;
   sound.scene(next);
-  if (play) return;
+  if (play) {
+    if (!playing) {
+      debt = 0;
+      last = performance.now();
+      frame(last);
+    }
+    return;
+  }
+  cancelAnimationFrame(frameId);
   held.clear();
   presses.clear();
   document.querySelectorAll('#pad button').forEach((b) => b.classList.remove('active'));
@@ -372,6 +379,19 @@ function physical(dt) {
     p.trail += 22;
   }
 }
+function nearestFoe(x, dir = 0) {
+  let nearest,
+    distance = Infinity;
+  for (const m of pack.list) {
+    const dx = m.x - x;
+    if (!m.hp || (dir && dx * dir <= 0)) continue;
+    if (Math.abs(dx) < distance) {
+      nearest = m;
+      distance = Math.abs(dx);
+    }
+  }
+  return nearest;
+}
 function fight(dt) {
   const a = p.action;
   if (a === 'storm' && p.waves < 4 && p.age > 0.16 + 0.176 * p.waves) {
@@ -408,9 +428,7 @@ function fight(dt) {
     const b = bolts[i];
     b.x += dt * b.dir * 548;
     b.ttl -= dt;
-    const nearest = pack.list
-      .filter((m) => m.hp > 0 && (m.x - b.x) * b.dir > 0)
-      .sort((a, c) => Math.abs(a.x - b.x) - Math.abs(c.x - b.x))[0];
+    const nearest = nearestFoe(b.x, b.dir);
     const y = nearest ? nearest.y - nearest.h * 0.47 : ground(b.x) - 22;
     b.y += clamp(y - b.y, -dt * 186, dt * 186);
     for (const m of pack.list)
@@ -578,40 +596,49 @@ function afterglow() {
     c.restore();
   }
 }
+const mushrooms = [
+  [623, 26],
+  [640, 14],
+  [931, 17],
+  [1332, 21],
+  [1727, 23],
+  [2184, 32],
+];
+function actors(left) {
+  const right = left + canvas.width;
+  c.save();
+  c.translate(-left, 0);
+  for (const [x, h] of mushrooms) {
+    if (x + h < left || x - h > right) continue;
+    c.drawImage(art.kinoko, x - h * 0.32, ground(x) - h, h * 0.63, h);
+  }
+  for (let i = 0; i < 28; i++) {
+    const center = 47 + i * 81;
+    if (center + 30 < left || center - 30 > right) continue;
+    const x = center + Math.sin(clock * 1.3 + i * 7) * 26;
+    const y = 313 - 34 * (1 + Math.cos(clock * 1.3 + i * 2));
+    glow(x, y, 4, '#f8f98a', 0.15 + 0.15 * Math.sin(i * 19 + clock * 3));
+  }
+  pack.paint(c, clock, left, right);
+  c.fillStyle = '#0a0c16a6';
+  c.beginPath();
+  c.ellipse(p.x, ground(p.x), 16 - 0.067 * (ground(p.x) - p.y), 3.5, 0, 0, tau);
+  c.fill();
+  for (const echo of shades) {
+    const separation = clamp(Math.abs(p.x - echo.x) / 17, 0, 1);
+    drawYuki(c, echo, clock, 0.67 * separation * (echo.ttl / 0.26) ** 1.25);
+  }
+  drawYuki(c, p, clock);
+  afterglow();
+  combatEffects(c, p, snow, glow, clock);
+  c.restore();
+}
 function world() {
-  const offset = Math.round(cam + shake * 24 * Math.sin(clock * 156));
-  drawField(Math.max(0, offset), () => {
-    c.save();
-    c.translate(-Math.max(0, offset), 0);
-    for (const [x, h] of [
-      [623, 26],
-      [640, 14],
-      [931, 17],
-      [1332, 21],
-      [1727, 23],
-      [2184, 32],
-    ]) {
-      c.drawImage(art.kinoko, x - h * 0.32, ground(x) - h, h * 0.63, h);
-    }
-    for (let i = 0; i < 28; i++) {
-      const x = 47 + i * 81 + Math.sin(clock * 1.3 + i * 7) * 26,
-        y = 313 - 34 * (1 + Math.cos(clock * 1.3 + i * 2));
-      glow(x, y, 4, '#f8f98a', 0.15 + 0.15 * Math.sin(i * 19 + clock * 3));
-    }
-    pack.paint(c, clock);
-    c.fillStyle = '#0a0c16a6';
-    c.beginPath();
-    c.ellipse(p.x, ground(p.x), 16 - 0.067 * (ground(p.x) - p.y), 3.5, 0, 0, tau);
-    c.fill();
-    for (const echo of shades) {
-      const separation = clamp(Math.abs(p.x - echo.x) / 17, 0, 1);
-      drawYuki(c, echo, clock, 0.67 * separation * (echo.ttl / 0.26) ** 1.25);
-    }
-    drawYuki(c, p, clock);
-    afterglow();
-    combatEffects(c, p, snow, glow, clock);
-    c.restore();
-  });
+  const offset = Math.max(0, Math.round(cam + shake * 24 * Math.sin(clock * 156)));
+  for (const [plane, speed, w, h] of planes) {
+    if (speed > 1) actors(offset);
+    c.drawImage(plane, -Math.round(offset * speed), 0, w, h);
+  }
 }
 function hud() {
   if (red) {
@@ -619,8 +646,8 @@ function hud() {
     c.fillRect(0, 0, 854, 404);
   }
   comboMark(c, p, clock);
-  const closest = pack.list.filter((m) => m.hp).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
-  panel(p, kills, pack.list.length, closest ? Math.sign(closest.x - p.x) : 0, clock);
+  const closest = nearestFoe(p.x);
+  panel(p, kills, pack.list.length, closest ? Math.sign(closest.x - p.x) : 0);
 }
 function state() {
   const { maxHp, xp, nextXp, level, combo, sp, power } = p;
@@ -728,41 +755,29 @@ function inputs() {
     else reset();
   };
 }
+// Always simulate in 1/120 s steps. Resume from the present, without a backlog of paused time.
+let frameId, last, debt;
+function frame(now) {
+  debt += clamp((now - last) / 1000, 0, 0.085);
+  last = now;
+  while (debt >= 1 / 120 && mode === 'play') {
+    simulate(1 / 120);
+    debt -= 1 / 120;
+  }
+  world();
+  hud();
+  if (mode === 'play') frameId = requestAnimationFrame(frame);
+}
 async function init() {
-  const response = await fetch(resources);
-  if (!response.ok) throw Error('HTTP ' + response.status);
-  const { images, tracks } = await response.json();
-  sound = meadowAudio(tracks);
-  await Promise.all(
-    Object.entries(images).map(async ([name, uri]) => {
-      const img = (art[name] = new Image());
-      img.src = uri;
-      await img.decode();
-    })
-  );
-  drawField = createMeadow(canvas, art.field);
-  drawYuki = animator(art);
-  panel = statusPanel(art.portrait);
-  reset();
+  const scene = await loadArt();
+  art = scene.art;
+  planes = scene.planes;
+  drawYuki = animator(scene.frames);
+  panel = statusPanel(art);
+  sound = meadowAudio();
   inputs();
   window.meadow = { state };
-  let last = performance.now(),
-    debt = 0;
-  function frame(now) {
-    const dt = clamp((now - last) / 1000, 0, 0.085);
-    last = now;
-    if (mode === 'play') {
-      debt += dt;
-      while (debt >= 1 / 120 && mode === 'play') {
-        simulate(1 / 120);
-        debt -= 1 / 120;
-      }
-      world();
-      hud();
-    }
-    requestAnimationFrame(frame);
-  }
-  frame(last);
+  reset();
 }
 init().catch((e) => {
   $('status').textContent = en ? 'Game unavailable' : '遊戲載入失敗';

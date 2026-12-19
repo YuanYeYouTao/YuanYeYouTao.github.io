@@ -291,8 +291,11 @@ export function creatures(art, ground, fx) {
     }
     return masks.get(key);
   }
-  function paint(c, seconds) {
+  function paint(c, seconds, left, right) {
     for (const m of list) {
+      // Keep shadows, telegraphs, wings and the captain's blade in view. AI still runs offscreen.
+      const reach = m.h + m.w + 24;
+      if (m.x + reach < left || m.x - reach > right) continue;
       const dead = !m.hp,
         fade = dead ? clamp(m.age / 0.36) : 0;
       if (fade === 1) continue;

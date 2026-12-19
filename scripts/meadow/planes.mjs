@@ -295,8 +295,7 @@ function foreground() {
   c.fillRect(0, 0, 3370, height);
   return c.canvas;
 }
-export function createMeadow(canvas, img) {
-  const c = canvas.getContext('2d', { alpha: false });
+export function buildPlanes(img) {
   const planes = [
     [farPlate(img), 0.086],
     [ridge(), 0.23],
@@ -305,16 +304,10 @@ export function createMeadow(canvas, img) {
     [earth(), 1],
     [foreground(), 1.27],
   ];
-  const scene = planes.map(([layer, speed]) => [
+  return planes.map(([layer, speed]) => [
     pigment(layer, speed < 0.5 ? 0.8 : 0.92, speed < 0.3 ? 8 : 10),
     speed,
     layer.width,
     layer.height,
   ]);
-  return (cam, actors) => {
-    for (const [plane, speed, w, h] of scene) {
-      if (speed > 1) actors(c);
-      c.drawImage(plane, -Math.round(cam * speed), 0, w, h);
-    }
-  };
 }

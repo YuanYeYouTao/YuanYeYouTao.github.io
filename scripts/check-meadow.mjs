@@ -1,0 +1,87 @@
+// Browser acceptance run against "npm run preview" or a deployed Pages URL.
+import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+
+const site = process.argv[2] ?? 'http://127.0.0.1:4321';
+const out = '.astro/meadow-check';
+await mkdir(out, { recursive: true });
+const browser = await chromium.launch({ channel: 'chrome' });
+const results = [];
+
+try {
+  for (const compact of [false, true]) {
+    const id = compact ? 'touch' : 'desktop';
+    const p = await browser.newPage({
+      viewport: compact ? { width: 390, height: 844 } : { width: 1366, height: 768 },
+      hasTouch: compact,
+    });
+    const errors = [],
+      packs = [];
+    p.on('pageerror', (e) => errors.push(e.message));
+    p.on('request', (request) => {
+      if (request.url().endsWith('.pack')) packs.push(request.url().split('/').pop());
+    });
+    await p.addInitScript(() => {
+      const raf = window.requestAnimationFrame;
+      const draw = CanvasRenderingContext2D.prototype.drawImage;
+      const play = AudioBufferSourceNode.prototype.start;
+      const stats = (window.stats = { frames: 0, hud: 0, tracks: 0 });
+      window.requestAnimationFrame = (f) =>
+        raf((time) => {
+          if (window.meadow) stats.frames++;
+          f(time);
+        });
+      CanvasRenderingContext2D.prototype.drawImage = function (...args) {
+        if (this.canvas.id === 'rail') stats.hud++;
+        return draw.apply(this, args);
+      };
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        if (this.loop && this.buffer.duration > 100) stats.tracks++;
+        return play.apply(this, args);
+      };
+    });
+    // Hold the score request until the first playable frame. On mobile also exercise the fallback.
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    await p.route('**/meadow-aac*.pack', async (route) => {
+      await gate;
+      if (compact) await route.abort();
+      else await route.continue();
+    });
+    await p.goto(new URL(compact ? '/en/play/' : '/play/', site).href, { waitUntil: 'domcontentloaded' });
+    await p.waitForFunction(() => window.meadow?.state().total === 12 && stats.frames > 6, null, {
+      polling: 50,
+    });
+    assert.equal(await p.evaluate(() => stats.hud), 1);
+    if (compact) await p.locator('[data-key=KeyJ]').tap();
+    else await p.keyboard.press('j');
+    await p.waitForFunction(() => meadow.state().action === 'slash');
+    release();
+    await p.waitForFunction(() => stats.tracks === 1);
+    await p.locator('#pause').click();
+    await p.locator('#again').waitFor();
+    await p.waitForTimeout(100);
+    const paused = await p.evaluate(() => stats.frames);
+    await p.waitForTimeout(250);
+    assert.equal(await p.evaluate(() => stats.frames), paused);
+    assert.equal(await p.evaluate(() => meadow.state().mode), 'pause');
+    await p.locator('#again').click();
+    await p.waitForFunction((n) => stats.frames > n + 3, paused, { polling: 50 });
+    await p.keyboard.press('r');
+    assert.equal(await p.evaluate(() => meadow.state().kills), 0);
+    assert.deepEqual(errors, []);
+    assert.equal(packs.filter((name) => name.startsWith('meadow-visuals')).length, 1);
+    assert.equal(packs.filter((name) => name.startsWith('meadow-aac')).length, 1);
+    assert.equal(packs.filter((name) => name.startsWith('meadow-ogg')).length, Number(compact));
+    await p.screenshot({ path: out + '/' + id + '.png' });
+    results.push({ id, packs, stats: await p.evaluate(() => stats) });
+    await p.close();
+  }
+  await writeFile(out + '/results.json', JSON.stringify(results, null, 2));
+  console.log(results);
+} finally {
+  await browser.close();
+}

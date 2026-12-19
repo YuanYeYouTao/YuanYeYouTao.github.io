@@ -1,27 +1,33 @@
+import { loadPack } from './assets.mjs';
+import aac from './generated/meadow-aac.pack?url';
+import ogg from './generated/meadow-ogg.pack?url';
+
 // The score and effects share the same clock. Suspending it preserves the
 // exact place in the music, including the once-only intro.
-export function meadowAudio(tracks) {
+export function meadowAudio() {
   let context, output, music, air;
   let mode = 'play',
     level = 0.42;
   let muted = false;
   const active = new Set();
 
+  // Prime only the preferred edition once the scene is ready. Effects never wait for music.
+  let primary = loadPack(aac, 'low').catch(() => null);
   async function startScore() {
-    const decode = async (uri) => {
-      const response = await fetch(uri);
-      return context.decodeAudioData(await response.arrayBuffer());
-    };
-    // WebKit's Vorbis decoder drops the last 96 source samples. The AAC
-    // edition carries the entire loop on both engines.
-    const buffer = await decode(tracks.m4a).catch(() => decode(tracks.ogg));
+    async function decode({ index, data }) {
+      const buffer = await context.decodeAudioData(data.buffer.slice(data.byteOffset));
+      return { buffer, ...index };
+    }
+    const preferred = await primary;
+    primary = null;
+    // AAC preserves the full intro and loop on WebKit. Only fetch Vorbis on failure.
+    const score = preferred && (await decode(preferred).catch(() => null));
+    const { buffer, start, end } = score || (await decode(await loadPack(ogg, 'low')));
     const source = context.createBufferSource();
     source.buffer = buffer;
-    // YouFulca's loop sheet gives sample offsets at 44.1 kHz, even if the
-    // browser has resampled the decoded buffer to the device rate.
     source.loop = true;
-    source.loopStart = 453564 / 44100;
-    source.loopEnd = (453564 + 4233636) / 44100;
+    source.loopStart = start;
+    source.loopEnd = end;
     source.connect(music);
     source.start();
   }
