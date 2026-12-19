@@ -1,0 +1,49 @@
+---
+const { src, width, height } = Astro.props;
+---
+
+<near-art>
+  <template>
+    <img src={src} width={width} height={height} alt="" decoding="async" />
+  </template>
+  <noscript>
+    <img src={src} width={width} height={height} alt="" loading="lazy" />
+  </noscript>
+</near-art>
+<script>
+  // Native lazy loading can start a full page below the fold, competing with the landscape.
+  const nearby = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        nearby.unobserve(target);
+        const template = target.querySelector('template')!;
+        template.replaceWith(template.content);
+      }
+    },
+    { rootMargin: '80px' }
+  );
+  customElements.define(
+    'near-art',
+    class extends HTMLElement {
+      connectedCallback() {
+        if (this.querySelector('template')) nearby.observe(this);
+      }
+      disconnectedCallback() {
+        nearby.unobserve(this);
+      }
+    }
+  );
+</script>
+<style>
+  near-art {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

@@ -1,17 +1,24 @@
 ---
 import Icon from './Icon.astro';
+import GlassDemo from './GlassDemo.astro';
 import { isEnglish } from '../i18n';
 import type { Example } from '../works';
 interface Props {
   examples: Example[];
   name: string;
+  glass?: boolean;
 }
-const { examples, name } = Astro.props;
+const { examples, name, glass } = Astro.props;
 const en = isEnglish(Astro.url);
 const [, file, alt] = examples[0];
 ---
 
 <project-gallery>
+  {glass && (
+    <div data-demo hidden>
+      <GlassDemo />
+    </div>
+  )}
   <button
     data-expand
     aria-haspopup="dialog"
@@ -23,6 +30,12 @@ const [, file, alt] = examples[0];
     </span>
   </button>
   <div role="group" aria-label={name + (en ? ' previews' : ' 展示')}>
+    {glass && (
+      <button data-live hidden aria-pressed="false">
+        <Icon name="sparkle" size={15} />
+        {en ? 'Lens' : '透鏡'}
+      </button>
+    )}
     {examples.map(([title, file, alt, motion], i) => (
       <button
         data-example={'/works/' + file}
@@ -69,15 +82,29 @@ const [, file, alt] = examples[0];
         }
       };
       const opener = this.querySelector<HTMLButtonElement>('[data-expand]')!;
+      const demo = this.querySelector<HTMLElement>('[data-demo]');
+      const live = this.querySelector<HTMLButtonElement>('[data-live]');
+      const select = (button: HTMLButtonElement) => {
+        const interactive = button === live;
+        if (live && demo) {
+          demo.hidden = !interactive;
+          opener.hidden = interactive;
+          live.setAttribute('aria-pressed', String(interactive));
+        }
+        for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+        const preview = interactive ? buttons[0] : button;
+        image.src = preview.dataset.example!;
+        image.alt = preview.dataset.alt!;
+      };
+      if (live) {
+        live.hidden = false;
+        live.onclick = () => select(live);
+        select(live);
+      }
       for (const button of buttons)
         button.onclick = () => {
-          if (button.hasAttribute('data-motion') && button.getAttribute('aria-pressed') === 'true') {
-            buttons[0].click();
-            return;
-          }
-          for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
-          image.src = button.dataset.example!;
-          image.alt = button.dataset.alt!;
+          const stop = button.hasAttribute('data-motion') && button.getAttribute('aria-pressed') === 'true';
+          select(stop ? buttons[0] : button);
         };
       opener.onclick = () => {
         enlarged.src = image.src;
@@ -102,6 +129,7 @@ const [, file, alt] = examples[0];
   project-gallery {
     display: block;
     min-width: 0;
+    container-type: inline-size;
   }
   [data-expand] {
     width: 100%;
@@ -141,7 +169,7 @@ const [, file, alt] = examples[0];
     margin-top: 7px;
     flex-wrap: wrap;
   }
-  [data-example] {
+  [role='group'] button {
     display: flex;
     gap: 5px;
     align-items: center;
@@ -159,8 +187,19 @@ const [, file, alt] = examples[0];
   [data-motion][aria-pressed='false'] .stop {
     display: none;
   }
-  [data-example]:is(:hover, [aria-pressed='true']) {
+  [role='group'] button:is(:hover, [aria-pressed='true']) {
     color: var(--gold);
+  }
+  @container (width < 360px) {
+    [role='group']:has([data-live]) {
+      gap: 12px;
+    }
+    [role='group']:has([data-live]) button {
+      font-size: 13px;
+    }
+    [role='group']:has([data-live]) :global(svg) {
+      display: none;
+    }
   }
   [aria-pressed='true']::after {
     content: '';

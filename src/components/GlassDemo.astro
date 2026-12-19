@@ -1,0 +1,207 @@
+---
+import { isEnglish } from '../i18n';
+const en = isEnglish(Astro.url);
+const label = en ? 'Drag the lens' : '拖動透鏡';
+---
+
+<glass-demo>
+  <canvas width="1000" height="600" aria-hidden="true"></canvas>
+  <input type="range" aria-label={label} min="0" max="100" step="0.5" value="50" />
+  <div class="lens" aria-hidden="true">
+    <canvas width="336" height="336"></canvas>
+  </div>
+  <div class="guide" aria-hidden="true">
+    <span>←</span>
+    {label}
+    <span>→</span>
+  </div>
+</glass-demo>
+
+<script>
+  // A still test plate. Straight bands make the reversal at the rim easy to see.
+  function aurora(context: CanvasRenderingContext2D) {
+    const paint = (stops: string[], x: number, y: number, x0 = 0, y0 = 0) => {
+      const gradient = context.createLinearGradient(x0, y0, x, y);
+      stops.forEach((color, i) => gradient.addColorStop(i / (stops.length - 1), color));
+      return gradient;
+    };
+    context.fillStyle = paint(['#071532', '#20256f', '#12194e', '#071029'], 0, 600);
+    context.fillRect(0, 0, 1000, 600);
+    context.save();
+    context.translate(500, 270);
+    context.rotate(-0.35);
+    context.fillStyle = paint(['#c06cff00', '#b669fc42', '#61b7ff26', '#4fe9df00'], 0, 120, 0, -305);
+    context.fillRect(-620, -305, 1240, 425);
+    context.strokeStyle = paint(
+      ['#82ffc3', '#4fe7fe', '#89b9ff', '#cb9aff', '#ff92ca', '#ffe192'],
+      510,
+      0,
+      -510
+    );
+    for (let i = -16; i <= 16; i++) {
+      const y = i * 18;
+      context.globalAlpha = (1 - Math.abs(i / 17)) ** 1.2;
+      context.lineWidth = 8;
+      context.beginPath();
+      context.moveTo(-620, y);
+      context.lineTo(620, y);
+      context.stroke();
+    }
+    context.restore();
+    for (let i = 0; i < 116; i++) {
+      const x = (i * 257 + 35) % 1000;
+      const y = (i * 131 + i * i * 13 + 71) % 600;
+      const r = i % 14 === 0 ? 6 : 1;
+      context.fillStyle = ['#d5ffff99', '#fff7d7', '#eaeeffaf'][i % 3];
+      context.fillRect(x - r, y - 1, r * 2, 2);
+      context.fillRect(x - 1, y - r, 2, r * 2);
+    }
+  }
+
+  class GlassDemo extends HTMLElement {
+    connectedCallback() {
+      const [plate, lens] = this.querySelectorAll('canvas');
+      const input = this.querySelector('input')!;
+      const background = plate.getContext('2d')!;
+      aurora(background);
+      const { width, height } = plate;
+      const pixels = background.getImageData(0, 0, width, height);
+      const source = new Uint32Array(pixels.data.buffer);
+      const glass = lens.getContext('2d')!;
+      const size = lens.width;
+      const image = glass.createImageData(size, size);
+      const output = new Uint32Array(image.data.buffer);
+      const offsets = new Uint32Array(output.length);
+      const inset = width * 0.19; // Half of the range thumb.
+
+      // Canvas rendition of meniscus-glass's measured Clear profile (src/clear.ts).
+      // The plate has two pixels per point. The whole lens can slide across the
+      // same plate on WebKit too, where URL filters on a backdrop aren't available.
+      const floor = Math.exp(-18.44 / 8.14);
+      for (let i = 0; i < offsets.length; i++) {
+        const x = (i % size) + 0.5 - size / 2;
+        const y = Math.floor(i / size) + 0.5 - size / 2;
+        const radius = Math.hypot(x, y);
+        const depth = Math.max(0, (size / 2 - radius) / 2);
+        const pull =
+          depth < 18.44 ? (0.931 * (50 - depth) * (Math.exp(-depth / 8.14) - floor)) / (1 - floor) : 0;
+        const scale = 1 - (2 * pull) / radius;
+        offsets[i] = Math.floor(height * 0.45 + y * scale) * width + Math.floor(x * scale);
+      }
+
+      const draw = () => {
+        const center = Math.round(inset + ((width - 2 * inset) * input.valueAsNumber) / 100);
+        this.style.setProperty('--x', (100 * center) / width + '%');
+        for (let i = 0; i < offsets.length; i++) output[i] = source[offsets[i] + center];
+        glass.putImageData(image, 0, 0);
+      };
+      input.oninput = draw;
+      draw();
+    }
+  }
+
+  customElements.define('glass-demo', GlassDemo);
+</script>
+
+<style>
+  glass-demo {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 5 / 3;
+    overflow: hidden;
+    background: #0d1530;
+    --x: 50%;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: grab;
+    appearance: none;
+    touch-action: pan-y pinch-zoom;
+  }
+  input:active {
+    cursor: grabbing;
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 38%;
+    height: 100%;
+  }
+  input::-moz-range-thumb {
+    width: 38%;
+    height: 100%;
+  }
+  .lens {
+    position: absolute;
+    width: 33.6%;
+    top: 45%;
+    left: var(--x);
+    translate: -50% -50%;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+    box-shadow:
+      0 16px 27px -8px #03001caa,
+      0 2px 2px #08053580;
+  }
+  .lens::after {
+    position: absolute;
+    content: '';
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse 36% 12% at calc(100% - var(--x)) 3%, #edffff93, transparent),
+      radial-gradient(ellipse 31% 10% at var(--x) 97%, #d1e9ffa1, transparent),
+      linear-gradient(156deg, #d5ffff50 0%, #ebecff12 45%, transparent 70%, #e1f5ff36);
+    box-shadow:
+      inset 0 1.5px 0.5px #f4ffff,
+      inset 0 -1.5px 0.5px #efffff,
+      inset 0 0 2px 1px #e7ffff8c,
+      inset 3px 2px 6px 1px #acfaff6e,
+      inset -3px -4px 9px #8367e387;
+  }
+  input:focus-visible + .lens {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+  }
+  .guide {
+    position: absolute;
+    inset: auto 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--cream);
+    font: 16px/1.4 var(--book);
+    letter-spacing: 0.08em;
+    text-shadow: 0 1px 4px #061129;
+    pointer-events: none;
+  }
+  .guide:lang(en) {
+    font: 22px/1 var(--display);
+    letter-spacing: 0.025em;
+  }
+  .guide span {
+    color: var(--gold);
+    font: 18px/1 var(--book);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lens {
+      transition: scale 0.4s cubic-bezier(0.19, 1.6, 0.36, 1);
+    }
+    input:active + .lens {
+      scale: 1.11;
+      transition-duration: 0.19s;
+    }
+  }
+</style>

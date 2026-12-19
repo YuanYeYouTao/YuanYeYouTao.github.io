@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import NearArt from './NearArt.astro';
 import Icon from './Icon.astro';
 import { isEnglish, basePath, tagHref } from '../i18n';
 import { minutes, postHref } from '../utils';
@@ -12,20 +13,16 @@ const en = isEnglish(Astro.url);
 const Heading = home ? 'h3' : 'h2';
 ---
 
-<div class="entries">
+<div class:list={['entries', { edition: home }]}>
   {posts.map(({ id, data, body }) => (
     <article class:list={{ illustrated: data.cover }}>
       {data.cover && (
         <div class="picture">
-          <img
-            src={data.cover}
-            width="1200"
-            height="675"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            fetchpriority={home ? 'low' : 'auto'}
-          />
+          {home ? (
+            <NearArt src={data.cover} width="1200" height="675" />
+          ) : (
+            <img src={data.cover} width="1200" height="675" alt="" loading="lazy" decoding="async" />
+          )}
         </div>
       )}
       <div class="summary">
@@ -41,6 +38,12 @@ const Heading = home ? 'h3' : 'h2';
         </Heading>
         <p>{data.description}</p>
         <div class="tags">
+          <a hidden class="saved" href={postHref(id) + '#ribbons'}>
+            <svg width="12" height="15" viewBox="0 0 12 15" fill="currentColor" aria-hidden="true">
+              <path d="M1 0h10v15L6 11l-5 4z" />
+            </svg>
+            <span></span>
+          </a>
           {data.tags.map((tag) => (
             <a href={tagHref(tag, en)}>{tag}</a>
           ))}
@@ -52,6 +55,24 @@ const Heading = home ? 'h3' : 'h2';
     </article>
   ))}
 </div>
+<script>
+  import { readRibbons } from '../scripts/ribbons';
+  function showBookmarks() {
+    const en = document.documentElement.lang === 'en';
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('.entries .saved')) {
+      const n = readRibbons(link.pathname).length;
+      link.hidden = !n;
+      if (n)
+        link.querySelector('span')!.textContent = en
+          ? n + (n === 1 ? ' bookmark' : ' bookmarks')
+          : n + ' 個書籤';
+    }
+  }
+  showBookmarks();
+  document.addEventListener('astro:page-load', showBookmarks);
+  window.addEventListener('storage', showBookmarks);
+  window.addEventListener('pageshow', showBookmarks);
+</script>
 <style>
   article {
     display: grid;
@@ -104,9 +125,15 @@ const Heading = home ? 'h3' : 'h2';
   .title {
     margin: 10px 0;
     font-size: clamp(20px, 1.8vw, 27px);
+    font-family: var(--headline);
     font-weight: 650;
     letter-spacing: 0.01em;
     text-wrap: balance;
+  }
+  .entries .title:lang(en) {
+    font-size: clamp(25px, 2.26vw, 34px);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
   }
   .title a::after {
     content: '';
@@ -117,10 +144,14 @@ const Heading = home ? 'h3' : 'h2';
     color: var(--gold);
   }
   p {
-    color: #bfcde2;
-    font-size: 15px;
-    line-height: 1.8;
+    color: #cfd7e6;
+    font-size: 16px;
+    line-height: 1.83;
     text-wrap: pretty;
+  }
+  .entries p:lang(en) {
+    font-size: 17px;
+    line-height: 1.65;
   }
   .tags {
     display: flex;
@@ -136,7 +167,11 @@ const Heading = home ? 'h3' : 'h2';
     align-items: center;
     min-height: 40px;
   }
-  .tags a::before {
+  .tags .saved {
+    color: var(--gold);
+    gap: 6px;
+  }
+  .tags a:not(.saved)::before {
     content: '#';
     margin-right: 3px;
     opacity: 0.7;
@@ -156,6 +191,63 @@ const Heading = home ? 'h3' : 'h2';
     color: var(--gold);
     translate: 4px 0;
   }
+  .picture {
+    position: relative;
+    aspect-ratio: 16/9;
+    background: var(--card);
+    overflow: hidden;
+  }
+  .picture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid #ffdd9a30;
+    pointer-events: none;
+  }
+  article:has(.title a:is(:hover, :focus-visible)) .picture::after {
+    border-color: var(--gold);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .picture {
+      transition: filter 0.32s;
+    }
+    article:has(.title a:is(:hover, :focus-visible)) .picture {
+      filter: brightness(1.1);
+    }
+  }
+  .entries.edition {
+    display: grid;
+    gap: clamp(24px, 3vw, 46px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .edition article {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    gap: 22px;
+  }
+  .edition .summary {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .edition .title {
+    font-size: clamp(21px, 1.9vw, 29px);
+    text-wrap: pretty;
+  }
+  .edition p {
+    font-size: 16px;
+    flex: 1;
+  }
+  .edition .read {
+    display: none;
+  }
+  .edition .picture {
+    margin: 0;
+  }
   @media (max-width: 1000px) {
     article.illustrated {
       grid-template-columns: 39% minmax(0, 1fr);
@@ -165,6 +257,16 @@ const Heading = home ? 'h3' : 'h2';
     }
   }
   @media (max-width: 760px) {
+    .entries.edition {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+    .edition article {
+      gap: 18px;
+    }
+    .edition p {
+      font-size: 16px;
+    }
     article {
       display: block;
     }

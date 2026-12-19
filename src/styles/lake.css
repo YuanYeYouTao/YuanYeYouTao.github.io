@@ -15,7 +15,8 @@
 [data-season='spring'] .land {
   --moonlight: 0.25;
 }
-[data-season] .land[data-unlit] {
+/* Keep the landscape visible if the module fails. Never show a floating detail before it. */
+[data-season] .land[data-unlit] > :is(.anulis, .windows, [data-lantern]) {
   visibility: hidden;
 }
 .land .sky,

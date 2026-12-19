@@ -23,12 +23,15 @@ export async function getStaticPaths() {
 }
 const en = isEnglish(Astro.url);
 const journal = localPath('/blog/', en);
-const contents = en ? 'Contents' : '文章目錄';
+const bookmarks = en ? 'Bookmarks' : '我的書籤';
+const ribbon = en ? 'Bookmark this passage' : '為這段加書籤';
 const copy = en ? 'Copy link to this passage' : '複製閱讀位置連結';
+const sizeLabel = en ? 'Text size' : '閱讀字級';
 const top = en ? 'Back to the top' : '回到文章開頭';
 const { post, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
+const contents = toc.length > 1 ? (en ? 'Contents' : '文章目錄') : bookmarks;
 const { title, description, author, pubDate, updatedDate, tags, cover } = post.data;
 const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
 ---
@@ -64,33 +67,82 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
         </div>
       </div>
     </header>
-    <div class:list={['wrap', 'paper', { 'has-toc': toc.length > 1 }]}>
+    <div id="ribbons" class:list={['wrap', 'paper', { 'has-toc': toc.length > 1 }]}>
       <aside class="toc" aria-label={en ? 'Reading tools' : '閱讀工具'}>
-        {toc.length > 1 && (
-          <button
-            class="toggle"
-            type="button"
-            aria-expanded="false"
-            aria-controls="contents"
-            aria-label={contents}
-          >
-            <Icon name="book" size={20} />
-            <span>{contents}</span>
-            <Icon name="down" size={16} />
-          </button>
-        )}
+        <button
+          hidden={toc.length <= 1}
+          class="toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="contents"
+          aria-label={contents}
+        >
+          <Icon name="book" size={20} />
+          <span>{contents}</span>
+          <Icon name="down" size={16} />
+        </button>
         <div class="toc-title">
           <Icon name="book" size={21} />
-          {toc.length > 1 ? contents : en ? 'Journal' : '日誌'}
+          {toc.length > 1 ? (en ? 'Contents' : '目錄') : en ? 'Journal' : '日誌'}
         </div>
-        {toc.length > 1 && (
-          <nav id="contents" aria-label={contents}>
-            {toc.map((h) => (
-              <a href={'#' + h.slug}>{h.text}</a>
-            ))}
-          </nav>
-        )}
+        <div id="contents">
+          {toc.length > 1 && (
+            <nav id="chapters" aria-label={contents}>
+              {toc.map((h) => (
+                <a href={'#' + h.slug}>{h.text}</a>
+              ))}
+            </nav>
+          )}
+          <details class="ribbons" hidden>
+            <summary>
+              <span>{bookmarks}</span>
+              <small></small>
+              <Icon name="down" size={14} />
+            </summary>
+            <nav aria-label={en ? 'Bookmarked passages' : '已收藏的段落'}></nav>
+            <template>
+              <div>
+                <a></a>
+                <button type="button" title={en ? 'Remove bookmark' : '移除書籤'}>
+                  <Icon name="close" size={15} />
+                </button>
+              </div>
+            </template>
+          </details>
+        </div>
         <Language />
+        <button
+          type="button"
+          data-size-menu
+          aria-label={sizeLabel}
+          title={sizeLabel}
+          aria-expanded="false"
+          aria-controls="type-size"
+          hidden
+        >
+          Aa
+        </button>
+        <div id="type-size" role="group" aria-label={sizeLabel} hidden>
+          {['small', 'normal', 'large'].map((size, i) => (
+            <button type="button" data-font-size={size} aria-pressed={i === 1 ? 'true' : 'false'}>
+              {(en ? ['Small', 'Default', 'Large'] : ['小', '標準', '大'])[i]}
+            </button>
+          ))}
+        </div>
+        <button type="button" data-ribbon aria-label={ribbon} title={ribbon} aria-pressed="false">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            shape-rendering="crispEdges"
+            aria-hidden="true"
+          >
+            <path fill-rule="evenodd" d="M4 1h12v18h-2v-2h-2v-2H8v2H6v2H4z M6 3v12h2v-2h4v2h2V3z" />
+            <path class="satin" d="M5 2h10v14h-2v-2H7v2H5z" />
+            <path class="spark" d="M9 4h2v3h2v2h-2v2H9V9H7V7h2z" />
+          </svg>
+        </button>
         <button type="button" data-copy-link aria-label={copy} title={copy}>
           <svg
             width="19"
@@ -118,11 +170,21 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
         )}
       </div>
       <nav class="pager" aria-label={en ? 'Browse journal' : '日誌導覽'}>
-        {prev && <a href={postHref(prev.id)}>← {prev.data.title}</a>}
-        <a href={journal}>
+        {[prev, next].map(
+          (item, i) =>
+            item && (
+              <a class="entry-turn" rel={i ? 'next' : 'prev'} href={postHref(item.id)}>
+                <span>
+                  <Icon name="forward" size={18} />
+                  {en ? (i ? 'Next entry' : 'Previous entry') : i ? '下一篇' : '上一篇'}
+                </span>
+                <strong>{item.data.title}</strong>
+              </a>
+            )
+        )}
+        <a class="shelf" href={journal}>
           <Icon name="book" /> {en ? 'All entries' : '所有文章'}
         </a>
-        {next && <a href={postHref(next.id)}>{next.data.title} →</a>}
       </nav>
       <progress
         class="reading-progress"

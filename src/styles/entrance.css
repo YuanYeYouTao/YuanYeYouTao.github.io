@@ -22,8 +22,8 @@
 
 .hero .stars,
 .hero .veil,
-.hero canvas,
-.hero .water {
+.hero canvas {
+  image-rendering: pixelated;
   pointer-events: none;
 }
 .hero .veil {
@@ -66,24 +66,6 @@
     3px 0 #ffefbd,
     -3px 0 #ffefbd,
     0 0 9px #ffd578;
-}
-.hero .water {
-  position: absolute;
-  left: 39%;
-  width: 27%;
-  top: 70.5%;
-  height: 11%;
-  mix-blend-mode: screen;
-}
-.hero .water i {
-  position: absolute;
-  background: #ffe096;
-  height: 2px;
-  opacity: 0.4;
-}
-.hero .water i:nth-child(even) {
-  background: #c0f3ff;
-  height: 1px;
 }
 .hero [data-lantern] {
   position: absolute;
@@ -231,6 +213,43 @@
 .hero:lang(en) .controls button {
   font-size-adjust: ch-width 0.375;
 }
+/* Let the first frame stand on its own before the weather controller starts. */
+.hero[data-asleep] :is(.stars i, .windows i, .windows b, [data-lantern] span, .pointer svg, .descend svg) {
+  animation-play-state: paused;
+}
+@media (scripting: none) {
+  .hero .controls .weather,
+  .hero .lake-tools {
+    display: none;
+  }
+  .hero [data-lantern] {
+    pointer-events: none;
+  }
+}
+.hero .lake-tools {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 42px);
+}
+.hero [data-camera]:is(:hover, :focus-visible) svg {
+  filter: drop-shadow(0 0 6px #ffac5199);
+}
+@media (max-width: 610px) {
+  .hero .lake-tools {
+    gap: 8px;
+  }
+  .hero [data-camera] span {
+    display: none;
+  }
+}
+@media (max-width: 385px) {
+  .hero .view span {
+    display: none;
+  }
+  .hero .lake-tools {
+    gap: 0;
+  }
+}
 .hero .weather {
   display: flex;
   align-items: center;
@@ -278,9 +297,6 @@
   .hero .stars i {
     animation: twinkle 4.5s infinite alternate ease-in-out;
   }
-  .hero .water i {
-    animation: shine 3s infinite ease-in-out;
-  }
   .hero [data-lantern] span {
     animation: lantern 3.6s infinite alternate ease-in-out;
   }
@@ -315,15 +331,6 @@
   @keyframes depart {
     to {
       opacity: 0;
-    }
-  }
-  @keyframes shine {
-    0%,
-    100% {
-      opacity: 0;
-    }
-    50% {
-      opacity: 0.62;
     }
   }
   @keyframes twinkle {

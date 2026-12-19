@@ -62,7 +62,11 @@ const message = [
             ))}
           </div>
         </div>
-        {work.examples ? <ProjectGallery name={work.name} examples={work.examples} /> : <MusicQueries />}
+        {work.examples ? (
+          <ProjectGallery name={work.name} examples={work.examples} glass={work.id === 'meniscus-glass'} />
+        ) : (
+          <MusicQueries />
+        )}
       </section>
     ))}
     <section id="hello-2004" aria-label="hello-2004">
@@ -137,15 +141,16 @@ const message = [
     margin: 9px 0 18px;
   }
   p {
-    font-size: 16px;
+    font-size: 17px;
     line-height: 1.9;
     text-wrap: pretty;
-    color: #c9d4e8;
+    color: #d4deec;
   }
   p + p {
     margin-top: 0.8em;
   }
   p:lang(en) {
+    font-size: 18px;
     line-height: 1.72;
   }
   .links {

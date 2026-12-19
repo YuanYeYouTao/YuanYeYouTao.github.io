@@ -1,3 +1,4 @@
+@import './book.css';
 @font-face {
   font-family: 'Ark UI';
   src: url('/fonts/ark-ui.woff2') format('woff2');
@@ -21,16 +22,13 @@
   --pixel: 'Ark UI', Ark, monospace;
   --display: 'Jersey 10', var(--pixel);
   --serif: 'Crimson Pro', Georgia, serif;
-  --sans:
-    -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Microsoft YaHei',
-    system-ui, sans-serif;
   --pad: clamp(24px, 8vw, 140px);
   --scene: url('/art/winter.webp');
   --aura: #173264;
   --night: 0;
   --dawn: 0;
   --dusk: 0;
-  font: 16px/1.7 var(--sans);
+  font: 16px/1.7 var(--book);
   background-color: var(--bg);
   color: var(--text);
   scroll-padding-top: 32px;

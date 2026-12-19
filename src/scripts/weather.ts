@@ -1,4 +1,5 @@
 import { sky } from './sky';
+import { water } from './water';
 // A separate, low-resolution layer for drifting petals, fireflies, leaves and snow.
 class Weather extends HTMLElement {
   stop?: () => void;
@@ -6,6 +7,11 @@ class Weather extends HTMLElement {
   connectedCallback() {
     const canvas = this.querySelector('canvas')!;
     const ctx = canvas.getContext('2d')!;
+    const hero = this.closest<HTMLElement>('.hero')!;
+    const land = hero.querySelector<HTMLElement>('.land')!;
+    const postcard = document.querySelector<HTMLDialogElement>('#postcard')!;
+    const controls = new AbortController();
+    const lake = water(ctx, hero, controls.signal);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let width = 0,
       height = 0,
@@ -22,6 +28,7 @@ class Weather extends HTMLElement {
     const resize = new ResizeObserver(() => {
       width = canvas.width = Math.ceil(canvas.clientWidth / 2);
       height = canvas.height = Math.ceil(canvas.clientHeight / 2);
+      lake.resize(land.getBoundingClientRect(), canvas.getBoundingClientRect());
       update();
     });
     const draw = (now: number) => {
@@ -34,6 +41,7 @@ class Weather extends HTMLElement {
         snow = season === 'winter';
       ctx.clearRect(0, 0, width, height);
       sky(ctx, (now - start) / 1000, false);
+      lake.draw(t);
       const n = Math.min(particles.length, Math.ceil(width / (snow ? 11 : 19)));
       for (let i = 0; i < n; i++) {
         const { x, y, phase, speed } = particles[i];
@@ -54,24 +62,33 @@ class Weather extends HTMLElement {
     };
     function update() {
       cancelAnimationFrame(frame);
-      if (!visible || document.hidden) return;
+      const paused = !visible || document.hidden || postcard.open;
+      hero.toggleAttribute('data-asleep', paused || reduced.matches);
+      if (paused) return;
       if (reduced.matches) {
         ctx.clearRect(0, 0, width, height);
         sky(ctx, 0, true);
       } else frame = requestAnimationFrame(draw);
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      update();
-    });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        update();
+      },
+      { rootMargin: '-1px 0px' }
+    ); // At #journal the canvas often just touches the viewport.
     const calendar = new MutationObserver(update);
     calendar.observe(document.documentElement, { attributes: true, attributeFilter: ['data-occasion'] });
+    calendar.observe(postcard, { attributes: true, attributeFilter: ['open'] });
     document.addEventListener('visibilitychange', update);
     observer.observe(canvas);
-    resize.observe(canvas);
+    // Both illustration and canvas are sized by the hero. Observe the parent
+    // so resetting the canvas resolution cannot trigger a resize of its own.
+    resize.observe(hero);
     reduced.addEventListener('change', update);
     this.stop = () => {
       cancelAnimationFrame(frame);
+      controls.abort();
       calendar.disconnect();
       document.removeEventListener('visibilitychange', update);
       resize.disconnect();

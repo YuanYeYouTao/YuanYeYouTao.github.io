@@ -1,6 +1,7 @@
 ---
 import '@fontsource/jersey-10/latin-400.css';
 import '@fontsource/crimson-pro/latin-400-italic.css';
+import bookHeading from '@fontsource/crimson-pro/files/crimson-pro-latin-600-normal.woff2?url';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
@@ -51,6 +52,7 @@ const other = new URL(alternatePath(Astro.url), Astro.site);
     ))}
     <meta name="theme-color" content="#080e1e" />
     <link rel="preload" href="/fonts/ark-ui.woff2" as="font" type="font/woff2" crossorigin />
+    {article && en && <link rel="preload" href={bookHeading} as="font" type="font/woff2" crossorigin />}
     <script is:inline>
       window.currentSeason = () =>
         ['winter', 'spring', 'summer', 'autumn'][Math.floor(((new Date().getMonth() + 1) % 12) / 3)];

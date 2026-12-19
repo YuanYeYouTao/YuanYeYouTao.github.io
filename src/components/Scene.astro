@@ -1,4 +1,5 @@
 ---
+import Postcard from './Postcard.astro';
 import Lake from './Lake.astro';
 import SeasonIcon from './SeasonIcon.astro';
 import Icon from './Icon.astro';
@@ -14,16 +15,9 @@ const seasons = [
 ];
 ---
 
-<section class="hero" id="lake" aria-label={en ? 'Four seasons by the lake' : '四季湖畔'}>
+<section class="hero" data-asleep id="lake" aria-label={en ? 'Four seasons by the lake' : '四季湖畔'}>
   <div class="stage">
     <Lake>
-      <div class="water" aria-hidden="true">
-        {Array.from({ length: 25 }, (_, i) => (
-          <i
-            style={`left:${5 + ((i * 71) % 80)}%;top:${10 + ((i * 37) % 77)}%;width:${1 + (i % 4)}%;animation-delay:-${i * 1.63}s;animation-duration:${2.1 + (i % 5) * 0.57}s`}
-          />
-        ))}
-      </div>
       <button
         data-lantern
         type="button"
@@ -109,10 +103,30 @@ const seasons = [
     <a href="#journal" class="descend" aria-label={en ? 'Scroll to journal' : '往下閱讀'}>
       <Icon name="down" size={26} />
     </a>
-    <button class="view" data-view aria-label={en ? 'Hide UI and enjoy the view' : '隱藏介面，欣賞風景'}>
-      <Icon name="expand" size={21} />
-      <span>{en ? 'Hide UI' : '看風景'}</span>
-    </button>
+    <div class="lake-tools">
+      <button
+        type="button"
+        data-camera
+        hidden
+        aria-haspopup="dialog"
+        aria-controls="postcard"
+        aria-label={en ? 'Make a postcard' : '留影，製作湖畔明信片'}
+      >
+        <svg width="26" height="26" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="#c1844d" d="M1 8h22v12H1z" />
+          <path fill="#ffe29c" d="M1 7h7V4h8v3h7v4H1zm0 10h22v2H1z" />
+          <path fill="#f88a67" d="M3 5h3v2H3z" />
+          <path fill="#fff7d4" d="M9 4h6v1H9zm-8 3h7v1H1zm17 1h3v2h-3zM9 7h6v2h2v7h-2v2H9v-2H7V9h2z" />
+          <path fill="#243256" d="M10 9h4v1h2v5h-2v1h-4v-1H8v-5h2z" />
+          <path fill="#99dffd" d="M10 10h3v1h-1v1h-2zm3 3h2v1h-2z" />
+        </svg>
+        <span>{en ? 'Postcard' : '留影'}</span>
+      </button>
+      <button class="view" data-view aria-label={en ? 'Hide UI and enjoy the view' : '隱藏介面，欣賞風景'}>
+        <Icon name="expand" size={21} />
+        <span>{en ? 'Hide UI' : '看風景'}</span>
+      </button>
+    </div>
   </div>
   <button type="button" class="restore" hidden>
     <span class="gesture"></span>
@@ -120,6 +134,7 @@ const seasons = [
   </button>
   <div class="notice" role="status"></div>
 </section>
+<Postcard />
 <script>
   import '../scripts/entrance';
 </script>
