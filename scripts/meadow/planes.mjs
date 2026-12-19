@@ -23,18 +23,70 @@ function farPlate(img) {
   c.filter = 'saturate(.78) contrast(1.37)';
   c.drawImage(img, 0, 0, 1090, 530);
   c.filter = 'none';
-  const haze = c.createLinearGradient(0, 120, 0, 340);
-  haze.addColorStop(0, '#32244800');
-  haze.addColorStop(0.52, '#f7d6b02b');
-  haze.addColorStop(0.85, '#c2be8b69');
+  // Split the blue sky from the snow and the warmer, sunlit stone. Leave
+  // the specimen strip below the horizon untouched for the other shores.
+  const view = c.getImageData(0, 0, 1090, 312);
+  const data = view.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const y = Math.floor(i / (4 * view.width));
+    const blue = Math.min(1, Math.max(0, (data[i + 2] - data[i + 1] - 10) / 78));
+    const light = Math.min(1, Math.max(0, (159 - y) / 56));
+    const cobalt = blue * light * Math.max(0, 1 - data[i] / 155);
+    data[i] += (data[i] - 104) * 0.1 * light;
+    data[i + 1] -= (54 + 0.13 * data[i + 1]) * cobalt;
+    data[i + 2] -= 11 * cobalt + 8 * blue * (1 - light);
+  }
+  c.putImageData(view, 0, 0);
+  c.drawImage(c.canvas, 0, 0, 1090, 312, 0, 0, 1090, 346);
+  const haze = c.createLinearGradient(0, 134, 0, 320);
+  haze.addColorStop(0, '#42244800');
+  haze.addColorStop(0.43, '#f7e4cf42');
+  haze.addColorStop(0.81, '#d2d3b982');
   haze.addColorStop(1, '#edd59899');
   c.fillStyle = haze;
   c.fillRect(0, 120, 1090, 230);
   return c.canvas;
 }
-function ridge() {
+function ridge(img) {
   const c = layer(1370),
     r = randFor(478);
+  // A shaded spur cut from the painted mountains. Pick its contour on
+  // the border between sky and rock, then catch sunlight on the crests.
+  c.save();
+  c.translate(1370, 0);
+  c.scale(-1, 1);
+  c.drawImage(img, 0, 85, 1760, 467);
+  c.restore();
+  const peaks = c.getImageData(0, 0, 1370, 300);
+  const d = peaks.data;
+  // Heights along the source skyline at 15 px intervals (1090 x 530).
+  const crest = [
+    124, 131, 138, 148, 148, 147, 144, 142, 146, 149, 154, 157, 161, 154, 151, 150, 141, 133, 139, 144, 143,
+    148, 141, 146, 141, 148, 156, 150, 156, 159, 158, 169, 162, 166, 154, 155, 146, 137, 131, 126, 129, 129,
+    121, 119, 115, 111, 116, 120, 126, 128, 128, 136, 134, 146, 144, 148, 157, 155,
+  ];
+  for (let x = 0; x < 1370; x++) {
+    const u = ((1370 - x) * 1090) / 1760 / 15;
+    const j = Math.floor(u);
+    const height = crest[j] + (u - j) * (crest[j + 1] - crest[j]);
+    const mark = Math.round(85 + (height * 467) / 530);
+    let edge = mark - 3;
+    while (edge < mark + 5 && d[(edge * 1370 + x) * 4] > 97) edge++;
+    for (let y = 0; y < 300; y++) {
+      const i = 4 * (y * 1370 + x);
+      if (y < edge) {
+        d[i + 3] = 0;
+        continue;
+      }
+      const rim = Math.max(0, 1 - (y - edge) / 36);
+      const lit = Math.max(0, d[i] - 85) * rim * 1.7;
+      d[i] = d[i] * 0.14 + lit;
+      d[i + 1] = d[i + 1] * 0.22 + lit;
+      d[i + 2] = d[i + 2] * 0.3 + lit * 0.94;
+    }
+  }
+  c.putImageData(peaks, 0, 0);
+  c.clearRect(0, 300, 1370, 104);
   for (let x = 0; x < 1370; x++) {
     const dent = 19 * Math.sin(x * 0.018) + 4 * Math.sin(x * 0.103) + 33 * Math.sin(x * 0.005) + r() * 4;
     const y = 247 + dent * 0.88;
@@ -50,7 +102,7 @@ function ridge() {
   }
   const shade = c.createLinearGradient(0, 218, 0, 345);
   shade.addColorStop(0, '#ccd1b700');
-  shade.addColorStop(1, '#bec7a456');
+  shade.addColorStop(1, '#e3daa971');
   c.globalCompositeOperation = 'source-atop';
   c.fillStyle = shade;
   c.fillRect(0, 218, 1370, 166);
@@ -82,7 +134,7 @@ function wood() {
     paintTree(c, x, 333, h, x, k);
   }
   c.globalCompositeOperation = 'source-atop';
-  c.fillStyle = '#10182476';
+  c.fillStyle = '#050e1664';
   c.fillRect(0, 0, 1940, 404);
   return c.canvas;
 }
@@ -167,7 +219,7 @@ function grass(c, x0, x1, y, seed) {
     }
     for (let j = -2; j < fringe + 2; j++) {
       const a = (1 - (j + 2) / (fringe + 4)) * (0.55 + 0.95 * r()) * (0.9 + clump * 0.08);
-      put(sod, rgb(10 + 40 * a, 19 + 84 * a, 5 + 12 * a), i, j + 20);
+      put(sod, rgb(6 + 24 * a, 12 + 61 * a, 3 + 8 * a), i, j + 20);
     }
   }
   for (let i = 0; i < 550; i++) {
@@ -178,7 +230,7 @@ function grass(c, x0, x1, y, seed) {
     const light = 0.52 + r() * 0.84 + Math.cos(x * 0.43) * 0.13;
     for (let j = 0; j < len; j++) {
       const b = (0.39 + (0.74 * j) / len) * light;
-      put(sod, rgb(14 + 44 * b, 24 + 86 * b, 5 + 12 * b), x + j * skew, y - j, 1 + (j < len * 0.38));
+      put(sod, rgb(8 + 28 * b, 16 + 69 * b, 4 + 10 * b), x + j * skew, y - j, 1 + (j < len * 0.38));
     }
   }
   for (let x = x0; x < x1; x += 122) {
@@ -200,7 +252,7 @@ function grass(c, x0, x1, y, seed) {
       for (let j = 0; j < 5; j++) {
         const n = 1 + r() ** 3 * 7;
         for (let q = 0; q < n; q++)
-          put(c, rgb(20 + 3 * q, 38 + 6 * q, 6 + 2 * q), u + r() * 3 + q * 0.2, base - q);
+          put(c, rgb(16 + 3 * q, 30 + 5 * q, 5 + 2 * q), u + r() * 3 + q * 0.2, base - q);
       }
     }
   }
@@ -298,7 +350,7 @@ function foreground() {
 export function buildPlanes(img) {
   const planes = [
     [farPlate(img), 0.086],
-    [ridge(), 0.23],
+    [ridge(img), 0.23],
     [wood(), 0.47],
     [wall(), 0.81],
     [earth(), 1],

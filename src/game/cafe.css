@@ -1,0 +1,217 @@
+#game #veil:has(#station-cafe) {
+  grid-template-columns: min(584px, calc(100% - 24px - var(--safe-l, 0px) - var(--safe-r, 0px)));
+}
+#game #veil:has(#station-cafe) #folio {
+  padding: clamp(12px, 1.5vw, 20px);
+  background: var(--brocade), radial-gradient(ellipse at 20% 0%, #382231, #17111c 65%);
+  border-color: #b28a54;
+  box-shadow:
+    0 0 0 3px #0f090f,
+    0 6px 26px #050515b0,
+    inset 0 0 0 4px #0b080e;
+}
+#game #veil:has(#station-cafe) #folio::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 18px solid transparent;
+  border-image: var(--brass-edge) 26 stretch;
+  pointer-events: none;
+}
+#station-cafe {
+  display: grid;
+  gap: 10px;
+  line-height: 1.45;
+  text-align: left;
+  color: #ffefce;
+  font-size: 15px;
+}
+#station-cafe * {
+  min-width: 0;
+}
+#station-cafe header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #ffda96;
+  letter-spacing: 0.04em;
+}
+#station-cafe header b {
+  font-size: 21px;
+  font-weight: normal;
+}
+#station-cafe header::after {
+  content: '';
+  flex: 1;
+  height: 4px;
+  border-block: 1px solid #bf8c5899;
+}
+#station-cafe header small {
+  order: 1;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+#station-cafe canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+#station-cafe .tickets,
+#station-cafe .pantry {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+#station-cafe .guest {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: center;
+  min-height: 84px;
+  gap: 12px;
+}
+#station-cafe .guest b {
+  color: #ffc282;
+  font-size: 17px;
+}
+#station-cafe .guest canvas {
+  width: 100%;
+  height: auto;
+  border: 1px solid #987746;
+  background: radial-gradient(#703a32, #24172f);
+}
+#game #collection #station-cafe button {
+  border: 1px solid #936646;
+  border-radius: 2px;
+  padding: 4px 2px;
+  gap: 7px;
+  margin: 0;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.2;
+  letter-spacing: 0;
+  background: linear-gradient(#372130, #21151e);
+  box-shadow:
+    inset 0 1px #efb2632e,
+    0 2px #0d090d;
+}
+#game #collection #station-cafe button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+#game #collection #station-cafe .tickets button {
+  font-size: 15px;
+  background: #150f19;
+  color: #ebcb94;
+  border-color: #926b49;
+}
+#game #collection #station-cafe .tickets .stamped {
+  color: #b8edca;
+  border-color: #69a794;
+}
+#game #collection #station-cafe button:is(:focus-visible, :hover):enabled {
+  border-color: #ffdca5;
+  box-shadow: 0 0 0 1px #f3a6568c;
+}
+#game #collection #station-cafe button:focus-visible {
+  outline: 2px solid #fff0d8;
+}
+#game #collection #station-cafe button[aria-pressed='true'] {
+  background: linear-gradient(#216261, #123443);
+  border-color: #9bdbc0;
+  color: #fff8d6;
+  box-shadow: inset 0 -3px #71c0a6;
+}
+#station-cafe .counter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26%;
+  gap: 9px;
+}
+#station-cafe .pantry {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, minmax(46px, 1fr));
+}
+#station-cafe .pantry canvas {
+  width: 24px;
+  height: 24px;
+}
+#station-cafe .tray {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  border: 1px solid #81563d;
+  background: radial-gradient(ellipse at 50% 38%, #56343a, #23152a 60%, #0b0710);
+}
+#station-cafe .tray canvas {
+  width: min(100%, 120px);
+}
+#game #collection #station-cafe #taste {
+  font-weight: bold;
+  color: #2c1520;
+  text-shadow: none;
+  font-size: 16px;
+  background: linear-gradient(#ffe2a1, #de9b57);
+  border-color: #ffca75;
+  min-height: 44px;
+}
+#tasting {
+  min-height: 62px;
+  padding-top: 6px;
+  border-top: 1px dashed #bd986b85;
+  font-size: 14px;
+  color: #e4c49d;
+}
+#tasting.hint {
+  color: #ffce8d;
+}
+#tasting.happy {
+  color: #fff7e1;
+}
+#tasting small {
+  display: block;
+  color: #b0efd0;
+  font-size: 13px;
+}
+@media (max-width: 545px), (max-height: 535px) and (orientation: landscape) {
+  #game #collection #station-cafe .pantry button {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+  }
+  #station-cafe .guest {
+    grid-template-columns: 60px 1fr;
+    gap: 8px;
+    font-size: 14px;
+  }
+  #station-cafe .pantry canvas {
+    width: 20px;
+    height: 20px;
+  }
+  #game #collection #station-cafe .tickets button {
+    font-size: 13px;
+  }
+  #game #collection #station-cafe #taste {
+    font-size: 14px;
+  }
+}
+@media (min-width: 610px) and (max-height: 535px) {
+  #game #veil:has(#station-cafe) {
+    grid-template-columns: min(792px, calc(100% - 28px - var(--safe-l, 0px) - var(--safe-r, 0px)));
+  }
+  #station-cafe {
+    grid-template-columns: 48fr 52fr;
+    gap: 5px 14px;
+  }
+  #station-cafe .counter {
+    grid-area: 1 / 2 / 5;
+    align-self: center;
+    gap: 6px;
+  }
+  #station-cafe header b {
+    font-size: 17px;
+  }
+  #station-cafe .guest {
+    min-height: 65px;
+  }
+  #tasting {
+    min-height: 48px;
+  }
+}

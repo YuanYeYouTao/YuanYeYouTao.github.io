@@ -19,15 +19,17 @@ export function controls(press, playing) {
   };
 
   const contacts = new Map();
+  const jumps = new Map();
   const held = new Set();
 
   function release(id) {
     const old = contacts.get(id);
     contacts.delete(id);
+    jumps.delete(id);
     if (!old) return;
     for (const code of contacts.values()) if (code === old) return;
     held.delete(old);
-    buttons.get(old).classList.remove('active');
+    buttons.get(old)?.classList.remove('active');
   }
   function down(id, code) {
     if (contacts.get(id) === code) return;
@@ -54,7 +56,10 @@ export function controls(press, playing) {
     e.preventDefault();
     button.parentElement.setPointerCapture(e.pointerId);
     if (button.parentElement === dirs) steer(e.pointerId, e.clientX);
-    else down(e.pointerId, button.dataset.key);
+    else {
+      down(e.pointerId, button.dataset.key);
+      if (button.dataset.key === 'Space') jumps.set(e.pointerId, e.clientY);
+    }
   });
   pad.addEventListener('pointermove', (e) => {
     const { pointerId: id, clientX: x, clientY: y } = e;
@@ -64,6 +69,11 @@ export function controls(press, playing) {
     } else if (e.target === skills && e.pointerType !== 'mouse') {
       const button = document.elementFromPoint(x, y)?.closest('#skills button');
       // Spending full SP always requires a deliberate press.
+      if (jumps.has(id) && y - jumps.get(id) > 24 && (!button || button.dataset.key === 'Space')) {
+        release(id);
+        press('KeyS');
+        return;
+      }
       if (button) {
         if (button.dataset.key !== 'KeyI') down(id, button.dataset.key);
       } else {
@@ -78,8 +88,7 @@ export function controls(press, playing) {
   const alias = {
     ArrowRight: 'KeyD',
     ArrowLeft: 'KeyA',
-    ArrowUp: 'Space',
-    KeyW: 'Space',
+    ArrowDown: 'KeyS',
     ShiftLeft: 'KeyL',
     ShiftRight: 'KeyL',
     Escape: 'KeyP',
@@ -89,7 +98,17 @@ export function controls(press, playing) {
     if (e.target.id === 'music-level' && e.code.startsWith('Arrow')) return;
     const code = alias[e.code] || e.code;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (!buttons.has(code) && !['KeyP', 'KeyR', 'KeyM', 'KeyF'].includes(code)) return;
+    if (code === 'KeyW' || code === 'ArrowUp') {
+      if (playing()) down(e.code, code);
+      e.preventDefault();
+      return;
+    }
+    if (
+      !buttons.has(code) &&
+      !/^Digit[1-4]$/.test(code) &&
+      !['KeyH', 'KeyB', 'KeyP', 'KeyR', 'KeyM', 'KeyF', 'KeyS', 'KeyE', 'KeyQ', 'KeyU'].includes(code)
+    )
+      return;
     e.preventDefault();
     if (e.repeat) return;
     if (!buttons.has(code)) press(code);

@@ -27,6 +27,11 @@ body {
   box-shadow: 0 25px 90px #0007;
   container-type: inline-size;
 }
+#stage {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+}
 #world {
   display: block;
   background: #121f32;
@@ -337,16 +342,20 @@ kbd {
     align-content: center;
     background: radial-gradient(ellipse at 50% 63%, #26384a, #090f1c 80%);
   }
-  #world {
+  #stage {
     position: absolute;
     --foot: max(calc(50dvh - 23.65vw), calc(var(--base) + 2.53 * var(--unit) - 68 / 854 * var(--scene)));
+    bottom: var(--foot);
     width: var(--scene);
     height: auto;
     max-height: calc(100% - var(--foot));
-    aspect-ratio: auto;
+    aspect-ratio: 854/404;
+  }
+  #world {
+    height: 100%;
     object-fit: cover;
     object-position: center bottom;
-    bottom: var(--foot);
+
     outline: none;
     mask-image: linear-gradient(#000 84%, transparent);
   }
@@ -587,11 +596,14 @@ kbd {
   #rail {
     width: 264px;
   }
-  #world {
+  #stage {
+    aspect-ratio: 540/404;
     position: relative;
     bottom: auto;
     width: 100%;
     max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 84px - 2.86 * var(--unit) - var(--gap));
+  }
+  #world {
     object-position: center 75%;
     mask-image: none;
     outline: 1px solid #b9a06b;
@@ -631,4 +643,9 @@ kbd {
       serif;
     letter-spacing: 0.04em;
   }
+}
+
+@media (pointer: fine) and (min-width: 761px) {
+ #pad {display:none}
+ #rail{cursor:default}
 }

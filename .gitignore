@@ -6,3 +6,4 @@ dist/
 .env
 src/game/generated/*.pack
 !src/game/generated/meadow-visuals.pack
+!src/game/generated/meadow-shores.pack

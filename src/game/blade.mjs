@@ -1,7 +1,8 @@
 // Hand positions are relative to the support foot on the 854-wide playfield.
 // Each cut has a wind-up, a live edge, and recovery. Contact uses the same
 // wrist angle and tip as the renderer, including on a mirrored or airborne cel.
-const length = 58;
+import { weaponInfo, drawWeapon } from './weapons.mjs';
+export { weaponInfo, drawWeapon };
 const unit = (n) => Math.max(0, Math.min(1, n));
 // Timing in simulation ticks (two ticks per frame at 60 Hz). A follow-up
 // can cut the recovery, but one tap still plays out the full follow-through.
@@ -46,169 +47,270 @@ const hand = {
   23: [14, -45],
   30: [-8, -32],
 };
-function place(id, angle) {
+
+function place(id, angle, weapon) {
   const [x, y] = hand[id];
-  return { id, x, y, angle, tipX: x + length * Math.cos(angle), tipY: y + length * Math.sin(angle) };
-}
-export function strike(action, a) {
-  switch (action) {
-    case 'slash':
-      if (a < moves.slash.first) return place(17, -0.84 + unit(a / moves.slash.first) * 0.91);
-      if (a < 0.126) return place(18, -0.25 + unit((a - moves.slash.first) / 0.068) * 0.56);
-      if (a < 0.227) return place(19, 0.215);
-      return place(16, 0.37);
-    case 'rise':
-      if (a < moves.rise.first) return place(20, 2.88);
-      if (a < 0.109) return place(21, 0.5 - unit((a - moves.rise.first) / 0.059) * 0.85);
-      if (a < 0.196) return place(22, -0.38 - 0.58 * unit((a - 0.109) / 0.087));
-      return place(23, -0.96 + 0.19 * unit((a - 0.196) / 0.087));
-    case 'thrust':
-      if (a < 0.026) return place(23, -0.76 + (0.53 * a) / 0.026);
-      if (a < moves.thrust.first) return place(16, -0.1);
-      if (a < 0.211) return place(18, 0.019);
-      if (a < 0.269) return place(21, -0.12);
-      return place(16, 0.33);
-  }
+  const { reach } = weaponInfo(weapon);
+  return { id, x, y, angle, weapon, tipX: x + reach * Math.cos(angle), tipY: y + reach * Math.sin(angle) };
 }
 
-// Clip the whole edge against the width of the target. A tip pointing
-// downhill can connect even if the guard passes just over a small enemy.
-export function contact(blade, player, foe) {
-  const x = (foe.x - player.x) * player.dir,
-    half = foe.w * 0.42;
-  if (x + half < 0 || x - half > blade.tipX) return;
-  const height = (d) =>
-    player.y + blade.y + unit((d - blade.x) / (blade.tipX - blade.x)) * (blade.tipY - blade.y);
-  const y1 = height(x - half),
-    y2 = height(x + half);
-  const low = Math.min(foe.y, Math.max(y1, y2) + 7);
-  const high = Math.max(foe.y - foe.h, Math.min(y1, y2) - 7);
-  if (low >= high) return Math.max(high, Math.min(low, y1));
-}
-export function carry(id, t) {
-  if (id === 16) return place(id, 0.395 + 0.029 * Math.sin(t * 3.7));
-  if (id === 23) return place(id, -0.76 + 0.032 * Math.sin(t * 4.4));
-  if (id === 20) return place(id, 2.86);
-  if (id === 30) return place(id, 3.03);
-  if (id >= 2 && id <= 15) return place(id, 2.89 + 0.055 * Math.sin(t * 14));
-}
-
-// A broad two-bevel blade, inlaid spine, brass swallow-tail quillons, blue stone.
-// Baked once. Drawing the sword separately keeps the grip stable as it rotates.
-function forge() {
-  const sprite = document.createElement('canvas');
-  sprite.width = 152;
-  sprite.height = 52;
-  const c = sprite.getContext('2d');
-  c.scale(2, 2);
-  c.translate(14, 13);
-  const face = (fill, path, edge, width = 1) => {
-    const shape = new Path2D(path);
-    c.fillStyle = fill;
-    c.fill(shape);
-    if (edge) {
-      c.lineJoin = 'round';
-      c.lineWidth = width;
-      c.strokeStyle = edge;
-      c.stroke(shape);
+// Age is already in weapon time. Use the same sweep, rays and wrist for
+// collision and drawing, so hit-stop also arrests the magic on the edge.
+export function strike(action, age, p) {
+  const move = moves[action];
+  if (!move) return;
+  const { style, reach } = weaponInfo(p.weapon);
+  const q = unit((age - move.first) / (move.last - move.first));
+  const wind = unit(age / move.first);
+  const finish = unit((age - move.last) / (move.end - move.last));
+  const lift = action === 'rise';
+  const heavy = style === 'great' || style === 'axe';
+  const spin = style === 'gale';
+  const stab = style === 'needle' || (action === 'thrust' && !heavy && !spin && style !== 'silk');
+  const aim = p.diving ? 1 : p.aim;
+  // As the feet fall, bring an unaimed jump cut around under the body.
+  const pitch = aim < 0 ? -1.22 : aim > 0 ? 1.31 : p.onFloor ? 0 : 0.47 + 0.51 * unit((p.vy + 190) / 400);
+  const arc = spin ? 5.3 : heavy ? 1.78 : style === 'silk' ? 1.64 : 1.11;
+  const sweep = stab ? 0 : (lift ? -1 : 1) * arc * (1 - (1 - q) ** 1.48);
+  let angle, id;
+  if (stab) {
+    angle = pitch + (lift ? -0.2 : action === 'slash' ? 0.14 : 0.035);
+    id = wind < 1 ? 16 : finish > 0.35 ? 21 : 18;
+  } else {
+    const start = spin ? (lift ? 2.65 : -2.65) : lift ? 0.48 : 0.45 - arc;
+    angle = pitch + start + sweep;
+    if (wind < 1) {
+      id = lift ? 20 : 17;
+      angle = lift ? 2.97 : start - 0.61 * (1 - wind) + pitch * wind;
+    } else if (spin && Math.cos(angle) < 0) {
+      id = Math.sin(angle) < 0 ? 17 : 20;
+    } else if (lift) {
+      id = q < 0.42 ? 21 : 22;
+    } else {
+      id = q < 0.68 || heavy ? 18 : 19;
     }
-  };
-  face('#22314d', 'M-10 -1.6H7V1.6H-10Z', '#121322');
-  for (let x = -7; x < 4; x += 3) face('#eabe6a', 'M' + x + ' -1.6l2.1 3.2h-1l-2.1 -3.2Z');
-  face('#db9240', 'M-12 0L-9 -3L-6 -2V2L-9 3Z', '#31202d');
-  face('#bfecff', 'M-11 0L-9 -1.8L-7 0L-9 1.8Z');
-  face('#f4faff', 'M5 -3L12 -4.7L17 -3.1L45 -2.6L58 0L45 3.2L17 3.7L12 5L5 3Z', '#14162c', 1.45);
-  face('#759ece', 'M6 0L12 -3.8L17 -2.1L45 -1.7L56 0L18 1Z');
-  face('#393e68', 'M7 0L15 -1.5L47 0L15 2.4Z');
-  face('#84e9ff', 'M8 0L18 -.45L41 0L18 1.25Z');
-  face('#adcae6', 'M15 2.3L46 .5L52 .3L44 1.6Z');
-  face('#fff', 'M14 3L46 1.7L57 0L45 3L17 3.6Z');
-  for (const side of [1, -1]) {
-    c.save();
-    c.scale(1, side);
-    face('#be7138', 'M2 0L4 -4L3 -7L0 -10L6 -9L11 -5L15 -6L12 -2L8 0Z', '#272035', 1.2);
-    face('#ffed9f', 'M1 -10L6 -8L10 -4L15 -6L11 -2L6 -6Z');
-    face('#ffe39a', 'M4 -3L10 -4L18 0L9 -1L6 0Z');
-    c.restore();
   }
-  face('#ffe593', 'M1 0L6 -4L13 0L6 4Z', '#603525');
-  face('#1854a6', 'M3 0L6 -3L10 0L6 3Z');
-  face('#7cffff', 'M3 0L6 -2L9 0L6 1.1Z');
-  return sprite;
+  if (wind === 1) {
+    if (!spin && pitch > 0.6) id = 19;
+    if (!spin && pitch < 0) id = 22;
+    if (finish > 0.54) {
+      id = lift ? 23 : 16;
+      angle = lift ? -0.83 : 0.2;
+    } else if (p.onFloor && Math.abs(angle) < 1.58) {
+      // Keep the cutting tip above the floor, even with the long lance.
+      angle = Math.min(angle, Math.asin(Math.min(1, (-hand[id][1] - (style === 'axe' ? 15 : 1)) / reach)));
+    }
+  }
+  const s = place(id, angle, p.weapon);
+  s.sweep = sweep;
+  s.stab = stab;
+  s.q = q;
+  s.rays = [];
+  if (wind < 1 || finish > 0.54) return s;
+  function ray(x, y, a, length, radius) {
+    s.rays.push([x, y, x + length * Math.cos(a), y + length * Math.sin(a), radius]);
+  }
+  switch (style) {
+    case 'leaf':
+      ray(s.x, s.y, angle, reach + 19, 6);
+      break;
+    case 'silk':
+      ray(s.x, s.y + (lift ? -18 : 18), pitch + (lift ? 0.7 : -0.7), 45, 6);
+      break;
+    case 'needle':
+      ray(s.x, s.y, angle, reach + 25 * q, 5);
+      break;
+    case 'echo':
+      ray(-s.x, s.y, Math.PI - angle, reach, 9);
+      break;
+    case 'snow':
+      for (const a of [-0.41, 0, 0.41]) ray(12, -34, pitch + a, 41 + 67 * q, 6);
+      break;
+    case 'axe':
+      if (p.onFloor && !lift && !aim && q > 0.49) ray(55, -9, 0, 30 + 107 * (q - 0.49), 14);
+      break;
+    case 'ember': {
+      const d = 54 + q * 80;
+      const x = 10 + d * Math.cos(pitch);
+      const y = -34 + d * Math.sin(pitch);
+      ray(x + 27 * Math.sin(pitch), y - 27 * Math.cos(pitch), pitch + Math.PI / 2, 54, 10);
+      break;
+    }
+    case 'gale':
+      ray(0, -34, angle, reach + 22, 11);
+      ray(0, -34, angle + Math.PI, reach + 22, 11);
+      break;
+    case 'star':
+      for (const n of [-1, 0, 1])
+        ray(
+          8 - 22 * n * Math.sin(pitch),
+          -34 + 22 * n * Math.cos(pitch),
+          pitch,
+          55 + 88 * q - 14 * Math.abs(n),
+          6
+        );
+      break;
+  }
+  return s;
 }
-let blade;
+
+// Clip both ends of an edge to the target width before checking height.
+// This also handles a rear echo, a vertical flame front and a plunging tip.
+export function contact(s, player, foe) {
+  const x = (foe.x - player.x) * player.dir;
+  const bottom = foe.y - player.y;
+  function clip(x0, y0, x1, y1, r) {
+    const half = foe.w * 0.42 + r;
+    if (x + half < Math.min(x0, x1) || x - half > Math.max(x0, x1)) return;
+    const at = (d) => y0 + (y1 - y0) * unit((d - x0) / (x1 - x0));
+    const a = x0 === x1 ? y0 : at(x - half);
+    const b = x0 === x1 ? y1 : at(x + half);
+    const high = Math.max(bottom - foe.h, Math.min(a, b) - r);
+    const low = Math.min(bottom, Math.max(a, b) + r);
+    if (high <= low) return player.y + (high + low) / 2;
+  }
+  const { radius } = weaponInfo(s.weapon);
+  const edge = clip(s.x, s.y, s.tipX, s.tipY, radius) ?? clip(0, -32, s.x, s.y, radius);
+  if (edge !== undefined) return edge;
+  for (const ray of s.rays) {
+    const y = clip(...ray);
+    if (y !== undefined) return y;
+  }
+}
+
+export function carry(id, t, weapon) {
+  const { reach, style } = weaponInfo(weapon);
+  if (id === 16) {
+    const dip = style === 'axe' ? 0.09 : Math.min(0.41, 21 / reach);
+    return place(id, dip + 0.029 * Math.sin(t * 3.7), weapon);
+  }
+  if (id === 23) return place(id, -0.76 + 0.032 * Math.sin(t * 4.4), weapon);
+  if (id === 20) return place(id, 3, weapon);
+  if (id === 30) return place(id, 3.03, weapon);
+  if (id >= 2 && id <= 15) return place(id, 2.95 + 0.055 * Math.sin(t * 14), weapon);
+}
+
+function gleam(c, x, y, size) {
+  c.fillRect(x - size, y - 0.5, size * 2, 1);
+  c.fillRect(x - 0.5, y - size, 1, size * 2);
+  c.fillRect(x - 1.5, y - 1.5, 3, 3);
+}
+
 export function wield(c, s, t, bright) {
-  blade ??= forge();
+  drawWeapon(c, s.weapon, s.x, s.y, s.angle);
+  const glint = bright ? 0.94 : unit(1 - Math.abs((t % 3.84) - 1.5) * 5.6);
+  if (!glint) return;
+  const { reach, color, style } = weaponInfo(s.weapon);
   c.save();
   c.translate(s.x, s.y);
   c.rotate(s.angle);
-  c.imageSmoothingEnabled = true;
-  c.drawImage(blade, -14, -13, 76, 26);
-  const glint = bright ? 0.94 : Math.max(0, 1 - Math.abs((t % 3.84) - 1.5) * 5.6);
-  if (glint) {
-    c.globalCompositeOperation = 'lighter';
-    c.globalAlpha *= glint;
-    c.fillStyle = '#90daff';
-    c.fillRect(10, -1.3, 36, 2.5);
-    c.translate(bright ? 51 : 14 + 36 * unit(((t % 3.84) - 1.32) / 0.36), 1);
-    c.fillStyle = '#eeffff';
-    c.fill(new Path2D('M0 -5L1 -1L6 0L1 1L0 5L-1 1L-6 0L-1 -1Z'));
+  c.globalCompositeOperation = 'lighter';
+  c.globalAlpha *= glint;
+  c.fillStyle = color;
+  const x = bright ? reach - 6 : 14 + (reach - 20) * unit(((t % 3.84) - 1.32) / 0.36);
+  gleam(c, x, style === 'gale' ? 6 : style === 'echo' ? -5 : 0, 5);
+  c.restore();
+}
+
+// A tapered band of light around the wrist. A wide attack has a longer
+// afterimage, with a fine white edge just inside the coloured arc.
+function arc(c, x, y, angle, sweep, reach, color, width) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+  function ribbon(r, size, fill) {
+    c.beginPath();
+    for (let i = 0; i <= 18; i++) {
+      const a = (-sweep * i) / 18;
+      c.lineTo(r * Math.cos(a), r * Math.sin(a));
+    }
+    for (let i = 18; i >= 0; i--) {
+      const k = i / 18,
+        a = -sweep * k;
+      const d = r - size * Math.sin(k * Math.PI) * (1.28 - k);
+      c.lineTo(d * Math.cos(a), d * Math.sin(a));
+    }
+    c.fillStyle = fill;
+    c.fill();
+  }
+  ribbon(reach, width, color + '8c');
+  ribbon(reach - 1, 4, '#fbffff');
+  ribbon(reach - width, 1.5, color);
+  c.restore();
+}
+
+function flash(c, [x, y, tx, ty], { style, color }, s) {
+  const length = Math.hypot(tx - x, ty - y);
+  const angle = Math.atan2(ty - y, tx - x);
+  if (style === 'gale') {
+    arc(c, x, y, angle, s.sweep * 0.64, length, color, 14);
+    return;
+  }
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+  c.fillStyle = color;
+  switch (style) {
+    case 'echo':
+      c.globalAlpha *= 0.7;
+      drawWeapon(c, s.weapon, 0, 0, 0);
+      arc(c, 0, 0, 0, -s.sweep, length, color, 10);
+      break;
+    case 'ember':
+      c.rotate(-Math.PI / 2);
+      c.fill(new Path2D('M0 0Q28 17 0 54L2 41L-5 46Q5 26 -8 3L1 9Z'));
+      c.fillStyle = '#fff0a1';
+      c.fill(new Path2D('M0 0Q22 21 0 54Q13 26 2 11Z'));
+      for (let i = 0; i < 7; i++) c.fillRect((i % 3) - s.q * (9 + 3 * (i % 4)), 6 + 6 * i, 3, 2);
+      break;
+    case 'axe':
+      for (let i = 0; i < length; i += 12) {
+        const h = 5 + (24 * i) / length;
+        c.beginPath();
+        c.moveTo(i - 6, 9);
+        c.lineTo(i + 10, 8 - h);
+        c.lineTo(i + 5, 9);
+        c.fill();
+        c.fillRect(i + 4, -h, 3, 3);
+      }
+      break;
+    default:
+      c.translate(length, 0);
+      c.fill(new Path2D('M0 0L-16 -4L-34 0L-16 3Z'));
+      c.fillStyle = '#fff';
+      c.fillRect(-length + 10, -0.7, length - 12, 1.4);
+      if (style === 'star') gleam(c, -4, 0, 7);
+      if (style === 'snow') {
+        c.fillRect(-23, 6, 2, 2);
+        c.fillRect(-40, -4, 3, 2);
+      }
   }
   c.restore();
 }
 
-// The sweep ends at the moving tip. Its heel thins out and follows through
-// only briefly after the hand stops; no persistent full circle over the player.
 export function cut(c, p) {
   const move = moves[p.action];
-  if (!move) return;
-  const a = p.age;
-  const onset = p.action === 'rise' ? move.first : 0.021;
-  const t = unit((a - onset) / 0.087);
-  const tail = unit(1 - (a - move.last) / 0.053);
-  if (!tail || !t) return;
-  const s = strike(p.action, a),
-    up = p.action === 'rise',
-    stab = p.action === 'thrust';
+  if (!move || p.age < move.first) return;
+  const fade = unit(1 - (p.age - move.last) / 0.052);
+  if (!fade) return;
+  const s = strike(p.action, p.age, p);
+  const spec = weaponInfo(p.weapon);
   c.save();
   c.translate(Math.round(p.x), Math.round(p.y));
   c.scale(p.dir, 1);
   c.globalCompositeOperation = 'lighter';
-  if (stab) {
-    if (a >= move.first) {
-      c.translate(0, -36);
-      c.globalAlpha = tail * unit((move.last + 0.041 - a) / 0.128);
-      c.fillStyle = '#b7eaff';
-      c.fill(new Path2D('M16 -9L43 -6L84 0L41 -4ZM14 8L55 3L84 0L55 5Z'));
-      c.fillStyle = '#fff';
-      c.fill(new Path2D('M24 -1L84 -1L97 0L43 1Z'));
-    }
-  } else {
-    // Use the blade's swept line for the bright edge, dark ice for a fine echo.
-    const h = up ? 64 : 56;
-    const lead = Math.atan2((s.tipY + 36) / h, s.tipX / 84);
-    const sweep = Math.min(2.5 * t + 0.27, up ? 0.68 - lead : lead + 2.08) * tail;
-    const reach = Math.hypot(s.tipX / 84, (s.tipY + 36) / h);
-    function point(k, gap) {
-      const angle = lead + (up ? 1 : -1) * sweep * k;
-      const r = 1 + (reach - 1) * (1 - k) ** 2;
-      return [(84 * r - gap) * Math.cos(angle), -36 + (h * r - gap * 0.68) * Math.sin(angle)];
-    }
-    function ribbon(gap, width, tint, opacity) {
-      c.beginPath();
-      for (let i = 0; i <= 32; i++) c.lineTo(...point(i / 32, gap));
-      for (let i = 32; i >= 0; i--) {
-        const k = i / 32;
-        c.lineTo(...point(k, gap + width * Math.sin(k * Math.PI) ** 0.77 * (1.22 - k) * tail));
-      }
-      c.closePath();
-      c.globalAlpha = opacity * tail * unit(t * 5.2);
-      c.fillStyle = tint;
-      c.fill();
-    }
-    ribbon(0, 12, up ? '#479deb' : '#649cce', 0.39);
-    ribbon(0, 4.9, up ? '#dffaff' : '#ffefc6', 0.99);
-    ribbon(6.5, 1.25, '#cceeff', 0.86);
+  c.globalAlpha = fade;
+  if (s.stab) {
+    c.save();
+    c.translate(s.x, s.y);
+    c.rotate(s.angle);
+    c.scale(spec.reach / 58, 1);
+    c.fillStyle = spec.color;
+    c.fill(new Path2D('M0 -10L23 -6L58 0L14 -6ZM2 8L29 3L58 0L29 5ZM10 -1H57L68 0L26 1Z'));
+    c.restore();
+  } else if (spec.style !== 'gale') {
+    arc(c, s.x, s.y, s.angle, s.sweep * fade, spec.reach, spec.color, spec.radius * 1.65);
   }
+  for (const ray of s.rays) flash(c, ray, spec, s);
   c.restore();
 }

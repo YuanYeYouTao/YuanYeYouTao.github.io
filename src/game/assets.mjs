@@ -1,3 +1,4 @@
+import shores from './generated/meadow-shores.pack?url';
 import visuals from './generated/meadow-visuals.pack?url';
 
 // A newline separates the short JSON index from the concatenated binary content.
@@ -17,6 +18,28 @@ export async function loadArt() {
     index: { entries, planes, frames },
     data,
   } = await loadPack(visuals, { priority: 'high', mode: 'no-cors', credentials: 'include' });
+  const art = await unpack(entries, data);
+  return {
+    art,
+    planes: planes.map(([id, speed, w, h]) => [art[id], speed, w, h]),
+    // Isolate each cel once. The filtering at a crop boundary otherwise varies
+    // across browsers while the hero breathes, turns or fades after a dash.
+    frames: frames.map(({ x, y, w, h, dx, dy }) => {
+      const sprite = document.createElement('canvas');
+      sprite.width = w;
+      sprite.height = h;
+      sprite.getContext('2d').drawImage(art.yuki, x, y, w, h, 0, 0, w, h);
+      return { sprite, dx, dy };
+    }),
+  };
+}
+
+export async function loadShores() {
+  const { index, data } = await loadPack(shores, { priority: 'low' });
+  return unpack(index.entries, data);
+}
+
+async function unpack(entries, data) {
   const art = {};
   let offset = 0;
   await Promise.all(
@@ -34,9 +57,5 @@ export async function loadArt() {
       }
     })
   );
-  return {
-    art,
-    planes: planes.map(([id, speed, w, h]) => [art[id], speed, w, h]),
-    frames: frames.map(({ sprite, echo, dx, dy }) => ({ sprite: art[sprite], echo: art[echo], dx, dy })),
-  };
+  return art;
 }

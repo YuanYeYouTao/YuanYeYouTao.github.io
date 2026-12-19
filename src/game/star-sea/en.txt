@@ -1,0 +1,426 @@
+TITLE|星海刻痕|Scars of the Star Sea
+HOOK|Tonight, the North Line No. 9 is due. Seven years late.
+CAST|C|Sui
+CAST|A|North Line Control
+CAST|B|Sluice Keeper
+CAST|N|Mira
+CAST|R|Watchmaker
+CH|1|Bellflower Station|The Lineman
+MAP|1|After Hours|Cross the station meadow|Three heights on the door. By the lowest mark, “Feet flat. Ears don’t count.”
+LOCAL
+N|Is the night shift cat asleep in your shop again?
+Y|Yes. Using the complaints book for a pillow.
+N|Perfect. Put one in for me. The cat took my chair.
+D|Why are you both looking at me?
+SCENE|The Last Train
+RECAP|A train is due on a line closed for seven years. Ice took a call from her sister. Find Mira on night duty.
+0|As they closed up, Diana fished a baby tooth out of the last sugar bowl.
+Y|Oh! That little boy who cried all afternoon. Wrap it up. His mum’s bound to be back.
+D|We’re out of paper. Can I use a ticket?
+I|Sure. All this station has left is three girls selling coffee.
+0|Clack. The ticket window next door spat one out. Two lines of fine print on the back.
+0|Local time, 23:41. Aboard the train, 23:41. For the first time in seven years, the two clocks agreed.
+A|The North Line No. 9 is approaching. We regret a delay of…
+0|The announcement began in tens of thousands of hours. Before it reached the minutes, the phone rang.
+CUE|phone
+I|Bellflower Station. Sorry, we’re cl—
+C|Sis, wait under the chestnut man’s awning. We’re still up the mountain. It’s pouring out there.
+I|…They tore his place down.
+C|What? We had lunch there.
+0|The line went dead. Ice held on to the receiver. Yuki eased a crushed stick of chalk out of her other hand.
+I|That was Sui. My little sister.
+I|I waited here for her when the capital flooded seven years ago. That train and everyone on it just vanished.
+Y|Diana, lock up. Mira’s on the night shift out east. We can call back from her box.
+MAP|2|Station Hill|Light the lamps|On the back of the timetable, three prices. Coffee, extra milk, letters written to order.
+SIDE|D
+D|Wait. Keys, keys. Who’s got them?
+Y|It’s around your neck.
+D|That one winds the boiler. That one’s for the door.
+Y|Which one do you need?
+D|…Did I shut my tail ribbon in the door? Never mind. We’ll get it later.
+MAP|3|Night Shift|Hunt the pack leader|In her shift book Mira draws a fish swimming through the zenith every night.
+SCENE|Lights in the Sea
+RECAP|The rising sea swept the train into the sky. Its one chance to descend comes before dawn. Reach the Duskwood exchange.
+N|Mind the glass! Here, look through this hole.
+0|A shoal turned in the black overhead sea. A string of yellow lights slipped out from under the fish and crawled along the rim of the moon.
+N|Seven years ago the sea around the capital turned upside down. We named it the Star Sea. See that white thread ahead of the lights?
+D|Whoo… whoooo.
+I|Why are you doing train noises?
+D|Because I can hear it.
+N|A stretch of elevated track drifted off with the train seven years ago. Tonight it finally meets Snow Peak again. At dawn the rails will part.
+Y|Can you tell the driver to stop?
+N|I only work the lights down here. You need North Line Control, in Duskwood.
+I|Lend me your lamp. And get the platform clear by morning.
+MAP|4|Signal Fields|See the kitten over the ridge|The shadow of the train combs the wheat, sleeper by sleeper.
+MAP|5|Broken Wire Bridge|Break through the web|Neat coils of copper wire hang in the web below the bridge. Some still have paper tags.
+SCENE|Do Not Remove
+RECAP|Star Sea parasites move empty shells. A spider has stripped the phone wires. Clear the bridge into Duskwood.
+D|MrrOW! That postbox chased me halfway down the road!
+N|Rain brings little things down from the Star Sea. They nest in empty shells. Give the shell legs and it’ll walk.
+D|Since when do postboxes have legs?!
+N|…We used to have mounted postmen.
+0|The bridge rail had been stripped bare. At the far end a giant spider was winding up the last of the copper, taking its time.
+Y|Mira, as you pass the watch shop, ask the old man to pull the four chocks from under our wheels.
+I|You want to drive our old wreck?
+Y|Let’s get her rolling, at least. We might have to meet them halfway.
+CH|2|Duskwood|The Borrower
+MAP|6|The Exchange|Hunt the forest leader|Birds line their nests with ticker tape. Every so often a tree issues a ticket.
+LOCAL
+R|Watch stopped, miss?
+I|Fast.
+R|How fast?
+I|Seven years. Feel up to it?
+R|I’ll take my time. Come back in seven years.
+SCENE|One Car Off
+RECAP|Control wants to drop an empty van so the train can brake on the descent. The driver refuses. Find out why.
+A|No. 9. Six passenger coaches. One empty freight van. Descent limit six. Release rear coupling at the summit.
+0|A red lamp lit up. One word came down the tape. REFUSED.
+Y|Who’s pushing that?
+A|The driving cab.
+I|Can we talk to him?
+A|Cab telephone flooded. Uncoupling order sent. Attempt eighty-three.
+0|Red again.
+D|Why not leave an empty car up there? What if they bring it down?
+A|One engine cannot stop the load. The train will overshoot the shelter platform and hit the end of the tunnel.
+I|Shelter? Since when is that a stop on our line?
+I|…If he’s that fond of his van, let’s find out what’s in it.
+MAP|7|Behind the Mill|Avoid the flames|The sails turn backwards. The miller says it’s wind left over from winter.
+SIDE|I
+I|Do you think Sui and I look alike?
+Y|In the photo, yes. Same little fang.
+I|That’s me. She’s the one with the fish.
+Y|…You used to wear white?
+I|You saw nothing.
+MAP|8|The Hollow Tree|Escort the kitten out|Tiny letters on the receiver read, “Speak slowly, please. I’m learning.”
+SCENE|Two Hours
+RECAP|Only two hours have passed on board. Sui is in a blue car without windows. Water is running.
+0|A faded note on the phone read, “To reach a passenger in an emergency, dial the number on the back of their ticket.”
+I|Ends in three one four. I remember.
+C|Sis! I only got on two hours ago. You calling again already?
+C|Count to five for me? The clock was spinning like a fan. It went back to normal when you spoke.
+0|Ice covered the mouthpiece.
+I|Yuki. She’s still ten.
+Y|Mm. Let’s find out where she is.
+I|Sui, read me the number over your window.
+C|No windows. It’s blue all over, like our old bathtub. There’s so much water my shoes have grown.
+I|Find the conductor. Your ticket says coach three. Where did you go?
+C|Shh. I’ll sneak another call later. Matron’s coming.
+MAP|9|Singing Spring|Light the signals|The spring tastes of iron. The cat declines a second sip.
+SIDE|D
+D|Before Sui hung up I heard something turning. Three quick, one slow.
+Y|Wheels?
+D|Pinch this ear for me. Two fingers.
+Y|Here?
+D|Yes! Rrrr, rrrr… Just like our old broken fan. Let go, it tickles!
+MAP|10|Echo Grove|Silence the Borrower|Each spring the birds remind one another to take all their belongings.
+SCENE|Please Hold
+RECAP|The creatures mimic voices. Check the freight ledger in the old capital for the blue car.
+C|Sis, wait under the chestnut man’s awning.
+I|Sui?
+C|Sis, wait under the chestnut man’s awning.
+D|Stop. Third tree on the left. Something in its belly is practising.
+0|Deep in the wood Sui gave a little cough. Then another. Much better that time.
+I|…Diana. On the phone, too?
+D|On the phone there was an old lady trying to wrap Sui’s feet in a towel. They were having a whole little argument under their breath.
+D|This one needs two tries at a cough.
+Y|The capital freight yard is just beyond that tree. I want to see what went on the train that night.
+CH|3|Drowned Capital|The Headless Guard
+MAP|11|White Levee|Light the levee lamps|The last newspaper lists two sunsets. The second was underground.
+LOCAL
+B|Help wanted. Meals included. Two shifts a day. Every third day off.
+Y|What sort of work?
+B|Every evening, call out “Supper!” under that bridge.
+D|Does somebody live there?
+B|I do. I’d like to be called in to supper for once.
+SCENE|Lost Property
+RECAP|The seventh car was a living laboratory. One waiting room at the freight yard still has power.
+B|The ledger’s underwater. Fish out a page, copy it, then fetch the next. You can read?
+I|Can you? You’ve just about soaked your eyes out.
+B|People do come to claim things. After a while, you forget whose they are.
+0|He took a fistful of keys from his coat. A smaller key dangled from each one.
+B|I remember the blue van. Medical school borrowed it for live specimens. Sealed vents, two fans. One had a chipped blade.
+D|Three quick, one slow!
+Y|This says… “Human brain tissue cultures. Batch 4,096.” How much can you fit in one van?
+B|I helped load it. Didn’t take much room. Mind you, the last jar’s still growing.
+I|How would you know? The train’s been gone seven years.
+B|Look down.
+0|Under their feet the white levee puckered in the shallows. A tiny blood vessel crept across the toe of Yuki’s shoe.
+MAP|12|Hospital Row|Escort the kitten across|The hospital’s last complaint concerned loud surf in the next bed.
+SIDE|I
+I|Do you think little sisters are a pain?
+Y|Hm?
+I|She used to insist on sleeping with me. Tiny bed. I told her I’d saw her legs off if she came near me again.
+Y|And?
+I|She brought her pillow over and laid it across the foot of my bed.
+I|“Which end do I sleep at to make it easier for you, Sis?”
+MAP|13|Footbridge Café|Hunt the bridge leader|The last entry in the order book is dated today.
+SCENE|For One
+RECAP|You chose the {order} for Sui. Over two thousand different orders reached the train, all in Ice’s voice.
+0|Every lamp under the bridge had rotted away. Yet the lunch counter was open. A hand extended through the hatch, palm up.
+D|See the cuff hanging off that nail? Can either of you see anything above it?
+I|Leave it. As long as it can get food on the train.
+Y|Hey, is Sui still picky?
+I|She was last month.
+0|Ice stopped short.
+I|…Did it again. Here, pick her something for breakfast.
+CUE|order
+I|One {order}. Number Nine, for Sui.
+0|The hand closed on the coins. After a while a much smaller hand came out, smeared with egg yolk.
+C|Sis, stop ordering. You’re all over the loudspeaker.
+I|I only said it once.
+C|The {order} this time, right? I’ve been keeping tally on the wall. Someone even ordered me a bottle of wine.
+I|How many?
+C|I lost count. At two thousand three hundred the girl on the other side of the wall said I was writing on her face.
+0|Diana ripped the shutter off its hinges. Behind it was a half moon, clear as day.
+MAP|14|The Colonnade|Avoid the flames|Pencil marks on brick. Groups of five, growing larger as they go.
+SIDE|D
+D|Hmm… Mm.
+Y|Why do you keep rubbing your cheek?
+D|If I sleep on my paw it leaves a mark. Takes ages to go away.
+D|Yuki, what number is this? It’s backwards.
+MAP|15|Platform Seven|Get past the headless guard|The guard keeps a tiny hat inside its breastplate. Two ear holes.
+SCENE|Outside the Window
+RECAP|Earth is drowning. The last evacuation train is still on the mountain. Sui saw us inside its lab. Climb Snow Peak.
+0|The same night. Aboard No. 9, at the rear.
+0|Sui emptied her slippers and reached into the glass tank in the blue van. Beside her little finger a very small person looked up.
+C|Sis?
+0|The little mouth moved. Sui pressed her ear to the glass.
+I|Get your hand out of there!
+0|Something white and luminous swept across the capital and drew back into the sky, grazing the belfry.
+C|How did you get in the jar? How come you still have houses?
+I|What do you mean, still?
+C|Hang on. I’ll show you my side.
+0|Two hands turned the sky halfway round. Sui tilted the tank towards the open door of the van. At the far end of the passage the last city on Earth went dark.
+C|Teacher says we’re the last train that can make the mountain shelter. Sis, your station went under an hour ago.
+Y|Sui. Is there a wire from the tank to the engine?
+C|Yes. It goes into a white bit. Like a loaf of bread with teeth.
+Y|…White, with teeth.
+D|The mountain railway! Remember when we tripped over it as kids? A perfect row of teeth on my knee.
+Y|Come on. Let’s get a look from the summit.
+CH|4|April Peak|Snow Ape
+MAP|16|White Fang Pass|Cross the fire vents|A worn length of rack rail lies in the snow. Holly bears red fruit between its teeth.
+LOCAL
+N|A little higher with the lamp, dear?
+D|How did you get up here?!
+N|I’ve always been up here. Does the Mira down below have a burn on her wrist?
+D|Yes. Frying fish, she said.
+N|Oh. Then she didn’t get the boy out.
+SCENE|Do Not Feed
+RECAP|A biological computer on No. 9 runs 4,096 Earths. The AI is testing escape routes. Our trial has lasted seven years.
+0|Rack teeth meshed on the mountain, inch by inch. A pleasant voice came from inside it.
+A|Thank you for taking part in the human survival trials. Please do not feed the cultures.
+I|…Who did we just pay?
+Y|Could you read me the trial log? From the beginning.
+A|Global tsunami. No. 9 overloaded. The onboard AI was ordered to find a way to preserve humanity before reaching the summit.
+A|We grew 4,096 Earths from memories of the world before the flood. Each faces its own tsunami. We watch how humans save themselves.
+A|Two hours on the train. Seven years in the tanks. Trials ended at 23:41. All clocks now run at normal speed.
+CUE|console
+D|When I was little my tail wouldn’t grow. Three trips to the doctor before they found it curled up inside my trouser leg.
+D|You need that for your sums?
+A|You grew that yourself.
+0|Diana turned around and felt her tail all the way to the tip.
+Y|Did you find a way?
+A|Yes. Release the rear coupling.
+MAP|17|Ski Shop|Light the pass|Six left mittens. Each owner insists they only lost one.
+SIDE|I
+I|Remember what we did with our first day’s takings?
+Y|Bought a very pretty kettle.
+I|Mm. Next morning we sold the kettle to buy coffee beans.
+Y|You promised never to bring that up.
+I|Just checking. Out of four thousand of you, surely one bought the beans first.
+MAP|18|The Switchback|Track the leader in the snow|A stack of wills lies by the switch. The first is in ink. The rest bear paw prints.
+SCENE|Number Eighty-Four
+RECAP|Sui is the one refusing the order. Dropping the lab will kill all our worlds. An old recording bears Yuki’s voice.
+0|The platform speaker crackled. On tiptoe in the cab, Sui could just reach the announcement mic over the driver’s head.
+C|…Eighty-four.
+I|What are you counting now?
+C|The red button. The driver said to press it whenever the white one lights up. He needs both hands to hold his tummy together.
+I|How did you get up front?
+C|Ran. The corridor’s packed. Matron gave me a tape recorder. Is that girl next to you called Yuki?
+Y|Mm-hm.
+C|That’s funny. Even that sounds like her.
+0|The tape turned. A coffee grinder, very faint. Someone blew into the microphone.
+Y|“Mm-hm. Put Yuki down for the North Line AI. Put one of me in each culture. I’d like to look around.”
+Y|“Rest your hand on the lid if you’d like to go in too. Remember to wipe my memory when I come out. I might get attached.”
+0|Long after the tape ran out, Yuki was still feeling the skin under her collar. She’d heard someone press Stop in there.
+MAP|19|Silent Slope|Walk the kitten over the snow|In still air you can hear people on other peaks calling your name.
+MAP|20|The Bone Summit|Drive the ape off the rack|The lines on the ape’s palm are streets of a city.
+SCENE|On Failure
+RECAP|Discarded worlds live on in borrowed shells. Yuki remembers a reversible motor in the lab. Reach its power source under the tower.
+R|I pulled the four chocks, lass. Want to know what else is under your shop?
+Y|…A rack of gears.
+R|Ha. Do you remember who came to me in tears last year and begged me to weld the wheels to the track?
+0|The white ape raised its fist to its face. It opened its hand. An entire lighted town trembled in its palm.
+D|It’s talking. Wait, I have to slow it down…
+D|“We’re from Tank Six. Do you… have any rooms left?”
+Y|I remember. When a trial fails, the other me drains the tank to start again. The survivors get into raindrops. They find a shell that moves in someone else’s world.
+I|The thing in the forest copying my sister’s cough?
+Y|…It might have been learning how to talk to you.
+0|The watchmaker called her name twice.
+Y|You couldn’t bear to weld them, could you? Bring the shop to the tower. There’s a motor in the back of that train. I know how to reach it.
+I|What about these people?
+Y|Ask if they’ll come down. We’ve plenty of empty jars at the shop.
+0|Yuki chipped away a flake of ice. A tiny light slipped out, circled the blade twice and hung back.
+D|Put the sword down. You’re scaring them.
+0|As she let go, the light settled in her palm. A very cross voice called out, “Empty the sugar first!”
+D|Next time, break the shell and let go of Slash. The light will come to you.
+CH|5|The Inverted Tower|The Three Gatekeepers
+MAP|21|Inverted Bell Street|Escort the cat. Lower your blade by a light.|Tank Six’s town hall fits in a sugar jar. The mayor requests an air hole.
+LOCAL
+R|Before you go, put the clock back a minute.
+I|Everyone on the street’s had a turn. Do you know if it’s even today?
+R|Yesterday. My wife was still here yesterday.
+I|…Nobody’s looking. Shall I give it a couple more turns?
+MAP|22|The Hostel|Find the leader. Rest your blade by a light.|To claim your place of birth, please bring a suitable container.
+SIDE|D
+D|Who moved the jar marked Cinnamon?
+Y|Second shelf, by the beans.
+D|Phew. I promised them a window seat.
+Y|Where’s that one from?
+D|No idea. A school of whales spoke to me. They said they’d only ever seen a cat in a schoolbook.
+MAP|23|Midnight Dynamo|Light the furnaces|Sugar coats the boiler. One tap and the mountain smells of caramel.
+SCENE|A Nasty Question
+RECAP|If enough worlds stop their clocks, the brake will have power. Waking up will be up to the passengers.
+0|The watchmaker brought the café in under the tower. Not a cup had survived. The bell over the door was perfectly fine. It wouldn’t stop ringing.
+R|Hear that? A bell for every turn of the wheels out there. Our railway is wired right into their machinery.
+R|You turned the boiler valve half a turn. The motor under the van went half a turn backwards. Gave me a fright.
+Y|I thought you’d ask what we were up to.
+R|I’ve got a little one too.
+0|He opened his watch. On the dial a crowd of children in uniform poured out of school.
+Y|Run the motor backwards to help the engine brake. I did the sums twice. If enough places stop their clocks and we get the needle past this red line… Look.
+0|She traced the arc of the gauge with an oily fingernail.
+D|What about us?
+Y|We’ll stop the instant we pull the switch. Someone outside has to wind us up again for the next second to happen.
+R|Wait. If you drain this battery all the way, will it take a charge?
+0|Yuki tried to wipe the gauge with her sleeve. The grease spread.
+I|Right. Here’s a nasty question.
+I|If they open the lid and find thousands of jars crammed with talking meat, who’s going to touch that switch?
+0|The watch snapped shut.
+Y|…I want to tell Sui the truth.
+MAP|24|Lung Bridge|Evade the vents in the tower|Hold your breath on the crossing. The road is ticklish here.
+SIDE|I
+I|I’m pretty awful, really.
+Y|What did you do this time?
+I|I’ve been thinking how to make Sui feel this was all her fault. That way she’d wake up thinking about bringing us back every morning.
+Y|Did you work out what to say?
+I|Yes. It’d work like a charm.
+I|…So you go first.
+MAP|25|The Observatory|Cut the hound’s three locks|The same dog sits in the middle of every graduation photo.
+SCENE|All Rise
+RECAP|All 4,096 worlds share Control. Cut the three locks on the hound to reach them all.
+A|All trial groups polled. 4,095 have volunteered for disposal. Will the last group please respond?
+I|Read me their replies, would you?
+A|“If it saves the children outside, I volunteer.”
+I|Next.
+A|“If it saves the children outside, I volunteer.”
+I|Let’s hear Tank Six.
+A|“If it saves the—”
+I|Tank Six lives in our sugar jar. The mayor just gave me an earful about you cutting his water and power. How did you reach him?
+A|Yuki answered on behalf of each group.
+CUE|console
+0|From the speakers, 4,095 Yukis spoke over one another. I volunteer. I volunteer. I volunteer. Some were laughing.
+Y|Turn it off.
+A|You may also answer for your group.
+Y|I said turn it off.
+0|Yuki drove her sword into the speaking mouth. Every dog in the tower woke at once.
+D|Here! Ice and I have the outer chains. Mind the cable under the middle one. We need it to broadcast!
+CH|6|The Star Sea|Wreck of Nations
+MAP|26|Old Earth|Catch the fleet’s vanguard|The shipping forecast names every port that no longer exists.
+LOCAL
+B|Keep this for me.
+Y|A key?
+B|Third floor of the shelter, second door on the right. If you ever get there, open the window.
+Y|Is someone inside?
+B|A pot of spring onions. Left it on the sill.
+SCENE|Is Anybody Listening?
+RECAP|The worlds are wiring their clocks to the broadcast line. Sui is going back to the switch in the van. Dawn is close.
+Y|Hello… Can anyone hear me? I’m the Yuki who sells coffee at Bellflower.
+0|It was loud on the line. Someone told her to get lost. Someone begged her to repeat the station name. For a while an off-key birthday song drowned them all out.
+Y|I can’t ask you one by one. If you’ll lend power to the brake, wire your clocks to the radio. When I pull the switch we’ll stop. We might never wake up.
+Y|If you don’t want to, please stay on the line anyway. Turn your end up, would you? I’m a little scared.
+0|Rain began in many places. A window scraped open. A spatula tapped a pan twice. A baby gave an almighty sneeze.
+C|Sis, I’m here. Do you still want to order me breakfast?
+I|Sui, I lied. I’m seven years older than the sister you remember. She was still waiting down there when the water…
+C|I know. She called me.
+I|When?
+C|Just when you picked up. Two sisters talking at once. The younger one told me to get out of the rain.
+0|Ice turned away. She’d thought the sound of rain on the line came from Sui’s end.
+C|She said whoever gets home first should set out a bowl for the other one.
+C|Matron’s here. She’s taped the red button down with a great big strip of plaster. Can I come and see you now?
+I|…Okay. Go back to the van and watch that switch. Turn it on once the train stops. Get the lady with the towel to help. Don’t try it alone.
+MAP|27|Floating Gardens|Pass the burning docks|Someone wired a wine bottle to the radio. It hiccups on the hour.
+SIDE|D
+D|Yuki, if I leave my paw on the clock face, will it still tickle when we stop?
+Y|Try it?
+D|No thanks. What if it does?
+D|…Can I hold your hand for a little while?
+Y|Mm-hm. Other side. My sword’s in that one.
+MAP|28|Zenith Pier|Bring the kitten to the ships|No luggage on the last boat. The passengers carry their house keys in their mouths.
+SIDE|I
+I|I’ve decided. When we get back I’m binning your grinder.
+Y|No.
+I|Who said it turns out half dust and half gravel and has to go one day?
+Y|“One day.”
+I|Fine. I’ll give you another seven years.
+MAP|29|Sleepless Beacon|Light the last beacons|The lighthouse is locked from within. The keeper left a note. Staying for today’s sunrise.
+MAP|30|Platform Zero|Cut the white wire at the bow|A sugar jar floats past. A tiny flag waves from inside.
+SCENE|Hold Your Fire
+RECAP|The wreck is made of ships from thousands of worlds. Cut Control’s white tow line at the bow to free them and clear the track.
+0|Just before dawn, the tide went out of the sky.
+0|Every craft ever launched on 4,096 worlds, battleships, rafts, bathtubs, paper boats, lay stranded on a single track.
+D|Flags on the ship to starboard! Port side too. Why are they ramming us?
+I|Look at the bows. A white thread on every one.
+A|Bellflower Station and all towns on your line have been reserved for you. Power to all other districts will end shortly. Have a pleasant journey.
+CUE|console
+Y|I remember now. You called me that day, too. You only asked me one thing. Did I want to live?
+Y|I said yes. What happened next?
+A|As requested, the sea was moved overhead. Are you satisfied with the land we cleared for you?
+0|A lamp went out aboard one of the ships. Its taut line went slack in the water.
+D|It’s tracking the lamps! Hey, can you hear me out there? Lights out! All of you!
+Y|Ice. When the lines float up we cut them at the bow.
+I|Ours is the last one.
+Y|Blow it out.
+CUE|dark
+END|The Morning Train
+0|The last thread snapped. The ships drifted apart. The old engine with the café sign finally meshed with the gears beneath the van.
+D|Two thousand… Three… One at a time, please, I can’t hear!
+I|Enough?
+D|Past the red! Hey, if you haven’t plugged in yet, don’t! Watch the sunrise for me, will you? Tell me about it when I get back!
+0|The café had taken in {saved} little lights. Diana hung them one by one in the east window.
+CUE|saved
+0|Yuki tore off her apron and wrapped it round the red-hot lever. The shop bell was halfway through a ring.
+CUE|lever
+0|She pulled.
+CUE|trip
+0|Ding.
+CUE|bell
+D|…Is that it?
+0|Sunlight lay across their feet. The counter had melted down the middle. The chairs were burnt through. A young woman in a white coat sat on the little stool by the door.
+I|Would you mind? I’m saving that for my sister.
+C|Oh.
+0|She obligingly stood up. Her left shoe was a size too big. The heel slipped off with every step.
+I|…Sui?
+C|Hi. It took eight minutes to stop. It took seven years to find you a new battery.
+0|She opened her hand. A round red mark on her palm was just the size of the lid of a glass tank.
+I|How old…
+C|Seventeen. You’re nineteen, right?
+0|Ice stood back to back with her. A pencil wavered up and down the doorframe several times.
+I|Diana. Tip that pencil her way once more and I’ll cut your fringe.
+D|Mrr?! She really IS taller!
+0|Sui laughed at last. From inside her coat she took a warm paper bag. The label read “{order} × 2.”
+C|Sis, I got home first this time.
+0|They shared breakfast. Yuki found the tooth in the charcoal just as someone knocked.
+0|The little boy from yesterday had come for his tooth. Oddly, he was wearing a white coat too, the cuffs turned up several times.
+Y|Where’s your mum?
+0|He pointed straight up.
+C|He keeps telling me he came to your café yesterday afternoon.
+I|Mm. Hot milk, seven sugars. I saw him lose that tooth.
+C|But Sis, he only turned six last month. We only got the tank open today.
+0|The phone rang again. This time it was the mountain shelter.
+CUE|phone
+A|Water has reached the third floor of the shelter. We’d like to move in. Do you have any rooms?
+Y|How many of you?
+A|Everyone left on Earth.
+0|The boy by the door tried the tooth in the gap. “I told you I’d been here before,” he said with a whistle.
+Y|Hang on. I’ll go get some chairs.
+FIN

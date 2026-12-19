@@ -23,7 +23,7 @@ export function getWorks(en: boolean): Work[] {
       id: 'yuki',
       name: 'Yuki',
       kind: 'Social AI Agent',
-      short: en ? 'Living with the same agent over time' : '和同一個 Agent 長久相處',
+      short: en ? 'Living with the same agent over time' : '和同一个 Agent 长久相处',
       body: en
         ? [
             'All I wanted was a bot in our QQ group chat that could remember what we talked about yesterday. With dozens of people talking at once, I spent ages just figuring out when she should chime in.',
@@ -31,30 +31,30 @@ export function getWorks(en: boolean): Work[] {
             'I wonder how much we’ll be able to leave unsaid after a year of working together.',
           ]
         : [
-            '最初，我只想讓 QQ 群裡的 bot 記得昨天聊過什麼。後來發現，在幾十個人一起說話的時候，光是判斷該不該接話，就夠我琢磨很久。',
-            '現在我會請 Yuki 找 Claude 和 Codex 一起做事。中途可以聊別的，也可以換到 Telegram。等我再問「後來呢？」，我希望她知道我指的是哪件事。',
-            '我還想知道，假如我們一起工作了一年，有多少事可以不說就懂？',
+            '最初，我只想让 QQ 群里的 bot 记得昨天聊过什么。后来发现，在几十个人一起说话的时候，光是判断该不该接话，就够我琢磨很久。',
+            '现在我会请 Yuki 找 Claude 和 Codex 一起做事。中途可以聊别的，也可以换到 Telegram。等我再问“后来呢？”，我希望她知道我指的是哪件事。',
+            '我还想知道，假如我们一起工作了一年，有多少事可以不说就懂？',
           ],
       links: [
         ['Yuki', GITHUB + '/Yuki'],
         [en ? 'Desktop' : '桌面端', institute + 'Yuki-Desktop'],
-        [en ? 'Group chat logic' : '群聊參與機制', institute + 'Yuki-Semantic-Participation'],
-        [en ? 'Dev journal' : '開發日誌', localPath('/blog/yuki-dev-journey/', en)],
+        [en ? 'Group chat logic' : '群聊参与机制', institute + 'Yuki-Semantic-Participation'],
+        [en ? 'Dev journal' : '开发日志', localPath('/blog/yuki-dev-journey/', en)],
       ],
       examples: [
         [
-          en ? 'Conversation' : '對話',
+          en ? 'Conversation' : '对话',
           'conversation-dark.webp',
           en
             ? 'Organizing interview notes in a chat with Yuki Desktop'
-            : 'Yuki Desktop 裡的一段訪談筆記整理對話',
+            : 'Yuki Desktop 里的一段访谈笔记整理对话',
         ],
         [
-          en ? 'Task details' : '工作詳情',
+          en ? 'Task details' : '工作详情',
           'work-detail.webp',
           en
             ? 'Task steps and results open alongside the conversation'
-            : '對話旁展開工作詳情，查看執行步驟和產出',
+            : '对话旁展开工作详情，查看执行步骤和产出',
         ],
       ],
     },
@@ -62,38 +62,38 @@ export function getWorks(en: boolean): Work[] {
       id: 'meniscus-glass',
       name: 'meniscus-glass',
       kind: 'React · Chromium · Electron',
-      short: en ? 'Recreating Liquid Glass refraction on the web' : '把原生液態玻璃的折射帶到網頁上',
+      short: en ? 'Recreating Liquid Glass refraction on the web' : '把原生液态玻璃的折射带到网页上',
       body: en
         ? [
             'The hardest part of getting glass right is the rim. Take a straight line in the background. Which way should it bend as it meets the edge? How much should it shrink?',
             'I put SwiftUI controls and their web counterparts against the same background and compared the refraction, tint and highlights pixel by pixel. I saved the measurements in a table of material properties and built the lens with SVG filters and CSS. Watch the stripes bend the instant the slider is pressed.',
           ]
         : [
-            '一塊玻璃最難模仿的地方，是邊緣那一圈。背景裡一條筆直的線，到了這裡會彎向哪裡？又會被壓縮多少？',
-            '我把 SwiftUI 和網頁上的元件擺在同一張底圖上，逐像素比較折射、色調和邊光。量出來的數據寫進材質表，再用 SVG 濾鏡和 CSS 做出透鏡。試著看滑桿被按下的瞬間，後面的斜線會跟著彎起來。',
+            '一块玻璃最难模仿的地方，是边缘那一圈。背景里一条笔直的线，到了这里会弯向哪里？又会被压缩多少？',
+            '我把 SwiftUI 和网页上的组件摆在同一张底图上，逐像素比较折射、色调和边光。量出来的数据写进材质表，再用 SVG 滤镜和 CSS 做出透镜。试着看滑块被按下的瞬间，后面的斜线会跟着弯起来。',
           ],
       links: [
-        [en ? 'Source' : '原始碼', glass],
-        [en ? 'Compare with SwiftUI' : '和原生並排看', glass + '#和原生并排'],
+        [en ? 'Source' : '源代码', glass],
+        [en ? 'Compare with SwiftUI' : '和原生并排看', glass + '#和原生并排'],
       ],
       examples: [
         [
-          en ? 'Overview' : '元件展示',
+          en ? 'Overview' : '组件展示',
           'hero.webp',
           en
             ? 'An iPhone home screen and a Mac desktop recreated with meniscus-glass'
-            : 'meniscus-glass 模擬的 iPhone 主畫面和 Mac 桌面',
+            : 'meniscus-glass 模拟的 iPhone 主屏幕和 Mac 桌面',
         ],
         [
-          en ? 'Slider demo' : '播放滑桿',
+          en ? 'Slider demo' : '播放滑块',
           'slider.webp',
-          en ? 'Stripes bend under a glass slider as it moves' : '拖動滑桿時，玻璃透鏡折射底下的條紋',
+          en ? 'Stripes bend under a glass slider as it moves' : '拖动滑块时，玻璃透镜折射底下的条纹',
           true,
         ],
         [
           en ? 'Fusion demo' : '播放融合',
           'fusion.webp',
-          en ? 'Two pieces of glass move together, merge and separate' : '兩塊玻璃靠近、融合，再分開',
+          en ? 'Two pieces of glass move together, merge and separate' : '两块玻璃靠近、融合，再分开',
           true,
         ],
       ],
@@ -102,38 +102,38 @@ export function getWorks(en: boolean): Work[] {
       id: 'seektty',
       name: 'SeekTTY',
       kind: 'Open source · TUI',
-      short: en ? 'A terminal interface for DeepSeek Harness' : '為 DeepSeek Harness 做一套終端介面',
+      short: en ? 'A terminal interface for DeepSeek Harness' : '为 DeepSeek Harness 做一套终端界面',
       body: en
         ? [
             'My first contribution to SeekTTY had to do with the Esc key. Say you search the settings, open a result and start editing a field. Where should Esc take you?',
             'I made Esc go back one level at a time, keeping the search query and cursor right where you left them. Later I worked with the team on laying out long conversations and streaming output from subagents. I also shipped v1.3.0.',
           ]
         : [
-            '我參與維護 SeekTTY，是從一個 Esc 鍵開始的。想像你在設定裡搜尋，打開一項，又進去改一個欄位。這時候按 Esc，應該回到哪裡？',
-            '我把返回改成一次退一層，連上一層的搜尋詞和游標也一起保留。後來和團隊一起處理長對話的排版、子代理的串流輸出，也發布了 v1.3.0。',
+            '我参与维护 SeekTTY，是从一个 Esc 键开始的。想象你在设置里搜索，打开一项，又进去改一个字段。这时候按 Esc，应该回到哪里？',
+            '我把返回改成一次退一层，连上一层的搜索词和光标也一起保留。后来和团队一起处理长对话的排版、子代理的流式输出，也发布了 v1.3.0。',
           ],
       links: [
-        [en ? 'Upstream' : '上游專案', tty],
-        [en ? 'My first PR' : '我的第一個 PR', tty + '/pull/3'],
+        [en ? 'Upstream' : '上游项目', tty],
+        [en ? 'My first PR' : '我的第一个 PR', tty + '/pull/3'],
         ['v1.3.0', tty + '/releases/tag/v1.3.0'],
       ],
       examples: [
         [
-          en ? 'Code' : '程式碼',
+          en ? 'Code' : '代码',
           'seektty-code-dark.png',
           en
             ? 'Tool calls and code changes in SeekTTY’s dark theme'
-            : 'SeekTTY 深色介面的工具呼叫和程式碼差異',
+            : 'SeekTTY 深色界面的工具调用和代码差异',
         ],
         [
           en ? 'Dark' : '深色',
           'seektty-tui-dark.png',
-          en ? 'SeekTTY start screen in dark mode' : 'SeekTTY 深色啟動畫面',
+          en ? 'SeekTTY start screen in dark mode' : 'SeekTTY 深色启动画面',
         ],
         [
-          en ? 'Light' : '淺色',
+          en ? 'Light' : '浅色',
           'seektty-tui.png',
-          en ? 'SeekTTY start screen in light mode' : 'SeekTTY 淺色啟動畫面',
+          en ? 'SeekTTY start screen in light mode' : 'SeekTTY 浅色启动画面',
         ],
       ],
     },
@@ -141,19 +141,19 @@ export function getWorks(en: boolean): Work[] {
       id: 'netease-music-mcp',
       name: 'netease-music-mcp',
       kind: 'Python · MCP',
-      short: en ? 'Giving agents access to playlists, albums and lyrics' : '讓 Agent 讀懂歌單、專輯和歌詞',
+      short: en ? 'Giving agents access to playlists, albums and lyrics' : '让 Agent 读懂歌单、专辑和歌词',
       body: en
         ? [
             'A studio recording, a live performance and a cover can all share a title. Before I can talk to Yuki about a line in a song, she needs to find the version I’m listening to.',
             'This community toolkit returns small chunks of data from NetEase Cloud Music. Yuki can check the artist and album first, then look up the original lyrics, a translation or the romanization. The music stays in the player.',
           ]
         : [
-            '同一個歌名可能有錄音室版、現場版，還有翻唱。想跟 Yuki 聊某一句歌詞，得先讓她找到我正在聽的那個版本。',
-            '這套社群工具把網易雲音樂的資料整理成小份的查詢結果。Agent 可以先看歌手和專輯，確定版本後再讀原文、翻譯或羅馬音。音樂留在播放器裡。',
+            '同一个歌名可能有录音室版、现场版，还有翻唱。想跟 Yuki 聊某一句歌词，得先让她找到我正在听的那个版本。',
+            '这套社区工具把网易云音乐的数据整理成小份的查询结果。Agent 可以先看歌手和专辑，确定版本后再读原文、翻译或罗马音。音乐留在播放器里。',
           ],
       links: [
-        [en ? 'Source' : '原始碼', GITHUB + '/netease-music-mcp'],
-        [en ? 'Tool reference' : '工具說明', GITHUB + '/netease-music-mcp/blob/main/docs/tools.md'],
+        [en ? 'Source' : '源代码', GITHUB + '/netease-music-mcp'],
+        [en ? 'Tool reference' : '工具说明', GITHUB + '/netease-music-mcp/blob/main/docs/tools.md'],
       ],
     },
   ];

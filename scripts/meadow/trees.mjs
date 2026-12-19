@@ -204,10 +204,10 @@ export function paintTree(ctx, x, y, height, seed, kind = 'oak') {
       const highlight = Math.max(0, Math.min(1, (d - (depth[i - w] || 0) + 0.5) * 0.58));
       const l = Math.min(1.25, light * (0.5 + highlight * 0.53) * tint[i] * between(0.64, 1.21));
       const ambient = (1 - v / rows) * between(0.56, 1);
-      const green = 7 + ambient * 17 + l * 117;
-      pixels[i * 4] = 3 + ambient * 6 + l * (36 + l * 55) * warm;
+      const green = 5 + ambient * 10 + l * (57 + 25 * l);
+      pixels[i * 4] = 2 + ambient * 5 + l * (20 + l * 27) * warm;
       pixels[i * 4 + 1] = green;
-      pixels[i * 4 + 2] = 6 + ambient * 11 + l * (23 + (1 - warm) * 76);
+      pixels[i * 4 + 2] = 4 + ambient * 9 + l * (18 + (1 - warm) * 68);
       pixels[i * 4 + 3] = 255;
     }
   }

@@ -1,24 +1,30 @@
 ---
 import { locales, isEnglish, localPath, alternatePath } from '../../i18n';
 import '../../game/play.css';
+import '../../game/voyage.css';
+import '../../game/armory.css';
+import '../../game/star-sea.css';
+import '../../game/cafe.css';
+import '../../game/shop.css';
+import license from '../../../scripts/meadow/BOSS-LICENSE.txt?raw';
 import visuals from '../../game/generated/meadow-visuals.pack?url';
 
 export const getStaticPaths = locales;
 const en = isEnglish(Astro.url);
-const title = en ? 'Yuki · Wind on the Meadow' : 'Yuki · 風吹過草原';
+const title = en ? 'Yuki · Scars of the Star Sea' : 'Yuki · 星海刻痕';
 const description = en
-  ? 'A side-scrolling adventure with Yuki. Move with A and D, jump with Space, strike with J, cast with K and dodge with L.'
-  : '陪 Yuki 穿越草原。A、D 移動，空格跳躍，J 揮劍，K 冰槍，L 閃避。';
+  ? 'Seven years after the flood, a call comes from a missing train. Move with A/D, jump with Space, hold J to strike, cast with 1–4, dodge with L and interact with E.'
+  : '北线九号列车晚点七年。打烊时，Ice 接到了妹妹从车上打来的电话。A、D 移动，空格跳跃，按住 J 连斩，1–4 施法，L 闪避，E 交互。';
 const skills = [
-  ['KeyJ', 'J', en ? 'Slash' : '斬', en ? 'Tap to strike, hold for a combo' : '點按出劍，連點或按住三連'],
-  ['KeyK', 'K', en ? 'Ice' : '冰', en ? 'Ice lance' : '冰槍，穿透並凍結敵人'],
-  ['KeyL', 'L', en ? 'Dash' : '閃', en ? 'Dodge' : '閃避'],
-  ['Space', 'Space', en ? 'Jump' : '跳', en ? 'Hold to jump higher' : '輕點小跳，長按高跳'],
-  ['KeyI', 'I', en ? 'Frost' : '雪華', en ? 'Frost storm at full SP' : '雪華，消耗滿格 SP'],
+  ['KeyJ', 'J', en ? 'Slash' : '斩', en ? 'Tap to strike, hold for a combo' : '点按出剑，连点或按住三连'],
+  ['KeyK', 'K', en ? 'Cast' : '法术', en ? 'Cast selected spell' : '施放所选魔法'],
+  ['KeyL', 'L', en ? 'Dash' : '闪', en ? 'Dodge' : '闪避'],
+  ['Space', 'Space', en ? 'Jump' : '跳', en ? 'Tap twice to double jump, swipe down to drop' : '再按二段跳，下滑快速落地'],
+  ['KeyI', 'I', en ? 'Burst' : '奥义', en ? 'Cast ultimate at full SP' : '能量满时施放奥义'],
 ];
 ---
 <!doctype html>
-<html lang={en ? 'en' : 'zh-Hant'}>
+<html lang={en ? 'en' : 'zh-Hans'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -27,22 +33,22 @@ const skills = [
     <link rel="preload" as="fetch" href={visuals} fetchpriority="high" />
     <link rel="icon" href="/favicon.svg" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <link rel="alternate" hreflang={en ? 'zh-Hant' : 'en'} href={new URL(alternatePath(Astro.url), Astro.site)} />
+    <link rel="alternate" hreflang={en ? 'zh-Hans' : 'en'} href={new URL(alternatePath(Astro.url), Astro.site)} />
     <title>{title}</title>
   </head>
   <body>
     <main id="game">
-      <canvas id="world" width="854" height="404" aria-label={description}></canvas>
+      <div id="stage"><canvas id="world" width="854" height="404" aria-label={description}></canvas><button type="button" id="talk" hidden></button></div>
       <div id="hud">
         <canvas id="rail" width="1708" height="152"></canvas>
         <div id="tools">
-          <button type="button" id="sound" title={en ? 'Sound (M)' : '聲音 (M)'} aria-label={en ? 'Sound' : '聲音'}>
+          <button type="button" id="sound" title={en ? 'Sound (M)' : '声音 (M)'} aria-label={en ? 'Sound' : '声音'}>
             <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"></path><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"></path></svg>
           </button>
-          <button type="button" id="pause" title={en ? 'Pause (P)' : '暫停 (P)'} aria-label={en ? 'Pause' : '暫停'}>
+          <button type="button" id="pause" title={en ? 'Pause (P)' : '暂停 (P)'} aria-label={en ? 'Pause' : '暂停'}>
             <svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-width="3.6"></path></svg>
           </button>
-          <button type="button" id="fs" title={en ? 'Fullscreen (F)' : '全螢幕 (F)'} aria-label={en ? 'Fullscreen' : '全螢幕'}>
+          <button type="button" id="fs" title={en ? 'Fullscreen (F)' : '全屏 (F)'} aria-label={en ? 'Fullscreen' : '全屏'}>
             <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"></path></svg>
           </button>
         </div>
@@ -59,29 +65,61 @@ const skills = [
             <span>{word}</span>
           </button>)}
         </div>
-        <div id="tip">{en ? 'Slide to turn · Hold Slash to chain hits' : '滑動換向　·　按住「斬」連擊'}</div>
+        <div id="tip">{en ? 'Double jump · Swipe down on Jump to drop' : '再按二段跳　·　跳跃键下滑穿过平台'}</div>
       </div>
+      <div id="potion" hidden></div>
+      <aside id="journey" hidden>
+        <div id="mission"><span id="number"></span><span id="goal"></span><span id="mark">◇</span><i id="boss-health" hidden></i></div>
+        <div id="message" role="status"></div>
+      </aside>
       <section id="veil">
-        <small id="status" role="status">{en ? 'Loading…' : '載入中…'}</small>
-        <h1>{en ? 'Wind on the Meadow' : '風吹過草原'}</h1>
-        <button hidden id="again">{en ? 'Resume' : '繼續'}</button>
-        <label id="volume">{en ? 'Music' : '配樂音量'}<input id="music-level" type="range" min="0" max="100" value="42" /></label>
-        <label id="layout"><input id="swap" type="checkbox" />{en ? 'Swap Jump and Dash' : '跳躍與閃避換位'}</label>
-        <div class="byline">
-          <a id="art-credit" href="http://raineru03.web.fc2.com/" target="_blank" rel="noopener noreferrer">HI-TIME / Tomo</a>
-          <a id="music-credit" lang="ja" href="https://youfulca.com/2022/08/14/boss_beast-from-hell/" target="_blank" rel="noopener noreferrer">音楽：ユーフルカ · <span lang="en">Beast From Hell</span></a>
+        <div id="still" hidden aria-hidden="true"></div>
+        <div id="folio">
+          <div id="scene-text">
+            <img id="souvenir" alt={en ? "Yuki, Ice and Diana beside the night train" : "夜车旁的 Yuki、Ice 和 Diana"} width="640" height="360" hidden />
+            <canvas id="keepsake" width="128" height="128" hidden aria-hidden="true"></canvas>
+            <small id="status" role="status">{en ? 'Loading…' : '加载中…'}</small>
+            <h1>{en ? 'Scars of the Star Sea' : '星海刻痕'}</h1>
+            <p id="speech" aria-live="polite"></p>
+            <div id="reward"></div>
+            <div id="answers"></div>
+            <button type="button" hidden id="again">{en ? 'Resume' : '继续'}</button>
+            <label id="volume">{en ? 'Music' : '配乐音量'}<input id="music-level" type="range" min="0" max="100" value="42" /></label>
+            <label id="layout"><input id="swap" type="checkbox" />{en ? 'Swap Jump and Dash' : '跳跃与闪避换位'}</label>
+            <div class="byline">
+              <a href="https://xn--zckm7hwc3bw468bgeql23b.jp" target="_blank" rel="noopener noreferrer" lang="ja">無料モンスター素材屋 ～商用OKの敵キャラ立ち絵フリー素材～</a>
+              <details><summary>{en?'Asset license':'素材授权'}</summary><div lang="ja">{license}</div></details>
+              <a id="art-credit" href="https://raineru03.web.fc2.com/" target="_blank" rel="noopener noreferrer">HI-TIME / Tomo</a>
+              <a href="https://commons.wikimedia.org/wiki/File:Square-rigged_%28PSF%29.svg" target="_blank" rel="noopener noreferrer">PSF · Ship</a>
+              <a href="https://commons.wikimedia.org/wiki/File:Lighthouse1.png" target="_blank" rel="noopener noreferrer">Lighthouse</a>
+              <a id="music-credit" lang="ja" href="https://youfulca.com/2022/08/14/boss_beast-from-hell/" target="_blank" rel="noopener noreferrer">音楽：ユーフルカ · <span lang="en">Beast From Hell</span></a>
+            </div>
+          </div>
+          <div id="collection" hidden></div>
+          <nav id="bookmarks" hidden>
+            <button type="button" id="shop" hidden>{en ? "Back to town" : "回到镇上"}</button>
+            <button type="button" id="bag">{en ? 'Gear' : '装备'}</button>
+            <button type="button" id="chart">{en ? 'Routes' : '地图'}</button>
+            <button type="button" id="skip" hidden>{en ? 'Skip' : '跳过'}</button>
+            <button type="button" id="cafe">{en ? 'Café' : '小店'}</button>
+            <button type="button" id="ledger" >{en ? 'Log' : '手记'}</button>
+          </nav>
+          <p id="loading" role="status" hidden>{en ? 'Loading next area…' : '正在加载下一区…'}</p>
+          <p id="saving" hidden>{en ? 'Storage is unavailable. Progress only lasts until you leave.' : '无法写入存档，进度只会保留到离开此页。'}</p>
         </div>
         <a id="home" href={localPath('/',en)}>← {en ? 'Lakeside' : '回到湖畔'}</a>
       </section>
     </main>
     <footer id="guide">
-      <span><kbd>A</kbd><kbd>D</kbd> {en ? 'Move' : '移動'}</span>
-      <span><kbd>Space</kbd> {en ? 'Jump' : '小跳 / 高跳'}</span>
-      <span><kbd>J</kbd> {en ? 'Slash / Combo' : '點按 / 連斬'}</span>
-      <span><kbd>K</kbd> {en ? 'Ice' : '冰槍'}</span>
-      <span><kbd>L</kbd> {en ? 'Dodge' : '閃避'}</span>
-      <span><kbd>I</kbd> {en ? 'Frost · Full SP' : '雪華 · 滿 SP'}</span>
-      <span><kbd>R</kbd> {en ? 'Restart' : '重來'}</span>
+      <span><kbd>A</kbd><kbd>D</kbd> {en ? 'Move' : '移动'}</span>
+      <span><kbd>Space</kbd> {en ? 'Double jump' : '二段跳'}</span>
+      <span><kbd>S</kbd> {en ? 'Drop' : '下穿'}</span>
+      <span><kbd>J</kbd> {en ? 'Slash / Combo' : '点按 / 连斩'}</span>
+      <span><kbd>K</kbd> <span id="skill-name">{en ? 'Ice' : '冰枪'}</span> <kbd>Q</kbd>↻</span>
+      <span><kbd>L</kbd> {en ? 'Dodge' : '闪避'}</span>
+      <span><kbd>I</kbd> <span id="ultimate-name">{en ? 'Frost' : '雪华'}</span> <kbd>U</kbd>↻</span>
+      <span><kbd>E</kbd> {en ? 'Interact' : '互动'}</span>
+      <span><kbd>R</kbd> {en ? 'Restart' : '重来'}</span>
     </footer>
     <script>
       import '../../game/game.mjs';

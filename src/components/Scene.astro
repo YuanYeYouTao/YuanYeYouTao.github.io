@@ -7,11 +7,11 @@ import { isEnglish, localPath } from '../i18n';
 const { latest, paths } = Astro.props;
 const en = isEnglish(Astro.url);
 const seasons = [
-  ['auto', en ? 'Follow calendar' : '跟隨日期'],
+  ['auto', en ? 'Follow calendar' : '跟随日期'],
   ['spring', en ? 'Spring bloom' : '春 · 花信'],
   ['summer', en ? 'Summer skies' : '夏 · 晴空'],
   ['autumn', en ? 'Autumn glow' : '秋 · 夕照'],
-  ['winter', en ? 'Winter aurora' : '冬 · 極光'],
+  ['winter', en ? 'Winter aurora' : '冬 · 极光'],
 ];
 ---
 
@@ -22,8 +22,8 @@ const seasons = [
         data-lantern
         type="button"
         aria-pressed="false"
-        aria-label={en ? 'Lantern · Hide controls' : '提燈 · 隱藏介面'}
-        data-restore={en ? 'Lantern · Show controls' : '提燈 · 顯示介面'}
+        aria-label={en ? 'Lantern · Hide controls' : '提灯 · 隐藏界面'}
+        data-restore={en ? 'Lantern · Show controls' : '提灯 · 显示界面'}
       >
         <span></span>
       </button>
@@ -43,7 +43,7 @@ const seasons = [
       <h1>YuanYeYouTao</h1>
       <p lang="en">How much can we leave unsaid?</p>
     </div>
-    <nav aria-label={en ? 'Main menu' : '主選單'} class="destinations">
+    <nav aria-label={en ? 'Main menu' : '主菜单'} class="destinations">
       <span class="pointer" aria-hidden="true">
         <svg width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
           <path
@@ -55,15 +55,15 @@ const seasons = [
         </svg>
       </span>
       <a href={latest} data-paths={JSON.stringify(paths)} data-start hidden>
-        <span>{en ? 'Resume' : '繼續閱讀'}</span>
+        <span>{en ? 'Resume' : '继续阅读'}</span>
         {!en && <small>Resume</small>}
       </a>
       <a href="#journal" class="lit">
-        <span>{en ? 'Journal' : '冒險日誌'}</span>
+        <span>{en ? 'Journal' : '冒险日志'}</span>
         {!en && <small>Journal</small>}
       </a>
       <a href={localPath('/play/', en)} data-astro-reload data-astro-prefetch="false">
-        <span>{en ? 'Play Yuki' : '遊玩 Yuki'}</span>
+        <span>{en ? 'Star Sea' : '星海刻痕'}</span>
         {!en && <small>Play</small>}
       </a>
       <a href={localPath('/projects/', en)}>
@@ -71,28 +71,28 @@ const seasons = [
         {!en && <small>Works</small>}
       </a>
       <a href={localPath('/about/', en)}>
-        <span>{en ? 'About' : '關於我'}</span>
+        <span>{en ? 'About' : '关于我'}</span>
         {!en && <small>About</small>}
       </a>
     </nav>
   </div>
   <div class="controls">
-    <div class="weather" role="group" aria-label={en ? 'Change season' : '切換季節'}>
-      <button data-prev-season aria-label={en ? 'Previous season' : '上一個季節'}>
+    <div class="weather" role="group" aria-label={en ? 'Change season' : '切换季节'}>
+      <button data-prev-season aria-label={en ? 'Previous season' : '上一个季节'}>
         <Icon name="forward" size={19} />
       </button>
       <button
         data-choose
         aria-expanded="false"
         aria-controls="seasons"
-        aria-label={en ? 'Choose a season' : '選擇季節'}
+        aria-label={en ? 'Choose a season' : '选择季节'}
       >
         <span class="motif">
           <SeasonIcon />
         </span>
         <span aria-live="polite" data-label></span>
       </button>
-      <button data-next-season aria-label={en ? 'Next season' : '下一個季節'}>
+      <button data-next-season aria-label={en ? 'Next season' : '下一个季节'}>
         <Icon name="forward" size={19} />
       </button>
       <div id="seasons" hidden>
@@ -104,7 +104,7 @@ const seasons = [
         ))}
       </div>
     </div>
-    <a href="#journal" class="descend" aria-label={en ? 'Scroll to journal' : '往下閱讀'}>
+    <a href="#journal" class="descend" aria-label={en ? 'Scroll to journal' : '往下阅读'}>
       <Icon name="down" size={26} />
     </a>
     <div class="lake-tools">
@@ -114,7 +114,7 @@ const seasons = [
         hidden
         aria-haspopup="dialog"
         aria-controls="postcard"
-        aria-label={en ? 'Make a postcard' : '留影，製作湖畔明信片'}
+        aria-label={en ? 'Make a postcard' : '留影，制作湖畔明信片'}
       >
         <svg width="26" height="26" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
           <path fill="#c1844d" d="M1 8h22v12H1z" />
@@ -126,15 +126,15 @@ const seasons = [
         </svg>
         <span>{en ? 'Postcard' : '留影'}</span>
       </button>
-      <button class="view" data-view aria-label={en ? 'Hide UI and enjoy the view' : '隱藏介面，欣賞風景'}>
+      <button class="view" data-view aria-label={en ? 'Hide UI and enjoy the view' : '隐藏界面，欣赏风景'}>
         <Icon name="expand" size={21} />
-        <span>{en ? 'Hide UI' : '看風景'}</span>
+        <span>{en ? 'Hide UI' : '看风景'}</span>
       </button>
     </div>
   </div>
   <button type="button" class="restore" hidden>
     <span class="gesture"></span>
-    {en ? 'Back to menu' : '回到主選單'}
+    {en ? 'Back to menu' : '回到主菜单'}
   </button>
   <div class="notice" role="status"></div>
 </section>

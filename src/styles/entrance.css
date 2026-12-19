@@ -604,7 +604,7 @@
   min-height: 44px;
 }
 .hero .restore .gesture::before {
-  content: '← → 換季　·　';
+  content: '← → 换季　·　';
   color: #fffbec;
 }
 .hero:lang(en) .restore {
@@ -615,7 +615,7 @@
 }
 @media (pointer: coarse) {
   .hero .restore .gesture::before {
-    content: '左右滑動換季　·　';
+    content: '左右滑动换季　·　';
   }
   .hero:lang(en) .restore .gesture::before {
     content: 'Swipe for seasons  ·  ';

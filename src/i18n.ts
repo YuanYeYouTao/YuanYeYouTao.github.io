@@ -16,15 +16,18 @@ export const siteText = (en: boolean) =>
         locale: 'en_US',
       }
     : {
-        name: '遠野 · YuanYeYouTao',
-        description: '遠野的個人網站與開發日誌。關於 Yuki、人工智慧，以及和一個 Agent 長久相處的日子。',
-        lang: 'zh-Hant',
-        locale: 'zh_TW',
+        name: '远野 · YuanYeYouTao',
+        description: '远野的个人网站与开发日志。关于 Yuki、人工智能，以及和一个 Agent 长久相处的日子。',
+        lang: 'zh-Hans',
+        locale: 'zh_CN',
       };
 
 // Original Chinese permalinks remain valid. Tags shared across languages need no entry.
-const translatedTags = [{ zh: '開發筆記', en: 'Dev Notes', slug: 'dev-notes' }];
-export const tagSlug = (tag: string) => translatedTags.find((t) => t.en === tag)?.slug ?? tag;
+const translatedTags = [{ zh: '开发笔记', en: 'Dev Notes', zhSlug: '開發筆記', enSlug: 'dev-notes' }];
+export function tagSlug(tag: string) {
+  const item = translatedTags.find((t) => t.en === tag || t.zh === tag);
+  return item ? (item.en === tag ? item.enSlug : item.zhSlug) : tag;
+}
 export const tagHref = (tag: string, en: boolean) =>
   localPath('/tags/' + encodeURIComponent(tagSlug(tag)) + '/', en);
 

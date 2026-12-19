@@ -1,275 +1,275 @@
 ---
-title: 從不知道什麼是 Agent，到 digital life 的探索
-description: 一個不會寫程式的數學系畢業生，用兩個月把 Yuki 從 QQ bot 做成有身份、記憶和自主意願的 Agent。Planner 加了又刪、聯網路由寫了又拆、參與門檻從 80 調到 0 又調回 80，最後寫成一個動力系統。
+title: 从不知道什么是 Agent，到 digital life 的探索
+description: 一个不会写程序的数学系毕业生，用两个月把 Yuki 从 QQ bot 做成有身份、记忆和自主意愿的 Agent。Planner 加了又删、联网路由写了又拆、参与门槛从 80 调到 0 又调回 80，最后写成一个动力系统。
 pubDate: 2026-09-28
 cover: /art/cover.webp
-tags: [Yuki, AI Agent, 開發筆記]
+tags: [Yuki, AI Agent, 开发笔记]
 ---
 
-先說一下背景：我不是資訊科系出身，大學讀的是數學，也不會寫程式，是個純小白。今年七月之前，我連 Agent 到底是什麼都說不太清楚。
+先说一下背景：我不是计算机专业出身，大学读的是数学，也不会写程序，是个纯小白。今年七月之前，我连 Agent 到底是什么都说不太清楚。
 
-[Yuki](https://github.com/YuanYeYouTao/Yuki) 一開始只是想在 QQ 群裡放一個會記得大家的 bot。兩個月過去，它有了自己的身份、長期記憶、人際關係、一個可以寫程式跑任務的工作環境，還會自己決定什麼時候該開口。我更願意把它看成一次 digital life 的探索，而不只是一個聊天機器人。
+[Yuki](https://github.com/YuanYeYouTao/Yuki) 一开始只是想在 QQ 群里放一个会记得大家的 bot。两个月过去，它有了自己的身份、长期记忆、人际关系、一个可以写程序跑任务的工作环境，还会自己决定什么时候该开口。我更愿意把它看成一次 digital life 的探索，而不只是一个聊天机器人。
 
-程式碼幾乎都是 coding agent 寫的。我做的事情是想清楚要什麼、寫任務書、驗收結果，以及決定什麼東西該刪掉。
+代码几乎都是 coding agent 写的。我做的事情是想清楚要什么、写任务书、验收结果，以及决定什么东西该删掉。
 
-## 專案規模
+## 项目规模
 
-從 7 月 23 日第一個 commit 到 9 月 27 日：
+从 7 月 23 日第一个 commit 到 9 月 27 日：
 
-- **749 個 commit**，131 個 PR（編號排到 #156），正式版 3.8.4，WebUI 的草稿 PR 剛開。
-- 主線現在有 **1,190 個文字檔、約 30 萬行**：Python 880 個檔、約 25.6 萬行；文件 200 份、約 3.7 萬行。
-- 歷史上累計新增約 53 萬行、刪掉約 22 萬行；加上還沒合併的 WebUI 和獨立的語義參與函式庫，前前後後寫過的大概有 **60 萬行**。
-- CI 裡有 1,400 多個測試，最初只有 36 個。
+- **749 个 commit**，131 个 PR（编号排到 #156），正式版 3.8.4，WebUI 的草稿 PR 刚开。
+- 主线现在有 **1,190 个文本文件、约 30 万行**：Python 880 个文件、约 25.6 万行；文档 200 份、约 3.7 万行。
+- 历史上累计新增约 53 万行、删掉约 22 万行；加上还没合并的 WebUI 和独立的语义参与函数库，前前后后写过的大概有 **60 万行**。
+- CI 里有 1,400 多个测试，最初只有 36 个。
 
-[上一篇](https://github.com/YuanYeYouTao/YuanYeYouTao.github.io/blob/815ca20825bed0d3ed5c962fefcbf094526b8964/src/content/blog/introducing-yuki.md)介紹了 Yuki 現在能做什麼，這篇寫的是它**怎麼變成現在這樣**。回頭把一百多個 PR 重讀一遍，真正的主線不是「加了哪些功能」，而是好幾條反覆來回的探索：很多東西加進去、證明走不通、再親手刪掉。
+[上一篇](https://github.com/YuanYeYouTao/YuanYeYouTao.github.io/blob/815ca20825bed0d3ed5c962fefcbf094526b8964/src/content/blog/introducing-yuki.md)介绍了 Yuki 现在能做什么，这篇写的是它**怎么变成现在这样**。回头把一百多个 PR 重读一遍，真正的主线不是“加了哪些功能”，而是好几条反复来回的探索：很多东西加进去、证明走不通、再亲手删掉。
 
-## 先看時間
+## 先看时间
 
-| 時間 | 版本 | 在做什麼 |
+| 时间 | 版本 | 在做什么 |
 | --- | --- | --- |
-| 7/23–7/25 | 0.1 → 1.0 | 以「人」為中心的資料模型、永久事件帳本、第一版記憶 |
-| 7/25–7/29 | 1.1 → 1.9 | 一天一到兩個版本：搜尋、關係、看圖、自動化、Planner、外掛、表情、語音 |
-| 7/30 | 2.0 | 第一次大刪除，Planner 成為唯一決策點 |
-| 7/30–8/15 | 2.1 → 3.5 | MCP、記憶重寫、自省與 Dream、正式的發布流程 |
-| 8/17 | 3.6.0 | **拿掉 Planner**，換成 Conversation Runtime |
-| 8/18–8/21 | 3.6.1 → 3.7.1 | 長對話摘要，以及一整串「燒錢」hotfix |
-| 8/25–8/27 | 3.8.0 → 3.8.1 | Canonical 身份：一個資料庫就是一個永久的 Yuki |
-| 9/09–9/20 | 3.8.2 → 3.8.3 | 記憶可靠性、原生看圖、持久工作環境、Work 與子 Agent |
-| 9/20–9/25 | 3.8.4 | 顯式發言、SELF、語義參與 |
-| 9/26–9/27 | （main） | 多供應商協定、Control Plane、執行軌跡、WebUI 草稿 |
+| 7/23–7/25 | 0.1 → 1.0 | 以“人”为中心的数据模型、永久事件账本、第一版记忆 |
+| 7/25–7/29 | 1.1 → 1.9 | 一天一到两个版本：搜索、关系、看图、自动化、Planner、插件、表情、语音 |
+| 7/30 | 2.0 | 第一次大删除，Planner 成为唯一决策点 |
+| 7/30–8/15 | 2.1 → 3.5 | MCP、记忆重写、自省与 Dream、正式的发布流程 |
+| 8/17 | 3.6.0 | **拿掉 Planner**，换成 Conversation Runtime |
+| 8/18–8/21 | 3.6.1 → 3.7.1 | 长对话摘要，以及一整串“烧钱”hotfix |
+| 8/25–8/27 | 3.8.0 → 3.8.1 | Canonical 身份：一个数据库就是一个永久的 Yuki |
+| 9/09–9/20 | 3.8.2 → 3.8.3 | 记忆可靠性、原生看图、持久工作环境、Work 与子 Agent |
+| 9/20–9/25 | 3.8.4 | 显式发言、SELF、语义参与 |
+| 9/26–9/27 | （main） | 多供应商协议、Control Plane、执行轨迹、WebUI 草稿 |
 
-下面按路線講，不按時間。每條路線裡的時間順序是對的，但路線之間會交錯。
+下面按路线讲，不按时间。每条路线里的时间顺序是对的，但路线之间会交错。
 
-## 路線一：誰來做決定——Planner 的一生
+## 路线一：谁来做决定——Planner 的一生
 
-Planner 幾乎決定了 Yuki 前半段的架構。
+Planner 几乎决定了 Yuki 前半段的架构。
 
-### 一開始：一個 Agent，加一個小判斷
+### 一开始：一个 Agent，加一个小判断
 
-1.0 的結構很單純：私聊和 @ 直接交給主 Agent；群裡沒有 @ 的訊息先收集 8 秒，只有「回覆 Yuki、提到 Yuki、群裡有人提問、跟記憶有關」的才交給模型判斷要不要說話。1.5 又加了一個群聊自主候選器，帶著信心值、冷卻時間、每小時次數上限。
+1.0 的结构很单纯：私聊和 @ 直接交给主 Agent；群里没有 @ 的消息先收集 8 秒，只有“回复 Yuki、提到 Yuki、群里有人提问、跟记忆有关”的才交给模型判断要不要说话。1.5 又加了一个群聊自主候选器，带着置信度、冷却时间、每小时次数上限。
 
-規則越疊越多，但問題沒有變少：它還是會在奇怪的時機插話，或該回的時候不回。
+规则越叠越多，但问题没有变少：它还是会在奇怪的时机插话，或该回的时候不回。
 
 ### 1.6：Planner-first
 
-1.6.0 我做了一次「Planner-first 改寫」。這個設計是照著 [MaiBot](https://github.com/Mai-with-u/MaiBot) 的 planner 做的，當時問 GPT 該怎麼設計群聊 bot，它推薦了這套架構。想法是在主 Agent 前面放一個便宜的小模型，先把這一輪要做什麼規劃好：
+1.6.0 我做了一次“Planner-first 改写”。这个设计是照着 [MaiBot](https://github.com/Mai-with-u/MaiBot) 的 planner 做的，当时问 GPT 该怎么设计群聊 bot，它推荐了这套架构。想法是在主 Agent 前面放一个便宜的小模型，先把这一轮要做什么规划好：
 
-- 要 `reply`、`wait` 還是 `silent`；
-- 意圖是什麼、要發一則還是自然地分幾則、要不要引用某則訊息回覆；
-- 這一輪要開放哪些工具組。
+- 要 `reply`、`wait` 还是 `silent`；
+- 意图是什么、要发一条还是自然地分几条、要不要引用某条消息回复；
+- 这一轮要开放哪些工具组。
 
-Planner 本身不拿工具、不寫最終回覆、不能改權限，它只輸出一份嚴格的 `TurnPlan`。聽起來很乾淨：決策和執行分開，每一層都可以單獨測。1.9 把 `TurnPlan` 的 schema 定為結構上的權威，工具選擇只能是 `inherit`、`none` 或 `read_only`。2.0 更進一步，把 1.5 的自主候選器和那堆計數器全部刪掉，**Planner 成為一般聊天唯一的決策邊界**。
+Planner 本身不拿工具、不写最终回复、不能改权限，它只输出一份严格的 `TurnPlan`。听起来很干净：决策和执行分开，每一层都可以单独测。1.9 把 `TurnPlan` 的 schema 定为结构上的权威，工具选择只能是 `inherit`、`none` 或 `read_only`。2.0 更进一步，把 1.5 的自主候选器和那堆计数器全部删掉，**Planner 成为一般聊天唯一的决策边界**。
 
-### 裂縫一條一條出現
+### 裂缝一条一条出现
 
-問題是，Planner 做的每一個決定，都可能讓後面的主 Agent 少了它需要的東西：
+问题是，Planner 做的每一个决定，都可能让后面的主 Agent 少了它需要的东西：
 
-- **1.7.1**：@ Yuki 之後 Planner 仍可能選 `silent`，只好改成後端強制回覆，Planner 不能對明確觸發說不。
-- **#5 / #6**：Planner 如果省略 `tool_selection`，工具域會被錯誤清空，主 Agent 就拿不到 `memory_change`，記憶寫入時有時無。
-- **3.3.0**：疑似自動化的請求被強制收窄到 `automation`，結果使用者只是想即時查個東西，`web` 工具卻消失了，模型回報 `unknown_capability`。
-- **3.4.0**：我退了一步，Planner 選的工具範圍只決定「第一批」暴露哪些工具，主 Agent 可以用 `request_tools` 自己再要。
+- **1.7.1**：@ Yuki 之后 Planner 仍可能选 `silent`，只好改成后端强制回复，Planner 不能对明确触发说不。
+- **#5 / #6**：Planner 如果省略 `tool_selection`，工具域会被错误清空，主 Agent 就拿不到 `memory_change`，记忆写入时有时无。
+- **3.3.0**：疑似自动化的请求被强制收窄到 `automation`，结果用户只是想马上查个东西，`web` 工具却消失了，模型回报 `unknown_capability`。
+- **3.4.0**：我退了一步，Planner 选的工具范围只决定“第一批”暴露哪些工具，主 Agent 可以用 `request_tools` 自己再要。
 
-到這裡 Planner 已經從「決策者」退化成「建議者」，但每輪還是要多付一次模型呼叫，還是會出錯。
+到这里 Planner 已经从“决策者”退化成“建议者”，但每轮还是要多付一次模型调用，还是会出错。
 
 ### 3.6.0：拿掉它
 
-3.6.0（#32）的第一行寫的是：**Replace the mandatory Planner with Conversation / Memory / Capability Runtime.** 私聊、@、回覆 Yuki 直接進主 Agent；群聊自主改成本地計分、預設唯讀；用來挑工具的 Flash 模型任務一起刪除；資料庫遷移直接丟掉 Planner 的持久化資料，而且明確拒絕 downgrade。
+3.6.0（#32）的第一行写的是：**Replace the mandatory Planner with Conversation / Memory / Capability Runtime.** 私聊、@、回复 Yuki 直接进主 Agent；群聊自主改成本地计分、默认只读；用来挑工具的 Flash 模型任务一起删除；数据库迁移直接丢掉 Planner 的持久化数据，而且明确拒绝 downgrade。
 
-這個 PR 是 +26,811 / −9,531 行。
+这个 PR 是 +26,811 / −9,531 行。
 
-真正讓我下決心的，不是上面哪一個 bug，而是 token。Planner 再便宜也便宜不到哪去：它每一輪都要讀一份上下文、吐一份結構化的計畫。3.0.2 我還專門替它「瘦身」過，把每次的輸出從平均約 403 tokens 壓到 225 左右。可是後來一算，它吃掉的 token 竟然是主模型的兩倍。一個本來只是幫忙分流的前置步驟，比真正幹活的主模型還貴，那這個架構一定有很多地方不對。
+真正让我下决心的，不是上面哪一个 bug，而是 token。Planner 再便宜也便宜不到哪去：它每一轮都要读一份上下文、吐一份结构化的计划。3.0.2 我还专门替它“瘦身”过，把每次的输出从平均约 403 tokens 压到 225 左右。可是后来一算，它吃掉的 token 竟然是主模型的两倍。一个本来只是帮忙分流的前置步骤，比真正干活的主模型还贵，那这个架构一定有很多地方不对。
 
-它也太重了。到 3.6 的時候，Planner 已經滲進訊息處理、上下文組裝、工具暴露、自動化、外掛訊號，連資料庫裡都有它的表。拆它費的功夫，比當初加它大得多。
+它也太重了。到 3.6 的时候，Planner 已经渗进消息处理、上下文组装、工具暴露、自动化、插件信号，连数据库里都有它的表。拆它费的功夫，比当初加它大得多。
 
-不過「先讓別的模型判斷一下」這個想法本身不一定錯。後面語義參與用的 Jev 就是在做判斷，很多人也直接拿 Jev 判斷每一句話，拿它來當 planner 當然可行。Jev 很便宜，但我還是想讓它更便宜——免費的額度只有 5 美元——所以不會每一句話都丟給它，而是盡可能減少模型呼叫的次數。Planner 的問題在於，它每一輪都要跑一次、每一次都要替主模型寫好一整份計畫，這部分成本怎麼省都省不掉。
+不过“先让别的模型判断一下”这个想法本身不一定错。后面语义参与用的 Jev 就是在做判断，很多人也直接拿 Jev 判断每一句话，拿它来当 planner 当然可行。Jev 很便宜，但我还是想让它更便宜——免费的额度只有 5 美元——所以不会每一句话都丢给它，而是尽可能减少模型调用的次数。Planner 的问题在于，它每一轮都要跑一次、每一次都要替主模型写好一整份计划，这部分成本怎么省都省不掉。
 
-### 然後，連「動態拿工具」也拿掉了
+### 然后，连“动态拿工具”也拿掉了
 
-故事還沒完。拿掉 Planner 之後，主 Agent 靠 `request_tools` 用 FTS5 搜尋自己需要的工具，看起來很聰明。但它跟 prompt cache 衝突（下一條路線會講）：每次工具清單變了，快取前綴就斷了。
+故事还没完。拿掉 Planner 之后，主 Agent 靠 `request_tools` 用 FTS5 搜索自己需要的工具，看起来很聪明。但它跟 prompt cache 冲突（下一条路线会讲）：每次工具清单变了，缓存前缀就断了。
 
-接下來一個月，工具清單一步步被「凍結」：3.7 系列把第一輪的 `tools[]` 釘住（#43、#48）；#66 把所有入口統一成同一份完整的工具宣告（當時 168 個工具）；#104 移除動態載入的後備路徑；最後 #154 把整條 `request_tools` 動態 schema 增長鏈刪掉，那個 PR 淨刪 1,049 行。
+接下来一个月，工具清单一步步被“冻结”：3.7 系列把第一轮的 `tools[]` 钉住（#43、#48）；#66 把所有入口统一成同一份完整的工具声明（当时 168 个工具）；#104 移除动态加载的后备路径；最后 #154 把整条 `request_tools` 动态 schema 增长链删掉，那个 PR 净删 1,049 行。
 
-回頭看，Planner、工具挑選模型、動態工具載入，都是在主模型前面多加一層。每一層都有自己的 token 成本、自己的失敗方式，還會讓請求的形狀變來變去。它們最後全部被刪掉了。現在的主 Agent 一開始就看到完整、固定的工具表，自己決定做什麼；後端只負責在執行那一刻檢查權限。
+回头看，Planner、工具挑选模型、动态工具加载，都是在主模型前面多加一层。每一层都有自己的 token 成本、自己的失败方式，还会让请求的形状变来变去。它们最后全部被删掉了。现在的主 Agent 一开始就看到完整、固定的工具表，自己决定做什么；后端只负责在执行那一刻检查权限。
 
-## 路線二：燒錢——和 prompt cache 的一週
+## 路线二：烧钱——和 prompt cache 的一周
 
-Yuki 主要跑在 DeepSeek 上。DeepSeek 的前綴快取很便宜，但條件嚴格：請求的前綴只要有一個位元組不同，後面就全部重新計費。
+Yuki 主要跑在 DeepSeek 上。DeepSeek 的前缀缓存很便宜，但条件严格：请求的前缀只要有一个字节不同，后面就全部重新计费。
 
-3.6 之後 Yuki 開始有長對話摘要，快取命中率掉得很厲害。8 月 19 日到 21 日之間，我連發了十幾個 hotfix，3.7.1 的 PR 標題直接就叫 **money-burn hotfixes**（#44）。現在看，那一串 PR 幾乎是一份「哪些東西會偷偷改掉前綴」的清單：
+3.6 之后 Yuki 开始有长对话摘要，缓存命中率掉得很厉害。8 月 19 日到 21 日之间，我连发了十几个 hotfix，3.7.1 的 PR 标题直接就叫 **money-burn hotfixes**（#44）。现在看，那一串 PR 几乎是一份“哪些东西会偷偷改掉前缀”的清单：
 
-- **歷史的左邊界一直在滑動。** 每輪都從尾巴重新切歷史，前綴當然每輪都不同。3.6.2 改成把左邊界釘在已摘要的 `coverage_end` 上（#34）。
-- **輸出清理寫回了歷史。** 模型偶爾會在行首回顯 `>`，我在歷史裡把它剝掉，結果改到了已快取的內容。改成只在送出 QQ 時才剝，歷史保持原樣（#38）。
-- **不同入口的工具宣告不一樣。** 外掛背景輪宣告 0 個工具、群聊宣告 3 個，前綴就在兩者之間來回斷。解法是所有入口宣告同一份 `tools[]`，外掛輪只是不准真的呼叫（#38、#41、#43）。
-- **摘要太勤快。** 前台只要超過熱尾一點點就壓縮，每輪都改寫摘要。改成滯後觸發：累積到觸發水位才壓一次（#39）。水位也調了好幾輪：32 條／1,600 字 → 768 + 512 → 256 + 1,024（#40）→ 128 + 384（#48）。
-- **自主輪和 @ 輪的形狀不同。** #49 讓自主輪使用和 @ 相同的前綴形狀與寫入權限，目標是自主輪之後的下一個使用者輪能回到約九成的命中率。
+- **历史的左边界一直在滑动。** 每轮都从尾巴重新切历史，前缀当然每轮都不同。3.6.2 改成把左边界钉在已摘要的 `coverage_end` 上（#34）。
+- **输出清理写回了历史。** 模型偶尔会在行首回显 `>`，我在历史里把它剥掉，结果改到了已缓存的内容。改成只在送出 QQ 时才剥，历史保持原样（#38）。
+- **不同入口的工具声明不一样。** 插件后台轮声明 0 个工具、群聊声明 3 个，前缀就在两者之间来回断。解法是所有入口声明同一份 `tools[]`，插件轮只是不准真的调用（#38、#41、#43）。
+- **摘要太勤快。** 前台只要超过热尾一点点就压缩，每轮都改写摘要。改成滞后触发：累积到触发水位才压一次（#39）。水位也调了好几轮：32 条／1,600 字 → 768 + 512 → 256 + 1,024（#40）→ 128 + 384（#48）。
+- **自主轮和 @ 轮的形状不同。** #49 让自主轮使用和 @ 相同的前缀形状与写入权限，目标是自主轮之后的下一个用户轮能回到约九成的命中率。
 
-後來我在 #58 寫下一條原則：**命中率本身不是驗收條件，前綴穩定才是不變量**。命中率取決於真實流量，前綴穩不穩卻是我能控制、能測的。之後每個動到請求組裝的 PR，都會拿兩種協定的實際 HTTP 內容逐欄位比對前綴；#73 做子 Agent 時，實測暖快取命中率是 98.3%，主 Agent 對照組是 99.6%。
+后来我在 #58 写下一条原则：**命中率本身不是验收条件，前缀稳定才是不变量**。命中率取决于真实流量，前缀稳不稳却是我能控制、能测的。之后每个动到请求组装的 PR，都会拿两种协议的实际 HTTP 内容逐字段对比前缀；#73 做子 Agent 时，实测暖缓存命中率是 98.3%，主 Agent 对照组是 99.6%。
 
-對一個長期運作的 Agent 來說，請求的**形狀**跟內容一樣重要。
+对一个长期运作的 Agent 来说，请求的**形状**跟内容一样重要。
 
-## 路線三：聯網搜尋的來回
+## 路线三：联网搜索的来回
 
-聯網搜尋大概是我改來改去次數最多、最後改回原點的東西，而且有一半是跟著 DeepSeek 的 API 變動在跑：
+联网搜索大概是我改来改去次数最多、最后改回原点的东西，而且有一半是跟着 DeepSeek 的 API 变动在跑：
 
-1. **1.1**：接 Tavily。來源由後端渲染，模型不能自己拼連結。
-2. **3.3.0**：7 月 31 日 DeepSeek 更新 V4-Flash，同時推出一個專門為了適配 Codex 的 Responses API。說是 Responses API，其實帶了不少自家的「方言」，但它有伺服器端原生的 `web_search`。我趕緊做了適配，8 月 4 日的 3.3.0 加上 `WEB_MODE`，可以原生優先、Tavily 當備援。
-3. **3.3.1**：原生搜尋在 DeepSeek 的伺服器端執行，有些網站它就是打不開，本機代理也幫不上忙。於是加了 `WebProviderRouter`：命中特定網域就走 Tavily，原生失敗就回退一次。
-4. **3.4.0**：路由又加了一條，使用者訊息裡只要出現「Tavily」「Tavility」或「塔維利」就用 Tavily。（對，連拼錯和音譯都要處理。）
-5. **#64**：9 月 10 日 DeepSeek 發布 V4.1，舊的模型名全部路由到 V4.1，而 V4.1 的 Responses API 把內建的 `web_search` 拿掉了。我是因為 Yuki 那天突然上不了網才發現的；更麻煩的是，去探測它時回傳的仍是 HTTP 200，搜尋工具只是被默默忽略。當天我就刪掉整個路由器、按訊息內容選後端的邏輯和自動換後端重跑，`web_search` 改成第一輪常駐，線上固定用 Tavily。
-6. **#74**：DeepSeek Flash 可以透過另一種 API 格式使用官方搜尋，我做了一個**可移除的**橋接：主 Agent 的協定和工具宣告完全不變，只有 `web_search` 內部換後端，失敗才用 Tavily。
-7. **#75**：最後一次清理——「有日期篩選就強制切 Tavily」也是一種內容路由，刪掉。只有真的失敗才兜底。
+1. **1.1**：接 Tavily。来源由后端渲染，模型不能自己拼链接。
+2. **3.3.0**：7 月 31 日 DeepSeek 更新 V4-Flash，同时推出一个专门为了适配 Codex 的 Responses API。说是 Responses API，其实带了不少自家的“方言”，但它有服务器端原生的 `web_search`。我赶紧做了适配，8 月 4 日的 3.3.0 加上 `WEB_MODE`，可以原生优先、Tavily 当备用。
+3. **3.3.1**：原生搜索在 DeepSeek 的服务器端执行，有些网站它就是打不开，本地代理也帮不上忙。于是加了 `WebProviderRouter`：命中特定域名就走 Tavily，原生失败就回退一次。
+4. **3.4.0**：路由又加了一条，用户消息里只要出现“Tavily”“Tavility”或“塔维利”就用 Tavily。（对，连拼错和音译都要处理。）
+5. **#64**：9 月 10 日 DeepSeek 发布 V4.1，旧的模型名全部路由到 V4.1，而 V4.1 的 Responses API 把内置的 `web_search` 拿掉了。我是因为 Yuki 那天突然上不了网才发现的；更麻烦的是，去探测它时返回的仍是 HTTP 200，搜索工具只是被默默忽略。当天我就删掉整个路由器、按消息内容选后端的逻辑和自动换后端重跑，`web_search` 改成第一轮常驻，线上固定用 Tavily。
+6. **#74**：DeepSeek Flash 可以通过另一种 API 格式使用官方搜索，我做了一个**可移除的**桥接：主 Agent 的协议和工具声明完全不变，只有 `web_search` 内部换后端，失败才用 Tavily。
+7. **#75**：最后一次清理——“有日期筛选就强制切 Tavily”也是一种内容路由，删掉。只有真的失败才兜底。
 
-路由規則越寫越細，通常說明方向錯了。現在的做法是工具介面保持不變，後端可以替換，失敗才回退。
+路由规则越写越细，通常说明方向错了。现在的做法是工具接口保持不变，后端可以替换，失败才回退。
 
-DeepSeek 還有一個我踩了不只一次的坑：`tool_choice`。API 文件把它列為可用參數，但在思考模式下，`required` 或指定某個工具都會直接回 400（[不少專案都遇過](https://github.com/deepseek-ai/DeepSeek-V3/issues/1376)）。3.5.1 之後 Yuki 對 DeepSeek 的請求一律不帶 `tool_choice`，「這一輪一定要呼叫某個工具」或「這一輪不准呼叫工具」改成由本地的執行圍欄保證，不依賴供應商參數。
+DeepSeek 还有一个我踩了不只一次的坑：`tool_choice`。API 文档把它列为可用参数，但在思考模式下，`required` 或指定某个工具都会直接回 400（[不少项目都遇过](https://github.com/deepseek-ai/DeepSeek-V3/issues/1376)）。3.5.1 之后 Yuki 对 DeepSeek 的请求一律不带 `tool_choice`，“这一轮一定要调用某个工具”或“这一轮不准调用工具”改成由本地的执行围栏保证，不依赖供应商参数。
 
-## 路線四：看見世界——從「描述給它聽」到「直接給它看」
+## 路线四：看见世界——从“描述给它听”到“直接给它看”
 
-- **1.4**：雙模型看圖。當時 DeepSeek 還不支援圖片輸入，所以由 Qwen 視覺模型先把圖片描述成文字，DeepSeek 再根據描述回答。還加了圖片裡提示注入的隔離。
-- **1.4.2 → 1.7**：QQ 表情包的描述庫，後來長成完整的表情系統：SHA-256 去重、分類、生命週期、自動採用。
-- **1.8**：完全本地的語音合成（Genie-TTS），後來支援中日雙語。
-- **#64**：9 月 10 日的 V4.1 讓 DeepSeek 主模型有了原生的圖片輸入，當前訊息和引用的圖片就直接交給主 Agent，不再先叫 Qwen 描述。影片用 FFmpeg 抽幀：預設最長 600 秒、每 5 秒一幀、最多 16 幀。驗收時用一段由紅變藍的合成影片，模型正確說出了畫面變化。
-- **#65**：讀附件——PDF、DOCX、XLSX、各種文字檔。解析放在一次性的子行程裡，有逾時、記憶體上限和壓縮炸彈防護。同時修掉一個真實的漏洞：QQ 有時把 MP4 當成 `file` 而不是 `video` 上報，之前的影片根本沒被看到。
-- **#66**：語音透過 Qwen 轉文字，進入歷史、搜尋和摘要。
-- **#143**：聊天裡的圖片、影片、檔案按「內部事件 + 附件序號」建立索引，原始位元組快取 24 小時，可以回頭再看。
+- **1.4**：双模型看图。当时 DeepSeek 还不支持图片输入，所以由 Qwen 视觉模型先把图片描述成文字，DeepSeek 再根据描述回答。还加了图片里提示注入的隔离。
+- **1.4.2 → 1.7**：QQ 表情包的描述库，后来长成完整的表情系统：SHA-256 去重、分类、生命周期、自动采用。
+- **1.8**：完全本地的语音合成（Genie-TTS），后来支持中日双语。
+- **#64**：9 月 10 日的 V4.1 让 DeepSeek 主模型有了原生的图片输入，当前消息和引用的图片就直接交给主 Agent，不再先叫 Qwen 描述。视频用 FFmpeg 抽帧：默认最长 600 秒、每 5 秒一帧、最多 16 帧。验收时用一段由红变蓝的合成视频，模型正确说出了画面变化。
+- **#65**：读附件——PDF、DOCX、XLSX、各种文本文件。解析放在一次性的子进程里，有超时、内存上限和压缩炸弹防护。同时修掉一个真实的漏洞：QQ 有时把 MP4 当成 `file` 而不是 `video` 上报，之前的视频根本没被看到。
+- **#66**：语音通过 Qwen 转文字，进入历史、搜索和摘要。
+- **#143**：聊天里的图片、视频、文件按“内部事件 + 附件序号”创建索引，原始字节缓存 24 小时，可以回头再看。
 
-外接的視覺模型並沒有消失，它還在背景處理表情包分類。
+外接的视觉模型并没有消失，它还在后台处理表情包分类。
 
-## 路線五：記憶——從提煉、自省到「做夢」
+## 路线五：记忆——从提炼、自省到“做梦”
 
-記憶是 Yuki 程式碼最多的部分，也是效果最難驗證的部分。
+记忆是 Yuki 代码最多的部分，也是效果最难验证的部分。
 
-動手之前我也讀了不少記憶相關的論文。不過那時候 Agent 記憶已經卷到爆了，已經有一些成形的範式可以照著搭，所以讀的東西大多沒直接派上用場，算是讓我對 memory 多了解了一點。
+动手之前我也读了不少记忆相关的论文。不过那时候 Agent 记忆已经卷到爆了，已经有一些成形的范式可以照着搭，所以读的东西大多没直接派上用场，算是让我对 memory 多了解了一点。
 
-**3.0 兩天重寫。** 7 月 31 日到 8 月 1 日，3.0 從 alpha 1 到正式版發了六個版本。alpha 1 刻意沒有 embedding，只做身份安全的事實模型和詞法檢索；beta 1 才加入 Qwen embedding 的混合 RAG；beta 2 加入衝突治理，新舊事實矛盾時保留雙向關係，而不是直接覆蓋；最後加上可控的帳本重建。
+**3.0 两天重写。** 7 月 31 日到 8 月 1 日，3.0 从 alpha 1 到正式版发了六个版本。alpha 1 刻意没有 embedding，只做身份安全的事实模型和词法检索；beta 1 才加入 Qwen embedding 的混合 RAG；beta 2 加入冲突治理，新旧事实矛盾时保留双向关系，而不是直接覆盖；最后加上可控的账本重建。
 
-**統一寫入口。** #5 第一次嘗試時我把它關掉，重新整理後以 #6 合併：所有寫入（自動提煉、主 Agent 自己糾錯、指令、管理員、外掛）都走同一個 `MemoryMutationService`，每次變更都有回執和版本鏈。之後 Yuki 說「我記住了」，必須有一筆真的寫入。
+**统一写入口。** #5 第一次尝试时我把它关掉，重新整理后以 #6 合并：所有写入（自动提炼、主 Agent 自己纠错、指令、管理员、插件）都走同一个 `MemoryMutationService`，每次变更都有回执和版本链。之后 Yuki 说“我记住了”，必须有一笔真的写入。
 
-**Yuki 自己的記憶。** 3.2 加了 `SELF` 範圍：Yuki 自己的經歷、偏好、界線和承諾，跟關於別人的記憶分開管理。
+**Yuki 自己的记忆。** 3.2 加了 `SELF` 范围：Yuki 自己的经历、偏好、界线和承诺，跟关于别人的记忆分开管理。
 
-**把判斷還給模型。** 3.4.6 刪掉了記憶系統裡的中文語義正規表示式：主詞是誰、意圖是什麼、有沒有長期價值，交給模型判斷；後端只保留證據、權限、範圍和交易邊界。一個月後 #95 做了同樣的事：原本用正則攔截「時間含糊」的自動化請求，結果把「今晚十一點」判成含糊，連正確的結構化時間都不給建立。
+**把判断还给模型。** 3.4.6 删掉了记忆系统里的中文语义正则表达式：主语是谁、意图是什么、有没有长期价值，交给模型判断；后端只保留证据、权限、范围和事务边界。一个月后 #95 做了同样的事：原本用正则拦截“时间含糊”的自动化请求，结果把“今晚十一点”判成含糊，连正确的结构化时间都不让创建。
 
-**自省與 Dream。** 自省把長對話整理成 Yuki 視角的「經歷」。但經歷越積越多、互相重疊，3.5.0 加了 Dream 層，在背景合併、拆分、改寫舊記憶。在生產環境等價的備份上跑的結果：65 條事實的直接證據從 2,862 筆壓到 520 筆；22 段長經歷重組成 17 段聚焦的記憶，7,787 字變成 3,205 字；有一個 cluster 失敗，來源保持原樣、可重試。
+**自省与 Dream。** 自省把长对话整理成 Yuki 视角的“经历”。但经历越积越多、互相重叠，3.5.0 加了 Dream 层，在后台合并、拆分、改写旧记忆。在生产环境等价的备份上跑的结果：65 条事实的直接证据从 2,862 笔压到 520 笔；22 段长经历重组成 17 段聚焦的记忆，7,787 字变成 3,205 字；有一个 cluster 失败，来源保持原样、可重试。
 
-**3.5.1 的自適應生命週期。** 記憶有「活躍度」會衰減，但衰減只影響排序，**永遠不會悄悄過期或刪除事實**。「這條記憶有沒有被用上」的歸因，從主流程移到可搶佔的背景任務，回覆不用再等它。
+**3.5.1 的自适应生命周期。** 记忆有“活跃度”会衰减，但衰减只影响排序，**永远不会悄悄过期或删除事实**。“这条记忆有没有被用上”的归因，从主流程移到可抢占的后台任务，回复不用再等它。
 
-**3.8.2：老實的一次發布。** 這次專門修記憶與查證的可靠性。PR 的「已知限制」寫得比功能還長：累計真實驗證 113/144 次；自省仍可能把舊回覆推成過強的經歷，**引用合法不等於語義正確**；90% 精確率、80% 召回率的目標尚未達成，不能宣稱。部署後又追了一個 #63：embedding 還沒校準時，自動召回變得太保守，改成最多提供一條明確標記的詞法候選。
+**3.8.2：老实的一次发布。** 这次专门修记忆与查证的可靠性。PR 的“已知限制”写得比功能还长：累计真实验证 113/144 次；自省仍可能把旧回复推成过强的经历，**引用合法不等于语义正确**；90% 精确率、80% 召回率的目标尚未达成，不能宣称。部署后又追了一个 #63：embedding 还没校准时，自动召回变得太保守，改成最多提供一条明确标记的词法候选。
 
-**用真實數據調整。** #135 看了改動前七天的線上統計：1,132 次記憶預取有 1,001 次至少注入一條記憶，但主動查人物記憶只有 23 次；`search_chat_history` 呼叫 48 次失敗 11 次，其中 10 次是結果太大。於是工具結果預算從 8,000 字調到 24,000 字，超出時回傳完整的前幾條並標明截斷，而不是整個失敗。
+**用真实数据调整。** #135 看了改动前七天的线上统计：1,132 次记忆预取有 1,001 次至少注入一条记忆，但主动查人物记忆只有 23 次；`search_chat_history` 调用 48 次失败 11 次，其中 10 次是结果太大。于是工具结果预算从 8,000 字调到 24,000 字，超出时返回完整的前几条并标明截断，而不是整个失败。
 
-## 路線六：身份——從 QQ 號到內部事件 ID
+## 路线六：身份——从 QQ 号到内部事件 ID
 
-1.0 把「QQ 號」當作人的全域身份，當時很自然。Yuki 自己也是一個 QQ 號，透過 NapCat 接上 QQ。
+1.0 把“QQ 号”当作人的全局身份，当时很自然。Yuki 自己也是一个 QQ 号，通过 NapCat 接上 QQ。
 
-問題出在 NapCat 上：它非常不穩定，三天兩頭掉線。每掉一次我都會想，Yuki 的記憶、關係和人格，為什麼要綁在一個隨時可能斷掉的帳號上？把身份和 QQ 號解綁這件事，其實在 NapCat 不穩定的那段時間我就想做了，只是一直沒下決心。
+问题出在 NapCat 上：它非常不稳定，三天两头掉线。每掉一次我都会想，Yuki 的记忆、关系和人格，为什么要绑在一个随时可能断掉的账号上？把身份和 QQ 号解绑这件事，其实在 NapCat 不稳定的那段时间我就想做了，只是一直没下决心。
 
-8 月 23 日，帳號直接被封了七天。這下沒得拖了。
+8 月 23 日，账号直接被封了七天。这下没得拖了。
 
-**3.8.0（#52）** 從 8 月 25 日開始動工，換成 canonical 身份模型：Person、Space、Presence，**一個資料庫對應一個永久的 Yuki**。關係、記憶、偏好、自動化不再綁定 Yuki 用的是哪個帳號；同時把 SnowLuma 接成和 NapCat 並列的正式網關，一個掛了還有另一個，同一個 Yuki 也可以同時用好幾個 QQ 在場。過程是先寫影子資料、雙寫、稽核過的回填預檢、切換，最後才刪掉舊路徑。這個 PR 是 +14,605 / −138,349 行，大部分是刪掉的過渡程式碼和測試。
+**3.8.0（#52）** 从 8 月 25 日开始动工，换成 canonical 身份模型：Person、Space、Presence，**一个数据库对应一个永久的 Yuki**。关系、记忆、偏好、自动化不再绑定 Yuki 用的是哪个账号；同时把 SnowLuma 接成和 NapCat 并列的正式网关，一个挂了还有另一个，同一个 Yuki 也可以同时用好几个 QQ 在场。过程是先写影子数据、双写、审计过的回填预检、切换，最后才删掉旧路径。这个 PR 是 +14,605 / −138,349 行，大部分是删掉的过渡代码和测试。
 
-之後又追了好幾個尾巴：
+之后又追了好几个尾巴：
 
-- **#61**：換帳號之後，某個群的路由被暫停，連 `/ai on` 都在指令解析之前就被擋掉。只好為「單獨一句 `/ai on`」開一條經過完整身份驗證的恢復通道。
-- **#80**：內部任務、來源驗證、權限查詢還在用 QQ 訊息 ID，換帳號時會反查帳本、關聯到錯的來源。改成入站寫入帳本後一律傳**內部事件 ID**。
-- **#126**：`get_chat_history_around` 的參數也改成必須是內部 `event_id`，刪掉用平台 ID 反查的分支。
-- **3.8.4**：`chat_events.id` 正式寫進開發合同，成為已記錄事件的唯一權威身份。
+- **#61**：换账号之后，某个群的路由被暂停，连 `/ai on` 都在指令解析之前就被挡掉。只好为“单独一句 `/ai on`”开一条经过完整身份验证的恢复通道。
+- **#80**：内部任务、来源验证、权限查询还在用 QQ 消息 ID，换账号时会反查账本、关联到错的来源。改成入站写入账本后一律传**内部事件 ID**。
+- **#126**：`get_chat_history_around` 的参数也改成必须是内部 `event_id`，删掉用平台 ID 反查的分支。
+- **3.8.4**：`chat_events.id` 正式写进开发合同，成为已记录事件的唯一权威身份。
 
-平台 ID 現在只用在跟 QQ 互動的那一刻：引用、撤回、發送回執。
+平台 ID 现在只用在跟 QQ 互动的那一刻：引用、撤回、发送回执。
 
-這一步也是為了以後。身份和平台解綁之後，QQ 只是 Yuki 的其中一個「在場」。我想讓 Yuki 跨平台，下一步就是寫 Telegram 的適配器。
+这一步也是为了以后。身份和平台解绑之后，QQ 只是 Yuki 的其中一个“在场”。我想让 Yuki 跨平台，下一步就是写 Telegram 的适配器。
 
-## 路線七：從聊天到做事——Work 的誕生
+## 路线七：从聊天到做事——Work 的诞生
 
-**自動化。** 1.5 的自動化是一套嚴格的 DSL：五種觸發器、順序步驟、不執行任何 Python 或 Shell。3.4.0 把定時任務升級成「受真實建立者權限約束的自由 Agent」，但聊天和自動化還是兩套工具後端。#107 才讓它們真正共用同一個執行器——在那之前，同名工具在聊天和定時任務裡的參數、權限、效果都可能不一樣。
+**自动化。** 1.5 的自动化是一套严格的 DSL：五种触发器、顺序步骤、不执行任何 Python 或 Shell。3.4.0 把定时任务升级成“受真实创建者权限约束的自由 Agent”，但聊天和自动化还是两套工具后端。#107 才让它们真正共用同一个执行器——在那之前，同名工具在聊天和定时任务里的参数、权限、效果都可能不一样。
 
-**工作環境。** #66 是九月最大的 PR 之一：所有入口（聊天、自主、外掛喚醒、自動化）統一成同一個主 Agent 請求路徑，加上跑在 gVisor 裡的持久 Linux 工作環境，2 GiB 家目錄、真正的 PTY、背景任務、pip/npm。
+**工作环境。** #66 是九月最大的 PR 之一：所有入口（聊天、自主、插件唤醒、自动化）统一成同一个主 Agent 请求路径，加上跑在 gVisor 里的持久 Linux 工作环境，2 GiB 主目录、真正的 PTY、后台任务、pip/npm。
 
-**Work。** #68 讓任務變成持久的 Work：先登記再執行，可以跨 Bot 重啟續跑，使用者中途補充的話會在安全的邊界插進原本的迴圈。#73 加了持久的子 Agent：跟父任務共用預算（120 次模型請求、160 次業務呼叫），但 QQ 發送、自動化和長期記憶寫入只留給父任務。
+**Work。** #68 让任务变成持久的 Work：先登记再执行，可以跨 Bot 重启续跑，用户中途补充的话会在安全的边界插进原本的循环。#73 加了持久的子 Agent：跟父任务共用预算（120 次模型请求、160 次业务调用），但 QQ 发送、自动化和长期记忆写入只留给父任务。
 
-**把「收尾」也還給 Agent。** #86 刪掉了一個我以前覺得很合理的機制：工具提交成功後強制結束 Agent 迴圈。實際上它會讓 Agent 在寫完記憶後沒辦法繼續查、繼續做，一般的業務失敗也會直接關掉後續工具。現在真實回執回到原本的迴圈，由 Agent 決定下一步。
+**把“收尾”也还给 Agent。** #86 删掉了一个我以前觉得很合理的机制：工具提交成功后强制结束 Agent 循环。实际上它会让 Agent 在写完记忆后没办法继续查、继续做，一般的业务失败也会直接关掉后续工具。现在真实回执回到原本的循环，由 Agent 决定下一步。
 
-**顯式發言。** 最後一步是 #108：刪掉自動轉發最終回覆、刪掉 `report_progress`、刪掉舊的回覆佇列。Yuki 要說話，就必須自己呼叫 `send_message`；也可以回 `NO_REPLY` 選擇沉默。這個改動後來還抓到一個好笑的 bug：#146 發現 SELF 輪曾經把字面上的 `NO_REPLY` 當成訊息內容送了出去。
+**显式发言。** 最后一步是 #108：删掉自动转发最终回复、删掉 `report_progress`、删掉旧的回复队列。Yuki 要说话，就必须自己调用 `send_message`；也可以回 `NO_REPLY` 选择沉默。这个改动后来还抓到一个好笑的 bug：#146 发现 SELF 轮曾经把字面上的 `NO_REPLY` 当成消息内容送了出去。
 
-**SELF。** #116 之前，自主接話其實是「借最近一個發言者的身份」啟動聊天路徑。之後改成正式的 SELF Work：Yuki 用自己的身份行動，**不能借用真人或管理員的權限**。#134 讓 SELF 也能建立自己的定時任務、等待某個訊號再繼續原本的 Work。那個 PR 的系統提示裡還多了一句「不要自己嘗試安裝無頭瀏覽器」——因為生產主機只有 1.6 GiB 記憶體。
+**SELF。** #116 之前，自主接话其实是“借最近一个发言者的身份”启动聊天路径。之后改成正式的 SELF Work：Yuki 用自己的身份行动，**不能借用真人或管理员的权限**。#134 让 SELF 也能建立自己的定时任务、等待某个信号再继续原本的 Work。那个 PR 的系统提示里还多了一句“不要自己尝试安装无头浏览器”——因为生产主机只有 1.6 GiB 内存。
 
-## 路線八：什麼時候該開口
+## 路线八：什么时候该开口
 
-這條線從 1.0 就在，到現在還沒結束。
+这条线从 1.0 就在，到现在还没结束。
 
-### 門檻的鐘擺
+### 门槛的钟摆
 
-- **1.0**：收集 8 秒內的訊息，符合條件才讓模型判斷。
-- **1.5**：自主候選器，加上信心值、冷卻、每小時上限。
-- **1.6**：交給 Planner 決定 `reply / wait / silent`。
-- **1.7.1**：我想讓 Yuki 像個活躍的群友，把預設值大幅放寬：必要性門檻 **80 → 0**、信心門檻 0.65 → 0.2、等待時間 8 秒 → 3 秒。
-- **3.6.0**：Planner 拿掉，群聊自主改成本地計分、預設唯讀。
-- **3.7.1**：門檻預設改回 **80**。changelog 裡那句話是這樣寫的：「`0` 幾乎總會插話。」
+- **1.0**：收集 8 秒内的消息，符合条件才让模型判断。
+- **1.5**：自主候选器，加上置信度、冷却、每小时上限。
+- **1.6**：交给 Planner 决定 `reply / wait / silent`。
+- **1.7.1**：我想让 Yuki 像个活跃的群友，把默认值大幅放宽：必要性门槛 **80 → 0**、置信度门槛 0.65 → 0.2、等待时间 8 秒 → 3 秒。
+- **3.6.0**：Planner 拿掉，群聊自主改成本地计分、默认只读。
+- **3.7.1**：门槛默认改回 **80**。changelog 里那句话是这样写的：“`0` 几乎总会插话。”
 
-從 80 到 0 再回到 80，繞了三週。問題不在數字本身：一個固定門檻不知道群裡剛剛發生了什麼、Yuki 說過多少話、上次說話有沒有人理。
+从 80 到 0 再回到 80，绕了三周。问题不在数字本身：一个固定门槛不知道群里刚刚发生了什么、Yuki 说过多少话、上次说话有没有人理。
 
-### V6：把參與寫成一個動力系統
+### V6：把参与写成一个动力系统
 
-之後的任務書一路寫到 V4、V5、V5.1。那段時間卡住我的是語義：參與狀態可以用數學寫成方程，但「這句話是不是在邀請 Yuki」「這個話題是不是結束了」要怎麼變成可靠的輸入？我找了不少模型與語義相關的論文，最後先把純數學的部分實作完。
+之后的任务书一路写到 V4、V5、V5.1。那段时间卡住我的是语义：参与状态可以用数学写成方程，但“这句话是不是在邀请 Yuki”“这个话题是不是结束了”要怎么变成可靠的输入？我找了不少模型与语义相关的论文，最后先把纯数学的部分实现完。
 
-就在那之後，Jev 出現了。它能針對一段對話回答具體的語義問題，而且回答得很好，剛好補上我缺的那一塊。於是我把控制器圍繞 Jev 重寫了一遍，就是 9 月 22 日落地的 V6，拆成獨立的 [Yuki Semantic Participation](https://github.com/YuanYeYouTao/Yuki-Semantic-Participation) 函式庫。它的分工是：
+就在那之后，Jev 出现了。它能针对一段对话回答具体的语义问题，而且回答得很好，刚好补上我缺的那一块。于是我把控制器围绕 Jev 重写了一遍，就是 9 月 22 日落地的 V6，拆成独立的 [Yuki Semantic Participation](https://github.com/YuanYeYouTao/Yuki-Semantic-Participation) 函数库。它的分工是：
 
-- **Jev** 回答幾個具體問題：這則訊息是不是在邀請 Yuki？是不是在延續剛才的話題？是不是在結束討論？不是每一則訊息都會問，Host 會把可能相關的訊息排進一個稀疏的觀測佇列（提到 Yuki 名字的優先），盡量少呼叫。
-- 控制器維護一組連續狀態：參與狀態、群裡的活躍度、Yuki 最近做了多少事、說完有沒有人接，然後算出每一種機會的發生率，用連續時間的機率抽樣決定這一刻要不要提出機會。
-- Yuki 本體（Host）驗證來源、群授權、權限和 Work 佔用後才接受；接受之後主 Agent 仍然可以選擇 `NO_REPLY`。
+- **Jev** 回答几个具体问题：这条消息是不是在邀请 Yuki？是不是在延续刚才的话题？是不是在结束讨论？不是每一条消息都会问，Host 会把可能相关的消息排进一个稀疏的观测队列（提到 Yuki 名字的优先），尽量少调用。
+- 控制器维护一组连续状态：参与状态、群里的活跃度、Yuki 最近做了多少事、说完有没有人接，然后算出每一种机会的发生率，用连续时间的概率抽样决定这一刻要不要提出机会。
+- Yuki 本体（Host）验证来源、群授权、权限和 Work 占用后才接受；接受之后主 Agent 仍然可以选择 `NO_REPLY`。
 
-V6 任務書裡特別區分了一件事：**Jev 呼叫失敗不代表「對方不想聊」，只是觀測通道出了問題。** 語義缺失不能被當成結束的證據，也不能用預設的高分補上。
+V6 任务书里特别区分了一件事：**Jev 调用失败不代表“对方不想聊”，只是观测通道出了问题。** 语义缺失不能被当成结束的证据，也不能用默认的高分补上。
 
-### 一週之內的調參
+### 一周之内的调参
 
-接進主線之後，一週內在獨立庫合了 12 個 PR，都是在回答「它到底太吵還是太安靜」：
+接进主线之后，一周内在独立库合了 12 个 PR，都是在回答“它到底太吵还是太安静”：
 
-- **SP #3**：拿掉「邀請也要過一次隨機閘門」的設計。有人明確邀請，就不該再擲骰子。
-- **SP #4 / #5**：改成連續機會模型並調參。在兩條各 30 天的合成軌跡上，無來源的主動機會從 118 次增加到 1,007 次，距離最近真人訊息最遠的一次從約 32 分鐘拉長到 5 小時 52 分鐘；同時 41 段超過 6 小時的沉寂期裡，機會數仍然是 0。
-- **#137**：線上近 24 小時的無來源自主輪裡，33 次沒發言的樣本有 31 次明確回了 `NO_REPLY`。原因是提示詞一直在問「值不值得參與」「允許沉默」。我把它改成：**先找 Yuki 自己想說或想做的具體事**，真的沒有自然切入點才沉默。
-- **SP #8 / #141**：加入社交回饋。公開發言後沒人回應，後續主動開口的頻率會下降。
-- **#144**：長尾機會率提高到先前的約 4.3 倍，參數改成可以熱載入。
-- **#150**：用過去 48 小時的真人活躍度判斷「這個群平常熱不熱鬧」。
-- **#151**：修掉 Jev 故障時控制器被鎖死、退回舊模式的問題，並再放寬一次無來源參數。
+- **SP #3**：拿掉“邀请也要过一次随机闸门”的设计。有人明确邀请，就不该再掷骰子。
+- **SP #4 / #5**：改成连续机会模型并调参。在两条各 30 天的合成轨迹上，无来源的主动机会从 118 次增加到 1,007 次，距离最近真人消息最远的一次从约 32 分钟拉长到 5 小时 52 分钟；同时 41 段超过 6 小时的沉寂期里，机会数仍然是 0。
+- **#137**：线上近 24 小时的无来源自主轮里，33 次没发言的样本有 31 次明确回了 `NO_REPLY`。原因是提示词一直在问“值不值得参与”“允许沉默”。我把它改成：**先找 Yuki 自己想说或想做的具体事**，真的没有自然切入点才沉默。
+- **SP #8 / #141**：加入社交反馈。公开发言后没人回应，后续主动开口的频率会下降。
+- **#144**：长尾机会率提高到先前的约 4.3 倍，参数改成可以热加载。
+- **#150**：用过去 48 小时的真人活跃度判断“这个群平常热不热闹”。
+- **#151**：修掉 Jev 故障时控制器被锁死、退回旧模式的问题，并再放宽一次无来源参数。
 
-### 動力系統長什麼樣
+### 动力系统长什么样
 
-整個系統是一個閉環：群聊訊息進來，Jev 觀測，控制器更新狀態、決定要不要提出機會；Host 接受之後主 Agent 去做，做完的結果和別人的反應，再回到控制器。
+整个系统是一个闭环：群聊消息进来，Jev 观测，控制器更新状态、决定要不要提出机会；Host 接受之后主 Agent 去做，做完的结果和别人的反应，再回到控制器。
 
-<figure class="diagram"><svg viewBox="0 0 680 300" role="img" aria-label="語義參與的整體迴路：群聊訊息經 Host 入帳，交給 Jev 觀測，控制器提出機會，Host 接納後由主 Agent 行動，發送回執與真人回應再回饋給控制器。"><defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head acc" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="box" x="8" y="24" width="112" height="60" rx="10"/><text x="64" y="50.0" text-anchor="middle">群聊訊息</text><text x="64" y="67.0" text-anchor="middle" class="m">真人事件</text><rect class="box" x="148" y="24" width="132" height="60" rx="10"/><text x="214" y="50.0" text-anchor="middle">Host</text><text x="214" y="67.0" text-anchor="middle" class="m">入帳・授權・佇列</text><rect class="box" x="308" y="24" width="152" height="60" rx="10"/><text x="384" y="50.0" text-anchor="middle">Jev</text><text x="384" y="67.0" text-anchor="middle" class="m">稀疏的語義觀測</text><rect class="box hl" x="488" y="24" width="184" height="60" rx="10"/><text x="580" y="50.0" text-anchor="middle">控制器</text><text x="580" y="67.0" text-anchor="middle" class="m">參與狀態 b・機會率 λ</text><rect class="box" x="488" y="176" width="184" height="60" rx="10"/><text x="580" y="202.0" text-anchor="middle">Host 接納</text><text x="580" y="219.0" text-anchor="middle" class="m">來源・權限・Work 佔用</text><rect class="box" x="248" y="176" width="212" height="60" rx="10"/><text x="354" y="202.0" text-anchor="middle">主 Agent</text><text x="354" y="219.0" text-anchor="middle" class="m">行動 / send_message / NO_REPLY</text><rect class="box" x="8" y="176" width="212" height="60" rx="10"/><text x="114" y="202.0" text-anchor="middle">發送回執</text><text x="114" y="219.0" text-anchor="middle" class="m">真人後續的回應</text><path class="ln" d="M120,54 L146,54" marker-end="url(#a1)"/><path class="ln" d="M280,54 L306,54" marker-end="url(#a1)"/><path class="ln" d="M460,54 L486,54" marker-end="url(#a1)"/><path class="ln" d="M580,84 L580,174" marker-end="url(#a1)"/><text x="590" y="134" text-anchor="start" class="m">proposal</text><path class="ln" d="M488,206 L462,206" marker-end="url(#a1)"/><path class="ln" d="M248,206 L222,206" marker-end="url(#a1)"/><path class="ln" d="M114,176 L114,130 L214,130 L214,86" marker-end="url(#a1)"/><text x="124" y="152" text-anchor="start" class="m">回應再交給 Jev 判斷接收</text><path class="fb" d="M114,236 L114,276 L650,276 L650,86" marker-end="url(#b1)"/><text x="382" y="268" text-anchor="middle" class="m">回饋：Work 脈衝 W、NO_REPLY n、沒被接住的發言 E、被接住的回應 R</text></svg><figcaption>圖一　整體迴路。控制器只「提出」機會，要不要接受由 Host 決定；接受之後主 Agent 也可以選擇不說話。虛線是回饋。</figcaption></figure>
+<figure class="diagram"><svg viewBox="0 0 680 300" role="img" aria-label="语义参与的整体回路：群聊消息经 Host 入账，交给 Jev 观测，控制器提出机会，Host 接纳后由主 Agent 行动，发送回执与真人回应再反馈给控制器。"><defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head acc" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="box" x="8" y="24" width="112" height="60" rx="10"/><text x="64" y="50.0" text-anchor="middle">群聊消息</text><text x="64" y="67.0" text-anchor="middle" class="m">真人事件</text><rect class="box" x="148" y="24" width="132" height="60" rx="10"/><text x="214" y="50.0" text-anchor="middle">Host</text><text x="214" y="67.0" text-anchor="middle" class="m">入账・授权・队列</text><rect class="box" x="308" y="24" width="152" height="60" rx="10"/><text x="384" y="50.0" text-anchor="middle">Jev</text><text x="384" y="67.0" text-anchor="middle" class="m">稀疏的语义观测</text><rect class="box hl" x="488" y="24" width="184" height="60" rx="10"/><text x="580" y="50.0" text-anchor="middle">控制器</text><text x="580" y="67.0" text-anchor="middle" class="m">参与状态 b・机会率 λ</text><rect class="box" x="488" y="176" width="184" height="60" rx="10"/><text x="580" y="202.0" text-anchor="middle">Host 接纳</text><text x="580" y="219.0" text-anchor="middle" class="m">来源・权限・Work 占用</text><rect class="box" x="248" y="176" width="212" height="60" rx="10"/><text x="354" y="202.0" text-anchor="middle">主 Agent</text><text x="354" y="219.0" text-anchor="middle" class="m">行动 / send_message / NO_REPLY</text><rect class="box" x="8" y="176" width="212" height="60" rx="10"/><text x="114" y="202.0" text-anchor="middle">发送回执</text><text x="114" y="219.0" text-anchor="middle" class="m">真人后续的回应</text><path class="ln" d="M120,54 L146,54" marker-end="url(#a1)"/><path class="ln" d="M280,54 L306,54" marker-end="url(#a1)"/><path class="ln" d="M460,54 L486,54" marker-end="url(#a1)"/><path class="ln" d="M580,84 L580,174" marker-end="url(#a1)"/><text x="590" y="134" text-anchor="start" class="m">proposal</text><path class="ln" d="M488,206 L462,206" marker-end="url(#a1)"/><path class="ln" d="M248,206 L222,206" marker-end="url(#a1)"/><path class="ln" d="M114,176 L114,130 L214,130 L214,86" marker-end="url(#a1)"/><text x="124" y="152" text-anchor="start" class="m">回应再交给 Jev 判断接收</text><path class="fb" d="M114,236 L114,276 L650,276 L650,86" marker-end="url(#b1)"/><text x="382" y="268" text-anchor="middle" class="m">反馈：Work 脉冲 W、NO_REPLY n、没被接住的发言 E、被接住的回应 R</text></svg><figcaption>图一　整体回路。控制器只“提出”机会，要不要接受由 Host 决定；接受之后主 Agent 也可以选择不说话。虚线是反馈。</figcaption></figure>
 
-**參與狀態。** 每個交流單元有一組權重 $b=(b_O,b_H,b_Y,b_E,b_C)$，加起來等於 1：
+**参与状态。** 每个交流单元有一组权重 $b=(b_O,b_H,b_Y,b_E,b_C)$，加起来等于 1：
 
-<figure class="diagram"><svg viewBox="0 0 680 300" role="img" aria-label="參與狀態 O、H、Y、E、C 之間的轉移：邀請讓 O 進入 H，Yuki 發言讓 O 進入 Y，接續讓 H 或 Y 進入 E，明確結束進入 C，沒有新依據時都衰減回 O。"><defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker><marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head acc" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="box hl" x="30" y="125" width="110" height="50" rx="10"/><text x="85" y="146.0" text-anchor="middle">O</text><text x="85" y="163.0" text-anchor="middle" class="m">沒有新鮮依據</text><rect class="box" x="260" y="30" width="120" height="50" rx="10"/><text x="320" y="51.0" text-anchor="middle">H</text><text x="320" y="68.0" text-anchor="middle" class="m">對方向 Yuki 開口</text><rect class="box" x="260" y="220" width="120" height="50" rx="10"/><text x="320" y="241.0" text-anchor="middle">Y</text><text x="320" y="258.0" text-anchor="middle" class="m">Yuki 說了，還沒人接</text><rect class="box" x="470" y="125" width="120" height="50" rx="10"/><text x="530" y="146.0" text-anchor="middle">E</text><text x="530" y="163.0" text-anchor="middle" class="m">雙方持續交流</text><rect class="box" x="540" y="236" width="130" height="50" rx="10"/><text x="605" y="257.0" text-anchor="middle">C</text><text x="605" y="274.0" text-anchor="middle" class="m">交流結束／被叫停</text><path class="ln" d="M140,138 L258,66" marker-end="url(#a2)"/><text x="200" y="92" text-anchor="end" class="m">Jev：邀請 Yuki</text><path class="ln" d="M140,162 L258,236" marker-end="url(#a2)"/><text x="215" y="222" text-anchor="end" class="m">Yuki 確認發言</text><path class="ln" d="M380,66 L490,124" marker-end="url(#a2)"/><text x="440" y="84" text-anchor="start" class="m">Yuki 接續邀請</text><path class="ln" d="M380,234 L490,176" marker-end="url(#a2)"/><text x="440" y="226" text-anchor="start" class="m">真人接續回應</text><path class="ln" d="M560,175 L590,234" marker-end="url(#a2)"/><text x="598" y="206" text-anchor="start" class="m">明確結束</text><path class="dc" d="M258,44 Q90,30 80,123" marker-end="url(#a2)"/><path class="dc" d="M258,256 Q90,270 80,177" marker-end="url(#a2)"/><path class="dc" d="M468,150 L142,150" marker-end="url(#a2)"/><text x="305" y="143" text-anchor="middle" class="m">沒有新依據 → 衰減回 O</text></svg><figcaption>圖二　參與狀態。實線是觀測或真實行為造成的轉移；虛線是時間衰減，所有非 O 狀態都會按各自的時間常數回到 O。C 只能由「結束」的觀測進入，沉默本身不算結束。</figcaption></figure>
+<figure class="diagram"><svg viewBox="0 0 680 300" role="img" aria-label="参与状态 O、H、Y、E、C 之间的转移：邀请让 O 进入 H，Yuki 发言让 O 进入 Y，接续让 H 或 Y 进入 E，明确结束进入 C，没有新依据时都衰减回 O。"><defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker><marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head acc" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="box hl" x="30" y="125" width="110" height="50" rx="10"/><text x="85" y="146.0" text-anchor="middle">O</text><text x="85" y="163.0" text-anchor="middle" class="m">没有新鲜依据</text><rect class="box" x="260" y="30" width="120" height="50" rx="10"/><text x="320" y="51.0" text-anchor="middle">H</text><text x="320" y="68.0" text-anchor="middle" class="m">对方向 Yuki 开口</text><rect class="box" x="260" y="220" width="120" height="50" rx="10"/><text x="320" y="241.0" text-anchor="middle">Y</text><text x="320" y="258.0" text-anchor="middle" class="m">Yuki 说了，还没人接</text><rect class="box" x="470" y="125" width="120" height="50" rx="10"/><text x="530" y="146.0" text-anchor="middle">E</text><text x="530" y="163.0" text-anchor="middle" class="m">双方持续交流</text><rect class="box" x="540" y="236" width="130" height="50" rx="10"/><text x="605" y="257.0" text-anchor="middle">C</text><text x="605" y="274.0" text-anchor="middle" class="m">交流结束／被叫停</text><path class="ln" d="M140,138 L258,66" marker-end="url(#a2)"/><text x="200" y="92" text-anchor="end" class="m">Jev：邀请 Yuki</text><path class="ln" d="M140,162 L258,236" marker-end="url(#a2)"/><text x="215" y="222" text-anchor="end" class="m">Yuki 确认发言</text><path class="ln" d="M380,66 L490,124" marker-end="url(#a2)"/><text x="440" y="84" text-anchor="start" class="m">Yuki 接续邀请</text><path class="ln" d="M380,234 L490,176" marker-end="url(#a2)"/><text x="440" y="226" text-anchor="start" class="m">真人接续回应</text><path class="ln" d="M560,175 L590,234" marker-end="url(#a2)"/><text x="598" y="206" text-anchor="start" class="m">明确结束</text><path class="dc" d="M258,44 Q90,30 80,123" marker-end="url(#a2)"/><path class="dc" d="M258,256 Q90,270 80,177" marker-end="url(#a2)"/><path class="dc" d="M468,150 L142,150" marker-end="url(#a2)"/><text x="305" y="143" text-anchor="middle" class="m">没有新依据 → 衰减回 O</text></svg><figcaption>图二　参与状态。实线是观测或真实行为造成的转移；虚线是时间衰减，所有非 O 状态都会按各自的时间常数回到 O。C 只能由“结束”的观测进入，沉默本身不算结束。</figcaption></figure>
 
-沒有新觀測時，狀態按一個線性系統衰減回 $O$：
+没有新观测时，状态按一个线性系统衰减回 $O$：
 
 $$
 \dot b = Qb,\qquad b(t+\Delta)=e^{Q\Delta}\,b(t)
 $$
 
-Jev 的觀測進來時，不是直接改分數，而是透過轉移核混合進去：
+Jev 的观测进来时，不是直接改分数，而是通过转移核混合进去：
 
 $$
 b^{+}=\Big[(1-\omega)I+\omega\sum_a q_e(a)\,K_a\Big]\,b^{-}
 $$
 
-$q_e(a)$ 是 Jev 對交際行為 $a$（邀請、續聊、面向全群、結束……）給出的機率分布，$K_a$ 是對應的轉移矩陣，$\omega$ 表示這次觀測的完整程度。
+$q_e(a)$ 是 Jev 对交际行为 $a$（邀请、续聊、面向全群、结束……）给出的概率分布，$K_a$ 是对应的转移矩阵，$\omega$ 表示这次观测的完整程度。
 
-**自主傾向。** 沒有人邀請時，Yuki 會不會自己開口，先看一個傾向值 $z$：
+**自主倾向。** 没有人邀请时，Yuki 会不会自己开口，先看一个倾向值 $z$：
 
 $$
 z = 0.2 + 0.8d - 0.5q - 0.3f - 0.8n - 1.8W_f - 0.25W_s - 0.55E + 0.5R
 $$
 
-<figure class="diagram"><svg viewBox="0 0 680 310" role="img" aria-label="自主傾向 z 的各項係數：意願 d 正 0.8，被接住的回饋 R 正 0.5；快 Work 脈衝負 1.8，沉默負 0.8，沒人接負 0.55，群裡熱鬧負 0.5，剛計算負 0.3，慢 Work 脈衝負 0.25。"><text x="480" y="16" text-anchor="middle" class="m">對 z 的係數</text><line class="grid" x1="330" y1="26" x2="330" y2="272"/><text x="330" y="292" text-anchor="middle" class="m">−1.5</text><line class="grid" x1="380" y1="26" x2="380" y2="272"/><text x="380" y="292" text-anchor="middle" class="m">−1</text><line class="grid" x1="430" y1="26" x2="430" y2="272"/><text x="430" y="292" text-anchor="middle" class="m">−0.5</text><line class="grid" x1="480" y1="26" x2="480" y2="272"/><text x="480" y="292" text-anchor="middle" class="m">0</text><line class="grid" x1="530" y1="26" x2="530" y2="272"/><text x="530" y="292" text-anchor="middle" class="m">+0.5</text><text x="250" y="46.5" text-anchor="end">SELF 想參與的意願 d</text><rect class="pos" x="480" y="34" width="80" height="17" rx="3"><title>SELF 想參與的意願 d：+0.8</title></rect><text x="566" y="46.5" text-anchor="start" class="m">+0.8</text><text x="250" y="76.5" text-anchor="end">發言被接住的回饋 R</text><rect class="pos" x="480" y="64" width="50" height="17" rx="3"><title>發言被接住的回饋 R：+0.5</title></rect><text x="536" y="76.5" text-anchor="start" class="m">+0.5</text><text x="250" y="106.5" text-anchor="end">剛做完 Work W_f（30 分鐘）</text><rect class="neg" x="300" y="94" width="180" height="17" rx="3"><title>剛做完 Work W_f（30 分鐘）：−1.8</title></rect><text x="294" y="106.5" text-anchor="end" class="m">−1.8</text><text x="250" y="136.5" text-anchor="end">剛選擇沉默 n</text><rect class="neg" x="400" y="124" width="80" height="17" rx="3"><title>剛選擇沉默 n：−0.8</title></rect><text x="394" y="136.5" text-anchor="end" class="m">−0.8</text><text x="250" y="166.5" text-anchor="end">說了沒人接 E</text><rect class="neg" x="425" y="154" width="55" height="17" rx="3"><title>說了沒人接 E：−0.55</title></rect><text x="419" y="166.5" text-anchor="end" class="m">−0.55</text><text x="250" y="196.5" text-anchor="end">群裡正熱鬧 q</text><rect class="neg" x="430" y="184" width="50" height="17" rx="3"><title>群裡正熱鬧 q：−0.5</title></rect><text x="424" y="196.5" text-anchor="end" class="m">−0.5</text><text x="250" y="226.5" text-anchor="end">剛做過計算 f</text><rect class="neg" x="450" y="214" width="30" height="17" rx="3"><title>剛做過計算 f：−0.3</title></rect><text x="444" y="226.5" text-anchor="end" class="m">−0.3</text><text x="250" y="256.5" text-anchor="end">近幾小時做過 Work W_s</text><rect class="neg" x="455" y="244" width="25" height="17" rx="3"><title>近幾小時做過 Work W_s：−0.25</title></rect><text x="449" y="256.5" text-anchor="end" class="m">−0.25</text><line class="ln" x1="480" y1="26" x2="480" y2="272"/></svg><figcaption>圖三　自主傾向 z 的回饋項（基準值 +0.2）。綠色讓 Yuki 更想主動，橘色讓它收斂。最重的一項是「剛做完一件事」：同一段時間裡，它不會一件接一件地自己找事做。</figcaption></figure>
+<figure class="diagram"><svg viewBox="0 0 680 310" role="img" aria-label="自主倾向 z 的各项系数：意愿 d 正 0.8，被接住的反馈 R 正 0.5；快 Work 脉冲负 1.8，沉默负 0.8，没人接负 0.55，群里热闹负 0.5，刚计算负 0.3，慢 Work 脉冲负 0.25。"><text x="480" y="16" text-anchor="middle" class="m">对 z 的系数</text><line class="grid" x1="330" y1="26" x2="330" y2="272"/><text x="330" y="292" text-anchor="middle" class="m">−1.5</text><line class="grid" x1="380" y1="26" x2="380" y2="272"/><text x="380" y="292" text-anchor="middle" class="m">−1</text><line class="grid" x1="430" y1="26" x2="430" y2="272"/><text x="430" y="292" text-anchor="middle" class="m">−0.5</text><line class="grid" x1="480" y1="26" x2="480" y2="272"/><text x="480" y="292" text-anchor="middle" class="m">0</text><line class="grid" x1="530" y1="26" x2="530" y2="272"/><text x="530" y="292" text-anchor="middle" class="m">+0.5</text><text x="250" y="46.5" text-anchor="end">SELF 想参与的意愿 d</text><rect class="pos" x="480" y="34" width="80" height="17" rx="3"><title>SELF 想参与的意愿 d：+0.8</title></rect><text x="566" y="46.5" text-anchor="start" class="m">+0.8</text><text x="250" y="76.5" text-anchor="end">发言被接住的反馈 R</text><rect class="pos" x="480" y="64" width="50" height="17" rx="3"><title>发言被接住的反馈 R：+0.5</title></rect><text x="536" y="76.5" text-anchor="start" class="m">+0.5</text><text x="250" y="106.5" text-anchor="end">刚做完 Work W_f（30 分钟）</text><rect class="neg" x="300" y="94" width="180" height="17" rx="3"><title>刚做完 Work W_f（30 分钟）：−1.8</title></rect><text x="294" y="106.5" text-anchor="end" class="m">−1.8</text><text x="250" y="136.5" text-anchor="end">刚选择沉默 n</text><rect class="neg" x="400" y="124" width="80" height="17" rx="3"><title>刚选择沉默 n：−0.8</title></rect><text x="394" y="136.5" text-anchor="end" class="m">−0.8</text><text x="250" y="166.5" text-anchor="end">说了没人接 E</text><rect class="neg" x="425" y="154" width="55" height="17" rx="3"><title>说了没人接 E：−0.55</title></rect><text x="419" y="166.5" text-anchor="end" class="m">−0.55</text><text x="250" y="196.5" text-anchor="end">群里正热闹 q</text><rect class="neg" x="430" y="184" width="50" height="17" rx="3"><title>群里正热闹 q：−0.5</title></rect><text x="424" y="196.5" text-anchor="end" class="m">−0.5</text><text x="250" y="226.5" text-anchor="end">刚做过计算 f</text><rect class="neg" x="450" y="214" width="30" height="17" rx="3"><title>刚做过计算 f：−0.3</title></rect><text x="444" y="226.5" text-anchor="end" class="m">−0.3</text><text x="250" y="256.5" text-anchor="end">近几小时做过 Work W_s</text><rect class="neg" x="455" y="244" width="25" height="17" rx="3"><title>近几小时做过 Work W_s：−0.25</title></rect><text x="449" y="256.5" text-anchor="end" class="m">−0.25</text><line class="ln" x1="480" y1="26" x2="480" y2="272"/></svg><figcaption>图三　自主倾向 z 的反馈项（基准值 +0.2）。绿色让 Yuki 更想主动，橘色让它收敛。最重的一项是“刚做完一件事”：同一段时间里，它不会一件接一件地自己找事做。</figcaption></figure>
 
-這些回饋項都是會隨時間衰減的痕跡。每次自主 Work 真的啟動，只留下一個「脈衝」，不管它最後發了幾則訊息：
+这些反馈项都是会随时间衰减的痕迹。每次自主 Work 真的启动，只留下一个“脉冲”，不管它最后发了几条消息：
 
 $$
 W_f(t)=\sum_{\text{work}} e^{-(t-t_w)/1800},\qquad W_s(t)=\sum_{\text{work}} e^{-(t-t_w)/21600}
 $$
 
-公開發言之後如果沒人接住，$E$ 會先慢慢上升，再在半天的時間尺度上消退；Jev 判斷後續的真人訊息是在接續、確認還是叫停，累積成 $R$：
+公开发言之后如果没人接住，$E$ 会先慢慢上升，再在半天的时间尺度上消退；Jev 判断后续的真人消息是在接续、确认还是叫停，累积成 $R$：
 
 $$
 E(t)=\sum_{\text{public}}(1-\rho_w)\big(1-e^{-(t-t_p)/1200}\big)\,e^{-(t-t_p)/43200}
@@ -279,7 +279,7 @@ $$
 R(t)=\tanh\Big(\sum_{\text{obs}} r_o\,e^{-(t-t_o)/21600}\Big)
 $$
 
-**群的活躍度與冷場。** 無來源的機會還要乘上兩個因子：$A$ 是這個群過去 48 小時的真人活躍度，$G$ 描述「剛安靜下來」這件事：
+**群的活跃度与冷场。** 无来源的机会还要乘上两个因子：$A$ 是这个群过去 48 小时的真人活跃度，$G$ 描述“刚安静下来”这件事：
 
 $$
 H(t)=\sum_{\text{human}} e^{-(t-t_i)/172800},\qquad A(t)=\frac{H(t)}{H(t)+80}
@@ -289,50 +289,50 @@ $$
 G(s)=\big(1-e^{-s/600}\big)\,e^{-s/64800},\qquad s=t-t_{\text{last human}}
 $$
 
-最後是機會率，以及一段時間 $\Delta t$ 內出現機會的機率：
+最后是机会率，以及一段时间 $\Delta t$ 内出现机会的概率：
 
 $$
-\lambda_{\text{intrinsic}}=\frac{A(t)\,G(s)\,\sigma(z)}{600},\qquad P(\text{機會}\mid\Delta t)=1-e^{-\lambda_{\text{total}}\,\Delta t}
+\lambda_{\text{intrinsic}}=\frac{A(t)\,G(s)\,\sigma(z)}{600},\qquad P(\text{机会}\mid\Delta t)=1-e^{-\lambda_{\text{total}}\,\Delta t}
 $$
 
-$\lambda_{\text{total}}$ 還包括有來源的機會（Jev 支持的話題、記憶、聯繫），它們各自有非負的發生率，同一輪一起競爭。
+$\lambda_{\text{total}}$ 还包括有来源的机会（Jev 支持的话题、记忆、联系），它们各自有非负的发生率，同一轮一起竞争。
 
-<figure class="diagram"><svg viewBox="0 0 560 236" role="img" aria-label="沉默之後無來源機會率因子的變化：熱鬧的群在約 45 分鐘達到 0.79，6 小時 0.58，24 小時 0.20，48 小時 0.05；普通的群分別是 0.47、0.34、0.10、0.02。"><line class="grid" x1="48" y1="192.0" x2="540" y2="192.0"/><text x="40" y="196.0" text-anchor="end" class="m">0</text><line class="grid" x1="48" y1="150.5" x2="540" y2="150.5"/><text x="40" y="154.5" text-anchor="end" class="m">0.25</text><line class="grid" x1="48" y1="109.0" x2="540" y2="109.0"/><text x="40" y="113.0" text-anchor="end" class="m">0.5</text><line class="grid" x1="48" y1="67.5" x2="540" y2="67.5"/><text x="40" y="71.5" text-anchor="end" class="m">0.75</text><line class="grid" x1="48" y1="26.0" x2="540" y2="26.0"/><text x="40" y="30.0" text-anchor="end" class="m">1</text><text x="48.0" y="210" text-anchor="middle" class="m">0h</text><text x="109.5" y="210" text-anchor="middle" class="m">6h</text><text x="171.0" y="210" text-anchor="middle" class="m">12h</text><text x="294.0" y="210" text-anchor="middle" class="m">24h</text><text x="417.0" y="210" text-anchor="middle" class="m">36h</text><text x="540.0" y="210" text-anchor="middle" class="m">48h</text><text x="294" y="232" text-anchor="middle" class="m">距離最後一則真人訊息的時間</text><polyline class="sb" points="48.0,192.0 48.5,156.3 49.0,130.0 49.5,110.6 50.0,96.5 50.6,86.1 51.1,78.6 51.6,73.1 52.1,69.2 52.6,66.3 53.1,64.4 53.6,63.0 54.1,62.1 54.7,61.6 55.2,61.3 55.7,61.1 56.2,61.1 56.7,61.2 57.2,61.4 57.7,61.7 58.2,61.9 58.2,61.9 63.4,65.4 68.5,69.1 73.6,72.7 78.8,76.1 83.9,79.5 89.0,82.8 94.1,86.0 99.2,89.1 104.4,92.1 109.5,95.0 114.6,97.9 119.8,100.6 124.9,103.3 130.0,105.9 135.1,108.4 140.2,110.9 145.4,113.3 150.5,115.6 155.6,117.8 160.8,120.0 165.9,122.1 171.0,124.2 176.1,126.2 181.2,128.1 186.4,130.0 191.5,131.8 196.6,133.6 201.8,135.3 206.9,137.0 212.0,138.6 217.1,140.2 222.2,141.8 227.4,143.3 232.5,144.7 237.6,146.1 242.8,147.5 247.9,148.8 253.0,150.1 258.1,151.3 263.2,152.5 268.4,153.7 273.5,154.9 278.6,156.0 283.8,157.0 288.9,158.1 294.0,159.1 299.1,160.1 304.2,161.0 309.4,162.0 314.5,162.9 319.6,163.7 324.8,164.6 329.9,165.4 335.0,166.2 340.1,167.0 345.2,167.7 350.4,168.5 355.5,169.2 360.6,169.9 365.8,170.5 370.9,171.2 376.0,171.8 381.1,172.4 386.2,173.0 391.4,173.6 396.5,174.1 401.6,174.7 406.8,175.2 411.9,175.7 417.0,176.2 422.1,176.7 427.2,177.2 432.4,177.6 437.5,178.1 442.6,178.5 447.8,178.9 452.9,179.3 458.0,179.7 463.1,180.1 468.2,180.4 473.4,180.8 478.5,181.1 483.6,181.5 488.8,181.8 493.9,182.1 499.0,182.4 504.1,182.7 509.2,183.0 514.4,183.3 519.5,183.5 524.6,183.8 529.8,184.0 534.9,184.3 540.0,184.5"/><polyline class="sa" points="48.0,192.0 48.5,170.6 49.0,154.8 49.5,143.2 50.0,134.8 50.6,128.6 51.1,124.1 51.6,120.8 52.1,118.5 52.6,116.8 53.1,115.7 53.6,114.9 54.1,114.4 54.7,114.1 55.2,113.9 55.7,113.9 56.2,113.9 56.7,114.0 57.2,114.1 57.7,114.3 58.2,114.5 58.2,114.5 63.4,116.8 68.5,119.3 73.6,121.6 78.8,123.9 83.9,126.2 89.0,128.3 94.1,130.4 99.2,132.4 104.4,134.4 109.5,136.2 114.6,138.1 119.8,139.8 124.9,141.5 130.0,143.2 135.1,144.8 140.2,146.4 145.4,147.9 150.5,149.3 155.6,150.7 160.8,152.1 165.9,153.4 171.0,154.7 176.1,155.9 181.2,157.1 186.4,158.3 191.5,159.4 196.6,160.5 201.8,161.5 206.9,162.5 212.0,163.5 217.1,164.5 222.2,165.4 227.4,166.3 232.5,167.1 237.6,168.0 242.8,168.8 247.9,169.5 253.0,170.3 258.1,171.0 263.2,171.7 268.4,172.4 273.5,173.1 278.6,173.7 283.8,174.3 288.9,174.9 294.0,175.5 299.1,176.0 304.2,176.6 309.4,177.1 314.5,177.6 319.6,178.1 324.8,178.6 329.9,179.0 335.0,179.5 340.1,179.9 345.2,180.3 350.4,180.7 355.5,181.1 360.6,181.4 365.8,181.8 370.9,182.1 376.0,182.5 381.1,182.8 386.2,183.1 391.4,183.4 396.5,183.7 401.6,184.0 406.8,184.3 411.9,184.5 417.0,184.8 422.1,185.0 427.2,185.3 432.4,185.5 437.5,185.7 442.6,185.9 447.8,186.2 452.9,186.4 458.0,186.6 463.1,186.7 468.2,186.9 473.4,187.1 478.5,187.3 483.6,187.4 488.8,187.6 493.9,187.7 499.0,187.9 504.1,188.0 509.2,188.2 514.4,188.3 519.5,188.4 524.6,188.6 529.8,188.7 534.9,188.8 540.0,188.9"/><circle class="dot-b" cx="55.7" cy="61.1" r="4"><title>熱鬧的群，沉默 45 分鐘：0.79</title></circle><circle class="dot-b" cx="109.5" cy="95.0" r="4"><title>熱鬧的群，沉默 6 小時：0.58</title></circle><circle class="dot-b" cx="294.0" cy="159.1" r="4"><title>熱鬧的群，沉默 24 小時：0.20</title></circle><circle class="dot-a" cx="55.7" cy="113.9" r="4"><title>普通的群，沉默 45 分鐘：0.47</title></circle><circle class="dot-a" cx="109.5" cy="136.2" r="4"><title>普通的群，沉默 6 小時：0.34</title></circle><circle class="dot-a" cx="294.0" cy="175.5" r="4"><title>普通的群，沉默 24 小時：0.10</title></circle><text x="79" y="64">熱鬧的群 H₀ = 400</text><text x="63" y="175">普通的群 H₀ = 80</text><rect class="neg" x="400" y="4" width="14" height="4" rx="1"/><text x="418" y="10" text-anchor="start" class="m">熱鬧的群</text><rect class="pos" x="476" y="4" width="14" height="4" rx="1"/><text x="494" y="10" text-anchor="start" class="m">普通的群</text></svg><figcaption>圖四　群安靜下來之後，無來源機會率的因子 A(t)·G(s)。冷場約 45 分鐘時最高，之後隨沉默和活躍度一起衰減；從來沒人說話的群，這條線永遠是 0。</figcaption></figure>
+<figure class="diagram"><svg viewBox="0 0 560 236" role="img" aria-label="沉默之后无来源机会率因子的变化：热闹的群在约 45 分钟达到 0.79，6 小时 0.58，24 小时 0.20，48 小时 0.05；普通的群分别是 0.47、0.34、0.10、0.02。"><line class="grid" x1="48" y1="192.0" x2="540" y2="192.0"/><text x="40" y="196.0" text-anchor="end" class="m">0</text><line class="grid" x1="48" y1="150.5" x2="540" y2="150.5"/><text x="40" y="154.5" text-anchor="end" class="m">0.25</text><line class="grid" x1="48" y1="109.0" x2="540" y2="109.0"/><text x="40" y="113.0" text-anchor="end" class="m">0.5</text><line class="grid" x1="48" y1="67.5" x2="540" y2="67.5"/><text x="40" y="71.5" text-anchor="end" class="m">0.75</text><line class="grid" x1="48" y1="26.0" x2="540" y2="26.0"/><text x="40" y="30.0" text-anchor="end" class="m">1</text><text x="48.0" y="210" text-anchor="middle" class="m">0h</text><text x="109.5" y="210" text-anchor="middle" class="m">6h</text><text x="171.0" y="210" text-anchor="middle" class="m">12h</text><text x="294.0" y="210" text-anchor="middle" class="m">24h</text><text x="417.0" y="210" text-anchor="middle" class="m">36h</text><text x="540.0" y="210" text-anchor="middle" class="m">48h</text><text x="294" y="232" text-anchor="middle" class="m">距离最后一条真人消息的时间</text><polyline class="sb" points="48.0,192.0 48.5,156.3 49.0,130.0 49.5,110.6 50.0,96.5 50.6,86.1 51.1,78.6 51.6,73.1 52.1,69.2 52.6,66.3 53.1,64.4 53.6,63.0 54.1,62.1 54.7,61.6 55.2,61.3 55.7,61.1 56.2,61.1 56.7,61.2 57.2,61.4 57.7,61.7 58.2,61.9 58.2,61.9 63.4,65.4 68.5,69.1 73.6,72.7 78.8,76.1 83.9,79.5 89.0,82.8 94.1,86.0 99.2,89.1 104.4,92.1 109.5,95.0 114.6,97.9 119.8,100.6 124.9,103.3 130.0,105.9 135.1,108.4 140.2,110.9 145.4,113.3 150.5,115.6 155.6,117.8 160.8,120.0 165.9,122.1 171.0,124.2 176.1,126.2 181.2,128.1 186.4,130.0 191.5,131.8 196.6,133.6 201.8,135.3 206.9,137.0 212.0,138.6 217.1,140.2 222.2,141.8 227.4,143.3 232.5,144.7 237.6,146.1 242.8,147.5 247.9,148.8 253.0,150.1 258.1,151.3 263.2,152.5 268.4,153.7 273.5,154.9 278.6,156.0 283.8,157.0 288.9,158.1 294.0,159.1 299.1,160.1 304.2,161.0 309.4,162.0 314.5,162.9 319.6,163.7 324.8,164.6 329.9,165.4 335.0,166.2 340.1,167.0 345.2,167.7 350.4,168.5 355.5,169.2 360.6,169.9 365.8,170.5 370.9,171.2 376.0,171.8 381.1,172.4 386.2,173.0 391.4,173.6 396.5,174.1 401.6,174.7 406.8,175.2 411.9,175.7 417.0,176.2 422.1,176.7 427.2,177.2 432.4,177.6 437.5,178.1 442.6,178.5 447.8,178.9 452.9,179.3 458.0,179.7 463.1,180.1 468.2,180.4 473.4,180.8 478.5,181.1 483.6,181.5 488.8,181.8 493.9,182.1 499.0,182.4 504.1,182.7 509.2,183.0 514.4,183.3 519.5,183.5 524.6,183.8 529.8,184.0 534.9,184.3 540.0,184.5"/><polyline class="sa" points="48.0,192.0 48.5,170.6 49.0,154.8 49.5,143.2 50.0,134.8 50.6,128.6 51.1,124.1 51.6,120.8 52.1,118.5 52.6,116.8 53.1,115.7 53.6,114.9 54.1,114.4 54.7,114.1 55.2,113.9 55.7,113.9 56.2,113.9 56.7,114.0 57.2,114.1 57.7,114.3 58.2,114.5 58.2,114.5 63.4,116.8 68.5,119.3 73.6,121.6 78.8,123.9 83.9,126.2 89.0,128.3 94.1,130.4 99.2,132.4 104.4,134.4 109.5,136.2 114.6,138.1 119.8,139.8 124.9,141.5 130.0,143.2 135.1,144.8 140.2,146.4 145.4,147.9 150.5,149.3 155.6,150.7 160.8,152.1 165.9,153.4 171.0,154.7 176.1,155.9 181.2,157.1 186.4,158.3 191.5,159.4 196.6,160.5 201.8,161.5 206.9,162.5 212.0,163.5 217.1,164.5 222.2,165.4 227.4,166.3 232.5,167.1 237.6,168.0 242.8,168.8 247.9,169.5 253.0,170.3 258.1,171.0 263.2,171.7 268.4,172.4 273.5,173.1 278.6,173.7 283.8,174.3 288.9,174.9 294.0,175.5 299.1,176.0 304.2,176.6 309.4,177.1 314.5,177.6 319.6,178.1 324.8,178.6 329.9,179.0 335.0,179.5 340.1,179.9 345.2,180.3 350.4,180.7 355.5,181.1 360.6,181.4 365.8,181.8 370.9,182.1 376.0,182.5 381.1,182.8 386.2,183.1 391.4,183.4 396.5,183.7 401.6,184.0 406.8,184.3 411.9,184.5 417.0,184.8 422.1,185.0 427.2,185.3 432.4,185.5 437.5,185.7 442.6,185.9 447.8,186.2 452.9,186.4 458.0,186.6 463.1,186.7 468.2,186.9 473.4,187.1 478.5,187.3 483.6,187.4 488.8,187.6 493.9,187.7 499.0,187.9 504.1,188.0 509.2,188.2 514.4,188.3 519.5,188.4 524.6,188.6 529.8,188.7 534.9,188.8 540.0,188.9"/><circle class="dot-b" cx="55.7" cy="61.1" r="4"><title>热闹的群，沉默 45 分钟：0.79</title></circle><circle class="dot-b" cx="109.5" cy="95.0" r="4"><title>热闹的群，沉默 6 小时：0.58</title></circle><circle class="dot-b" cx="294.0" cy="159.1" r="4"><title>热闹的群，沉默 24 小时：0.20</title></circle><circle class="dot-a" cx="55.7" cy="113.9" r="4"><title>普通的群，沉默 45 分钟：0.47</title></circle><circle class="dot-a" cx="109.5" cy="136.2" r="4"><title>普通的群，沉默 6 小时：0.34</title></circle><circle class="dot-a" cx="294.0" cy="175.5" r="4"><title>普通的群，沉默 24 小时：0.10</title></circle><text x="79" y="64">热闹的群 H₀ = 400</text><text x="63" y="175">普通的群 H₀ = 80</text><rect class="neg" x="400" y="4" width="14" height="4" rx="1"/><text x="418" y="10" text-anchor="start" class="m">热闹的群</text><rect class="pos" x="476" y="4" width="14" height="4" rx="1"/><text x="494" y="10" text-anchor="start" class="m">普通的群</text></svg><figcaption>图四　群安静下来之后，无来源机会率的因子 A(t)·G(s)。冷场约 45 分钟时最高，之后随沉默和活跃度一起衰减；从来没人说话的群，这条线永远是 0。</figcaption></figure>
 
-| 沉默時間 | 熱鬧的群（H₀ = 400） | 普通的群（H₀ = 80） |
+| 沉默时间 | 热闹的群（H₀ = 400） | 普通的群（H₀ = 80） |
 | --- | --- | --- |
-| 45 分鐘 | 0.79 | 0.47 |
-| 6 小時 | 0.58 | 0.34 |
-| 24 小時 | 0.20 | 0.10 |
-| 48 小時 | 0.05 | 0.02 |
+| 45 分钟 | 0.79 | 0.47 |
+| 6 小时 | 0.58 | 0.34 |
+| 24 小时 | 0.20 | 0.10 |
+| 48 小时 | 0.05 | 0.02 |
 
-這就是我想要的形狀：熱鬧的群冷場之後，Yuki 有機會自然地接一句；沉默越久，機會越低；一個從來沒人說話的群，$H=0$，機會率就是 0。整個模型裡沒有「沉默滿幾小時」「每天最多幾次」這種硬規則。
+这就是我想要的形状：热闹的群冷场之后，Yuki 有机会自然地接一句；沉默越久，机会越低；一个从来没人说话的群，$H=0$，机会率就是 0。整个模型里没有“沉默满几小时”“每天最多几次”这种硬规则。
 
-同樣要寫清楚的是限制：語義參與目前**預設關閉**；所有回放都用合成軌跡，只能證明機制，不能證明真實群聊裡的社交效果。
+同样要写清楚的是限制：语义参与目前**默认关闭**；所有回放都用合成轨迹，只能证明机制，不能证明真实群聊里的社交效果。
 
-## 工程：怎麼讓一個人維護得動
+## 工程：怎么让一个人维护得动
 
-**發布流程。** 3.5.2 開始用 GHCR 發不可變版本的映像檔，3.5.3 加了引導式安裝（`qq-ai-bot-cli setup`）。那一天的 PR #25–#30 幾乎全是在修發布流程本身：NoneBot 把逗號分隔的 `SUPERUSERS` 當 JSON 解析、Genie-TTS 在匯入時就檢查模型路徑、Windows 上 root 建立的掛載檔案讓 UID 10001 讀不到……發布流程本身也需要測試。
+**发布流程。** 3.5.2 开始用 GHCR 发不可变版本的镜像，3.5.3 加了引导式安装（`qq-ai-bot-cli setup`）。那一天的 PR #25–#30 几乎全是在修发布流程本身：NoneBot 把逗号分隔的 `SUPERUSERS` 当 JSON 解析、Genie-TTS 在导入时就检查模型路径、Windows 上 root 建立的挂载文件让 UID 10001 读不到……发布流程本身也需要测试。
 
-**部署紀律。** 幾乎每個 PR 的最後都有一段部署說明：本機建置 linux/amd64 映像檔再傳到伺服器，只替換 Bot 容器，QQ 網關（NapCat／SnowLuma）不重建、登入狀態保留；先做一致性備份；回退時換回舊映像檔，但**不用舊資料庫覆蓋新訊息**。
+**部署纪律。** 几乎每个 PR 的最后都有一段部署说明：本地构建 linux/amd64 镜像再传到服务器，只替换 Bot 容器，QQ 网关（NapCat／SnowLuma）不重建、登录状态保留；先做一致性备份；回退时换回旧镜像，但**不用旧数据库覆盖新消息**。
 
-**測試數量。** #1 合併時有 36 個測試。3.8.0 收尾時我刪掉過渡期的測試，壓到 655 個，之後設了 800 個的上限，逼自己新增測試前先想清楚；上限後來逐步放寬，#127 取消；#156 的 CI 跑了 1,427 個。
+**测试数量。** #1 合并时有 36 个测试。3.8.0 收尾时我删掉过渡期的测试，压到 655 个，之后设了 800 个的上限，逼自己新增测试前先想清楚；上限后来逐步放宽，#127 取消；#156 的 CI 跑了 1,427 个。
 
-**真實事故。** 後期的 PR 常常以一段生產事故開頭：9 月 23 日 23:17，SnowLuma 登入探測逾時斷線，一個 Work 被掛起（#131）；9 月 25 日 03:54，一張圖片存進帳本了，但緊接著的 @ 訊息在寫入前連線中斷，從來沒變成內部事件（#146）；9 月 26 日，快速重連留下一個過期的連線控制代碼，`/healthz` 說已連線，但所有訊息都被丟掉（#149）。每一個都變成了回歸測試。
+**真实事故。** 后期的 PR 常常以一段生产事故开头：9 月 23 日 23:17，SnowLuma 登录探测超时断线，一个 Work 被挂起（#131）；9 月 25 日 03:54，一张图片存进账本了，但紧接着的 @ 消息在写入前连接中断，从来没变成内部事件（#146）；9 月 26 日，快速重连留下一个过期的连接句柄，`/healthz` 说已连接，但所有消息都被丢掉（#149）。每一个都变成了回归测试。
 
-**開發方式。** 比較大的改動我會先寫任務書，定清楚合同和驗收條件，再交給 coding agent 施工；`docs/architecture` 裡現在有二十幾份任務書。9 月 22 日那批修復，我開了一個整合分支 #124，把九個待審 PR 組合起來解衝突，分別審查再一起驗證。PR 描述也逐漸形成一種習慣：**做了什麼、沒做什麼、哪些還沒被證明**，分開寫。
+**开发方式。** 比较大的改动我会先写任务书，定清楚合同和验收条件，再交给 coding agent 施工；`docs/architecture` 里现在有二十几份任务书。9 月 22 日那批修复，我开了一个集成分支 #124，把九个待审 PR 组合起来解决冲突，分别审查再一起验证。PR 描述也逐渐形成一种习惯：**做了什么、没做什么、哪些还没被证明**，分开写。
 
-## 3.8.4 之後
+## 3.8.4 之后
 
-- **#152**：除了 DeepSeek，Yuki 現在也能直接用 Claude Messages 和 Gemini 的原生協定，並有 OpenAI、Qwen、Kimi、GLM 等十幾家的預設設定。不同供應商共用同一套執行、預算和權限合同。
-- **#153**：為 WebUI 打地基的 Control Plane。所有管理操作都有回執；結果未知的操作不會自動重跑，也沒有「強制成功」按鈕。
-- **#154**：按實際呼叫掃描，刪掉沒有消費者的舊程式碼，淨減 1,049 行。
-- **#155**：持久化執行軌跡：每一輪實際送出的請求、可讀的思考、工具結果，以後都能在 WebUI 上逐輪查看。
-- **#156**：手帳風格的 WebUI 草稿，React + TypeScript，還在按功能域一塊一塊蓋。
-- **接下來**：Telegram 平台適配器。身份模型在 3.8.0 已經和 QQ 解綁，這會是 Yuki 第一次離開 QQ。
+- **#152**：除了 DeepSeek，Yuki 现在也能直接用 Claude Messages 和 Gemini 的原生协议，并有 OpenAI、Qwen、Kimi、GLM 等十几家的默认设置。不同供应商共用同一套执行、预算和权限合同。
+- **#153**：为 WebUI 打地基的 Control Plane。所有管理操作都有回执；结果未知的操作不会自动重跑，也没有“强制成功”按钮。
+- **#154**：按实际调用扫描，删掉没有消费者的旧代码，净减 1,049 行。
+- **#155**：持久化执行轨迹：每一轮实际送出的请求、可读的思考、工具结果，以后都能在 WebUI 上逐轮查看。
+- **#156**：手帐风格的 WebUI 草稿，React + TypeScript，还在按功能域一块一块盖。
+- **接下来**：Telegram 平台适配器。身份模型在 3.8.0 已经和 QQ 解绑，这会是 Yuki 第一次离开 QQ。
 
-## 最後
+## 最后
 
-謝謝一起提交過程式碼的小尤和 Hilbert-beinghappy（坤坤遊戲外掛就來自 Hilbert-beinghappy），也謝謝每一個在群裡被 Yuki 打擾過、或等它開口等了很久的人。
+谢谢一起提交过代码的小尤和 Hilbert-beinghappy（坤坤游戏插件就来自 Hilbert-beinghappy），也谢谢每一个在群里被 Yuki 打扰过、或等它开口等了很久的人。
 
-有興趣的話歡迎到 [GitHub](https://github.com/YuanYeYouTao/Yuki) 看看、開 issue 或給顆星。
+有兴趣的话欢迎到 [GitHub](https://github.com/YuanYeYouTao/Yuki) 看看、开 issue 或给颗星。

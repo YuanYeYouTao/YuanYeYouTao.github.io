@@ -7,12 +7,12 @@ import { locales, isEnglish, tagHref } from '../../../i18n';
 export const getStaticPaths = locales;
 const en = isEnglish(Astro.url);
 const tags = getTags(await getPosts(en));
-const title = en ? 'All tags' : '所有標籤';
+const title = en ? 'All tags' : '所有标签';
 ---
 
 <Base title={title}>
   <Title title={title} label={en ? 'Journal' : 'Tags'} />
-  <nav aria-label={en ? 'Tags' : '標籤'} class="wrap topic-list">
+  <nav aria-label={en ? 'Tags' : '标签'} class="wrap topic-list">
     {tags.map(([tag, n]) => (
       <a class="tag" href={tagHref(tag, en)}>
         {tag} · {n}

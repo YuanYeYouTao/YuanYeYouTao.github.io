@@ -23,15 +23,15 @@ export async function getStaticPaths() {
 }
 const en = isEnglish(Astro.url);
 const journal = localPath('/blog/', en);
-const bookmarks = en ? 'Bookmarks' : '我的書籤';
-const ribbon = en ? 'Bookmark this passage' : '為這段加書籤';
-const copy = en ? 'Copy link to this passage' : '複製閱讀位置連結';
-const sizeLabel = en ? 'Text size' : '閱讀字級';
-const top = en ? 'Back to the top' : '回到文章開頭';
+const bookmarks = en ? 'Bookmarks' : '我的书签';
+const ribbon = en ? 'Bookmark this passage' : '为这段加书签';
+const copy = en ? 'Copy link to this passage' : '复制阅读位置链接';
+const sizeLabel = en ? 'Text size' : '阅读字号';
+const top = en ? 'Back to the top' : '回到文章开头';
 const { post, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
-const contents = toc.length > 1 ? (en ? 'Contents' : '文章目錄') : bookmarks;
+const contents = toc.length > 1 ? (en ? 'Contents' : '文章目录') : bookmarks;
 const { title, description, author, pubDate, updatedDate, tags, cover } = post.data;
 const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
 ---
@@ -52,7 +52,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
           <time datetime={pubDate.toISOString()}>{fmt(pubDate)}</time>
           {updatedDate && (
             <span>
-              {en ? 'Updated' : '更新於'} {fmt(updatedDate)}
+              {en ? 'Updated' : '更新于'} {fmt(updatedDate)}
             </span>
           )}
           <span>{minutes(post.body, en)}</span>
@@ -68,7 +68,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
       </div>
     </header>
     <div id="ribbons" class:list={['wrap', 'paper', { 'has-toc': toc.length > 1 }]}>
-      <aside class="toc" aria-label={en ? 'Reading tools' : '閱讀工具'}>
+      <aside class="toc" aria-label={en ? 'Reading tools' : '阅读工具'}>
         <button
           hidden={toc.length <= 1}
           class="toggle"
@@ -83,7 +83,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
         </button>
         <div class="toc-title">
           <Icon name="book" size={21} />
-          {toc.length > 1 ? (en ? 'Contents' : '目錄') : en ? 'Journal' : '日誌'}
+          {toc.length > 1 ? (en ? 'Contents' : '目录') : en ? 'Journal' : '日志'}
         </div>
         <div id="contents">
           {toc.length > 1 && (
@@ -103,7 +103,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
             <template>
               <div>
                 <a></a>
-                <button type="button" title={en ? 'Remove bookmark' : '移除書籤'}>
+                <button type="button" title={en ? 'Remove bookmark' : '移除书签'}>
                   <Icon name="close" size={15} />
                 </button>
               </div>
@@ -125,7 +125,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
         <div id="type-size" role="group" aria-label={sizeLabel} hidden>
           {['small', 'normal', 'large'].map((size, i) => (
             <button type="button" data-font-size={size} aria-pressed={i === 1 ? 'true' : 'false'}>
-              {(en ? ['Small', 'Default', 'Large'] : ['小', '標準', '大'])[i]}
+              {(en ? ['Small', 'Default', 'Large'] : ['小', '标准', '大'])[i]}
             </button>
           ))}
         </div>
@@ -169,7 +169,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
           </p>
         )}
       </div>
-      <nav class="pager" aria-label={en ? 'Browse journal' : '日誌導覽'}>
+      <nav class="pager" aria-label={en ? 'Browse journal' : '日志导航'}>
         {[prev, next].map(
           (item, i) =>
             item && (
@@ -190,7 +190,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
         class="reading-progress"
         max="1"
         value="0"
-        aria-label={en ? 'Reading progress' : '閱讀進度'}
+        aria-label={en ? 'Reading progress' : '阅读进度'}
       ></progress>
     </div>
   </article>

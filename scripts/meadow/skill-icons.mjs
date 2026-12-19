@@ -71,40 +71,6 @@ function paint(name) {
     fill('M0 -8L6 -2L0 5L-6 -2Z', grad(-4, -6, 4, 2, ...gold), '#42201a');
     fill('M0 -6L3 -2L0 2L-3 -2Z', grad(-1, -5, 2, 1, '#ffb27e', '#e12625', '#57142d'), '#70261a');
     flare(-4, -37, 6);
-  } else if (name === 'ice') {
-    const frost = c.createRadialGradient(31, 42, 1, 31, 42, 27);
-    frost.addColorStop(0, '#32d3ff98');
-    frost.addColorStop(1, '#1885ff00');
-    c.fillStyle = frost;
-    c.fillRect(0, 0, 64, 64);
-    function shard(x, y, angle, length, width) {
-      c.save();
-      c.translate(x, y);
-      c.rotate(angle);
-      c.scale(width / 10, length / 47);
-      fill(
-        'M0 -47L10 -35L9 -5L4 0L-8 -3L-10 -34Z',
-        grad(-4, -46, 4, -1, '#eaffff', '#80e7ff', '#1e87eb', '#1d3379'),
-        '#013877',
-        1.8
-      );
-      fill('M0 -47L0 -30L-10 -34Z', '#d5ffff');
-      fill('M0 -47L10 -35L0 -30Z', '#69d9ff');
-      fill('M0 -30L10 -35L8 -6L3 0Z', grad(2, -34, 5, -1, '#2982dc', '#102b84', '#40bcff'));
-      fill('M-10 -34L-7 -32L-5 -11ZM0 -47L2 -35L0 -13L-2 -31Z', '#f0ffff');
-      fill('M-9 -26L0 -31L-7 -15ZM9 -24L9 -14L2 -8Z', '#9efaff94');
-      fill('M-7 -3L0 -15L8 -6L4 0Z', '#65dcffab');
-      c.restore();
-    }
-    shard(28, 54, -0.55, 44, 8);
-    shard(36, 55, 0.47, 48, 8);
-    shard(33, 57, -0.04, 55, 10);
-    shard(25, 59, -0.88, 29, 6);
-    shard(38, 60, 0.83, 28, 7);
-    shard(29, 61, 0.25, 23, 6);
-    flare(24, 17, 7);
-    flare(50, 30, 4);
-    flare(15, 48, 3);
   } else if (name === 'dash') {
     // Flight feathers curl away from the wing joint. Paint the far row first.
     for (const [x, y, path, barb] of [

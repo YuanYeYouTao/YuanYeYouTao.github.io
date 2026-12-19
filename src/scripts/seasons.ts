@@ -17,7 +17,7 @@ function renderPicker(season: string) {
   const label = document.querySelector('[data-label]');
   if (!label) return;
   label.textContent = document.querySelector('[data-choice=' + season + ']')?.textContent?.trim() || season;
-  const prompt = document.documentElement.lang === 'en' ? 'Choose a season, currently ' : '選擇季節，現在是';
+  const prompt = document.documentElement.lang === 'en' ? 'Choose a season, currently ' : '选择季节，现在是';
   document.querySelector('[data-choose]')?.setAttribute('aria-label', prompt + label.textContent);
   for (const item of document.querySelectorAll<HTMLElement>('[data-choice]')) {
     item.setAttribute('aria-pressed', String(item.dataset.choice === selected));
@@ -60,7 +60,7 @@ async function choose(key: string) {
       group?.removeAttribute('aria-busy');
       if (notice)
         notice.textContent =
-          root.lang === 'en' ? 'Couldn’t load the scene. Try again.' : '風景未能載入，請再選一次。';
+          root.lang === 'en' ? 'Couldn’t load the scene. Try again.' : '风景未能加载，请再选一次。';
       return;
     }
     if (id !== request) return;

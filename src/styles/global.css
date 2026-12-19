@@ -19,7 +19,7 @@
   --cream: #fff6df;
   --gold: #ffda8a;
   --highlight: #9ad8fa;
-  --pixel: 'Ark UI', Ark, monospace;
+  --pixel: 'Ark UI', 'Lake UI', Ark, monospace;
   --display: 'Jersey 10', var(--pixel);
   --serif: 'Crimson Pro', Georgia, serif;
   --pad: clamp(24px, 8vw, 140px);

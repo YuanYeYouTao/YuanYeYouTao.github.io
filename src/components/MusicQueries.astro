@@ -5,27 +5,27 @@ const en = isEnglish(Astro.url);
 const samples = [
   [
     en ? 'Versions' : '找版本',
-    en ? 'Which one is the live version?' : '同名的歌，哪首是現場版？',
+    en ? 'Which one is the live version?' : '同名的歌，哪首是现场版？',
     'music_search',
-    en ? 'Search by song title' : '搜尋同名歌曲',
+    en ? 'Search by song title' : '搜索同名歌曲',
     'get_songs',
-    en ? 'Compare artists and albums' : '比對歌手和專輯',
+    en ? 'Compare artists and albums' : '对比歌手和专辑',
   ],
   [
-    en ? 'Lyrics' : '讀歌詞',
-    en ? 'Can I get the lyrics in rōmaji?' : '這首歌有日文的羅馬音嗎？',
+    en ? 'Lyrics' : '读歌词',
+    en ? 'Can I get the lyrics in rōmaji?' : '这首歌有日文的罗马音吗？',
     'get_songs',
-    en ? 'Check the track' : '確認曲目',
+    en ? 'Check the track' : '确认曲目',
     'get_lyrics',
-    en ? 'Read the lyrics, translation and rōmaji' : '查看原文、翻譯和羅馬音',
+    en ? 'Read the lyrics, translation and rōmaji' : '查看原文、翻译和罗马音',
   ],
   [
-    en ? 'Playlist' : '看歌單',
-    en ? 'Who has the most songs on this playlist?' : '這張歌單裡誰的歌最多？',
+    en ? 'Playlist' : '看歌单',
+    en ? 'Who has the most songs on this playlist?' : '这张歌单里谁的歌最多？',
     'get_playlist',
-    en ? 'Get playlist details' : '取得歌單資訊',
+    en ? 'Get playlist details' : '获取歌单信息',
     'get_playlist_statistics',
-    en ? 'Count tracks by artist' : '統計歌手的曲目數',
+    en ? 'Count tracks by artist' : '统计歌手的曲目数',
   ],
 ];
 ---
@@ -36,7 +36,7 @@ const samples = [
     <i></i>
   </div>
   <div class="examples">
-    <span>{en ? 'MCP · Sample queries' : 'MCP · 查詢示例'}</span>
+    <span>{en ? 'MCP · Sample queries' : 'MCP · 查询示例'}</span>
     {samples.map(([, question, first, a, second, b], i) => (
       <div class="sample" hidden={i > 0}>
         <p>{question}</p>
@@ -48,7 +48,7 @@ const samples = [
     ))}
   </div>
 </div>
-<div role="group" aria-label={en ? 'Sample queries for NetEase Cloud Music' : '網易雲音樂查詢示例'}>
+<div role="group" aria-label={en ? 'Sample queries for NetEase Cloud Music' : '网易云音乐查询示例'}>
   {samples.map(([label], i) => (
     <button data-query aria-pressed={i === 0}>
       {label}

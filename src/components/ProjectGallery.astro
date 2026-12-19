@@ -22,7 +22,7 @@ const [, file, alt] = examples[0];
   <button
     data-expand
     aria-haspopup="dialog"
-    aria-label={en ? 'Enlarge ' + name + ' preview' : '放大 ' + name + ' 的展示圖'}
+    aria-label={en ? 'Enlarge ' + name + ' preview' : '放大 ' + name + ' 的展示图'}
   >
     <img src={'/works/' + file} alt={alt} loading="lazy" decoding="async" />
     <span>
@@ -33,7 +33,7 @@ const [, file, alt] = examples[0];
     {glass && (
       <button data-live hidden aria-pressed="false">
         <Icon name="sparkle" size={15} />
-        {en ? 'Lens' : '透鏡'}
+        {en ? 'Lens' : '透镜'}
       </button>
     )}
     {examples.map(([title, file, alt, motion], i) => (
@@ -51,16 +51,16 @@ const [, file, alt] = examples[0];
       </button>
     ))}
   </div>
-  <dialog aria-label={name + (en ? ' enlarged preview' : ' 大圖')}>
+  <dialog aria-label={name + (en ? ' enlarged preview' : ' 大图')}>
     <form method="dialog">
       <button type="button" data-original aria-pressed="false">
         {en ? 'Actual size' : '原始尺寸'}
       </button>
-      <button aria-label={en ? 'Close' : '關閉'}>
+      <button aria-label={en ? 'Close' : '关闭'}>
         <Icon name="close" size={23} />
       </button>
     </form>
-    <div class="viewport" tabindex="0" aria-label={en ? 'Image viewer' : '檢視圖片'}></div>
+    <div class="viewport" tabindex="0" aria-label={en ? 'Image viewer' : '查看图片'}></div>
   </dialog>
 </project-gallery>
 <script>

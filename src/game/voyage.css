@@ -1,0 +1,704 @@
+/* All active-play labels sit outside the controls' hit areas. */
+#journey {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: Georgia, 'Songti SC', serif;
+  color: #fff2cf;
+  text-shadow: 0 2px 3px #070a13;
+}
+#mission,
+#message {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+#mission {
+  top: 2%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85em;
+  padding: 0.44em 1.2em;
+  background: linear-gradient(98deg, #0b1727ce, #111c32ef, #0b1727ce);
+  border-block: 1px solid #e5ce94c2;
+  border-radius: 3px;
+  box-shadow: 0 3px 12px #08152740;
+  font-size: clamp(14px, 1.38cqw, 24px);
+}
+#number {
+  color: #e4c699;
+  white-space: nowrap;
+  font-size: 0.89em;
+  letter-spacing: 0.06em;
+}
+#mark {
+  color: #ffdf7a;
+  font-size: 1.16em;
+}
+#boss-health {
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 4px;
+  background: linear-gradient(#ffd4b8, #ff6757 40%, #b13039);
+  transform-origin: left;
+}
+#message {
+  top: 13%;
+  width: min(640px, 70%);
+  line-height: 1.5;
+  text-wrap: balance;
+  padding: 0.4em 1.6em;
+  background: linear-gradient(90deg, transparent, #050c1ec9 12% 88%, transparent);
+  font-size: clamp(14px, 1.24cqw, 20px);
+  transition: opacity 0.4s;
+}
+#message.quiet {
+  opacity: 0;
+}
+#game #veil {
+  grid-template-columns: min(520px, 85%);
+  grid-template-rows: minmax(0, auto);
+  padding: clamp(8px, 3vh, 36px) 0;
+  background: radial-gradient(ellipse, #05112673, #030912bf);
+}
+#folio {
+  align-self: center;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #d0b37b;
+  padding: clamp(12px, 2.3cqw, 26px);
+  background: radial-gradient(ellipse at 50% -70%, #405173, #111e32f7 70%, #0a1222f7);
+  box-shadow:
+    0 0 0 3px #0b1225,
+    inset 0 0 0 3px #0b1225,
+    inset 0 0 0 4px #d4bd7a6e,
+    0 10px 50px #01071899;
+}
+#scene-text,
+#collection {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #d4b677 #101b30;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+  padding: 5px;
+}
+#game #folio button {
+  touch-action: pan-y;
+  cursor: pointer;
+}
+#game #veil #status {
+  font:
+    italic 14px/1.4 Georgia,
+    'Songti SC',
+    serif;
+  letter-spacing: 0.07em;
+  color: #ead29e;
+}
+#game #veil h1 {
+  font-size: clamp(20px, 3cqw, 32px);
+  line-height: 1.4;
+  letter-spacing: 0.07em;
+  margin: 5px 0 10px;
+  text-indent: 0;
+}
+#speech,
+#reward,
+#collection p,
+#saving {
+  font-size: clamp(14px, 1.32cqw, 17px);
+  line-height: 1.67;
+  text-wrap: pretty;
+  margin: 8px auto;
+  white-space: pre-line;
+}
+#speech:not(:empty) {
+  border-top: 1px solid #ccac715c;
+  padding: 10px 4px 0;
+}
+#reward,
+#collection p,
+#saving {
+  font-size: 14px;
+  color: #ffe2a4;
+}
+#game #again,
+#game #answers button {
+  width: auto;
+  min-width: min(175px, 90%);
+  height: auto;
+  min-height: 42px;
+  padding: 7px 18px;
+  font-size: 16px;
+  margin: 7px auto;
+}
+#answers {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#game #answers button {
+  flex: 1;
+  min-width: min(160px, 95%);
+  font-size: 14px;
+}
+#veil:not([data-mode='pause']) :is(#layout, #volume, .byline) {
+  display: none;
+}
+#game #bookmarks {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  border-top: 1px solid #b8996663;
+  margin-top: 12px;
+  padding-top: 9px;
+}
+#game #bookmarks button,
+#game #collection button {
+  width: auto;
+  height: auto;
+  min-height: 40px;
+  box-shadow: none;
+  outline-offset: -4px;
+  outline-color: #d4af7626;
+  margin: 0;
+  padding: 6px;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: #f1d59f;
+  background: #0c1626;
+  border: 1px solid #d4af7666;
+}
+#game #bookmarks button {
+  flex: 1;
+}
+#game :is(#collection, #bookmarks) button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  color: #fff5ce;
+  background: #294761;
+  border-color: #ffda8f;
+}
+#game #collection button,
+#collection article {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  padding: 10px 12px;
+  margin: 6px auto;
+  line-height: 1.5;
+}
+#collection h2 {
+  margin: 0.1em 0 0.6em;
+  font-size: 20px;
+  font-weight: 500;
+}
+#collection h3 {
+  margin: 1em 0 0.4em;
+  font-size: 16px;
+  color: #f6dd9f;
+  letter-spacing: 0.07em;
+}
+#collection strong {
+  font-weight: 500;
+}
+#collection [aria-pressed='true'] strong::before {
+  content: '◆ ';
+  color: #98deff;
+}
+#collection span {
+  text-align: right;
+  color: #cfe0e9;
+  font-size: 13px;
+}
+#collection article {
+  padding: 7px 2px;
+  border-bottom: 1px solid #f3dcb82b;
+  font-size: 14px;
+}
+#collection article strong {
+  min-width: 30%;
+  color: #edce98;
+}
+#game #home {
+  z-index: 1;
+  line-height: 1.35;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  #game #veil {
+    grid-template-columns: min(480px, calc(100% - 24px - var(--safe-l) - var(--safe-r)));
+    padding: max(10px, var(--safe-t)) 0 max(10px, var(--safe-b));
+  }
+  #mission {
+    top: max(12px, var(--safe-t));
+    font-size: clamp(12px, 1.82vw, 17px);
+    gap: 0.56em;
+    padding: 0.46em 0.88em;
+    max-width: min(41vw, calc(100vw - var(--safe-l) - var(--safe-r) - 376px));
+    left: 54.5%;
+  }
+  #message {
+    top: auto;
+    bottom: var(--base);
+    left: 48%;
+    width: min(36vw, 400px);
+    font-size: clamp(12px, 1.65vw, 16px);
+    padding: 0 3px;
+    background: none;
+  }
+  #game #folio {
+    padding: 12px;
+  }
+  #game #bookmarks {
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+  #game #home {
+    top: max(4px, var(--safe-t));
+    left: max(6px, var(--safe-l));
+  }
+}
+@media (orientation: landscape) and (max-width: 760px) {
+  #game #veil {
+    grid-template-columns: min(500px, calc(100% - 120px));
+  }
+  #game #home {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  #game #mission {
+    left: 56%;
+    max-width: 31vw;
+  }
+  #game #message {
+    font-size: 12px;
+    bottom: 10px;
+  }
+  #game #folio {
+    padding: 8px 14px;
+  }
+  #game #veil h1 {
+    margin: 0;
+    font-size: 19px;
+  }
+  #game #speech {
+    padding: 4px;
+    margin: 4px 0;
+    font-size: 13px;
+    line-height: 1.38;
+  }
+}
+@media (orientation: portrait) and (pointer: coarse), (orientation: portrait) and (max-width: 760px) {
+  #game #veil {
+    padding-top: calc(var(--safe-t) + 42px);
+  }
+  #game #stage,
+  #journey {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  #journey {
+    position: relative;
+    align-self: stretch;
+    width: 100%;
+  }
+  #mission {
+    top: 7px;
+    max-width: 92%;
+    width: max-content;
+    left: 50%;
+    font-size: clamp(12px, 3.1vw, 16px);
+  }
+  #message {
+    left: 50%;
+    top: calc(100% + var(--gap) / 2);
+    bottom: auto;
+    transform: translate(-50%, -50%);
+    width: 96%;
+    font-size: clamp(12px, 3.25vw, 16px);
+    line-height: 1.25;
+  }
+  #game:has(#message:not(.quiet)) #tip {
+    visibility: hidden;
+  }
+}
+#keepsake {
+  display: block;
+}
+#loading {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #ffe4ad;
+}
+#speech:empty,
+#reward:empty {
+  display: none;
+}
+#souvenir,
+#collection img {
+  display: block;
+  max-width: 100%;
+  width: min(100%, 61.5dvh);
+  aspect-ratio: 3/2;
+  max-height: 41dvh;
+  height: auto;
+  margin: 3px auto 10px;
+  box-shadow:
+    0 0 0 2px #ecd7a2,
+    0 4px 9px #030916;
+  image-rendering: pixelated;
+}
+#collection summary {
+  list-style: none;
+  cursor: pointer;
+}
+#collection summary::-webkit-details-marker {
+  display: none;
+}
+#collection details article::after {
+  content: '▸';
+  color: #ffc966;
+}
+#collection details[open] article::after {
+  content: '▾';
+}
+#collection details p {
+  text-align: left;
+  color: #ece7d8;
+}
+#collection details p strong {
+  color: #9dc9f9;
+}
+#veil .byline {
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+@media (max-height: 480px), (max-width: 360px) {
+  #game #folio {
+    padding: 8px 13px;
+  }
+  #game #veil h1 {
+    margin: 1px 0;
+    font-size: 19px;
+    line-height: 1.2;
+  }
+  #game #speech,
+  #game #reward {
+    font-size: 13px;
+    line-height: 1.35;
+    padding: 4px 0;
+    margin: 2px 0;
+  }
+  #game #answers button {
+    min-width: 0;
+    line-height: 1.25;
+    padding: 6px;
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  #game #again,
+  #game #answers button {
+    margin: 4px auto;
+  }
+  #game #veil #status {
+    letter-spacing: 0;
+    font-size: 12px;
+  }
+  #game #bookmarks {
+    padding-top: 4px;
+    margin-top: 4px;
+  }
+  #game #bookmarks button {
+    font-size: 13px;
+    min-height: 36px;
+  }
+  #game #keepsake {
+    margin-bottom: 3px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #game #veil[data-mode='ending'] {
+    grid-template-columns: min(660px, calc(100% - 114px));
+  }
+  #game #souvenir {
+    float: left;
+    max-width: 43%;
+    height: auto;
+    margin: 4px 16px 4px 4px;
+    max-height: 48dvh;
+  }
+  #scene-text:has(#souvenir:not([hidden])) #status {
+    display: none;
+  }
+}
+@media (max-height: 560px) and (orientation: portrait) {
+  #game #souvenir {
+    max-height: 29dvh;
+    width: min(100%, 43.5dvh);
+  }
+}
+
+#veil .byline {
+  flex-wrap: wrap;
+}
+.byline details {
+  cursor: pointer;
+}
+.byline details div {
+  white-space: pre-line;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#talk {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  min-height: 30px;
+  padding: 4px 10px;
+  font:
+    600 clamp(13px, 1.2cqw, 17px)/1.25 Georgia,
+    'Songti SC',
+    serif;
+  color: #ffedbd;
+  background: linear-gradient(#293953f5, #091523f5);
+  border: 1px solid #e8c384;
+  box-shadow:
+    0 0 0 2px #101421,
+    0 4px 7px #060f2045;
+}
+#talk:before {
+  content: 'E';
+  display: inline-block;
+  color: #e9c17e;
+  margin-right: 7px;
+}
+#talk {
+  display: flex;
+}
+#talk:after {
+  content: '';
+  position: absolute;
+  inset: 100% 23% auto;
+  height: 9cqw;
+  background: linear-gradient(#e4c386 7px, transparent 7px);
+  clip-path: polygon(35% 0, 65% 0, 50% 8px, 100% 8px, 100% 100%, 0 100%, 0 8px, 50% 8px);
+}
+#game #veil[data-reading] {
+  grid-template-columns: min(1060px, 94%);
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0 0 clamp(10px, 1.7cqw, 24px);
+  background: linear-gradient(transparent 60%, #02050dac);
+}
+#game #veil[data-reading] #folio {
+  align-self: end;
+  text-align: left;
+
+  background: var(--brocade), var(--lacquer);
+  border: 16px solid transparent;
+  border-image: var(--brass-edge) 26 stretch;
+  padding: 1px 3px;
+}
+#game #veil[data-reading] #scene-text {
+  display: grid;
+  grid-template-columns: clamp(92px, 11cqw, 146px) minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  column-gap: clamp(12px, 2cqw, 28px);
+  padding: 1px;
+  cursor: pointer;
+}
+#game #veil[data-reading] #keepsake {
+  grid-area: 1 / 1 / 4 / 2;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  margin: 0;
+  border: 1px solid #e6bd77;
+  outline: 1px solid #251c2f;
+}
+#game #veil[data-reading] h1 {
+  grid-area: 1 / 2;
+  color: #ffdc91;
+  font-size: clamp(19px, 1.8cqw, 25px);
+  margin: 0;
+}
+#game #veil[data-reading] #status {
+  grid-area: 1 / 3;
+  text-align: right;
+  letter-spacing: 0;
+  font-size: 13px;
+  color: #c7c4b8;
+}
+#game #veil[data-reading] #speech {
+  grid-area: 2 / 2 / 3 / -1;
+  align-self: start;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 6px 0 10px;
+  font-size: clamp(17px, 1.68cqw, 23px);
+  line-height: 1.6;
+  color: #fff9ea;
+}
+#game #veil[data-reading] #reward {
+  grid-area: 3 / 2;
+  margin: 0;
+  color: #b8dcd7;
+  font-size: 13px;
+}
+#game #veil[data-reading] #answers,
+#game #veil[data-reading] #again {
+  grid-area: 3 / 3;
+  margin: 0;
+  justify-self: end;
+}
+#game #veil[data-reading] #answers {
+  flex-wrap: nowrap;
+}
+#game #veil[data-reading] :is(#again, #answers button) {
+  min-width: auto;
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 15px;
+  min-height: 35px;
+  white-space: nowrap;
+}
+#game #veil[data-reading] #bookmarks {
+  position: absolute;
+  top: 10px;
+  right: 3%;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+#game #veil[data-reading] #bookmarks button {
+  padding: 7px 16px;
+  min-height: 36px;
+  white-space: nowrap;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  #talk:before {
+    display: none;
+  }
+  #talk {
+    padding: 5px 8px;
+  }
+  #game #veil[data-reading] {
+    padding-bottom: max(12px, var(--safe-b));
+  }
+  #game #veil[data-reading] #bookmarks {
+    top: max(8px, var(--safe-t));
+    right: max(3%, var(--safe-r));
+  }
+  #game #veil[data-reading] #bookmarks button {
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 820px), (max-height: 520px) {
+  #game #veil[data-reading] #folio {
+    border-width: 12px;
+  }
+  #game #veil[data-reading] #scene-text {
+    grid-template-columns: clamp(62px, 12cqw, 92px) 1fr;
+    column-gap: 12px;
+  }
+  #game #veil[data-reading] #status {
+    display: none;
+  }
+  #game #veil[data-reading] #keepsake {
+    grid-area: 1 / 1 / 3;
+    align-self: start;
+  }
+  #game #veil[data-reading] #speech {
+    font-size: 16px;
+    margin: 3px 0 6px;
+    line-height: 1.45;
+  }
+  #game #veil[data-reading] #reward {
+    grid-area: 3 / 1 / 4 / -1;
+    justify-self: start;
+    max-width: 60%;
+    font-size: 12px;
+  }
+  #game #veil[data-reading] #answers,
+  #game #veil[data-reading] #again {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+  #game #veil[data-reading] #scene-text:has(#answers button) #reward {
+    grid-row: 4;
+    max-width: 100%;
+  }
+  #game #veil[data-reading] #answers button {
+    font-size: 14px;
+    white-space: normal;
+  }
+}
+@media (max-width: 540px) {
+  #game #veil[data-reading] #scene-text {
+    grid-template-columns: 78px 1fr;
+  }
+  #game #veil[data-reading] #speech {
+    min-height: 5.8em;
+  }
+  #game #veil[data-reading] #folio {
+    margin-bottom: max(0px, 12dvh - 36px);
+  }
+  #game #veil[data-reading] #answers {
+    width: 100%;
+  }
+  #game #veil[data-reading] #reward {
+    line-height: 1.25;
+  }
+}
+
+#game #veil[data-reading] :is(#again, #answers button),
+#game #talk {
+  background: linear-gradient(#181927, #080914);
+  border: 1px solid #96723d;
+  color: #ffe4a1;
+  box-shadow:
+    0 0 0 2px #0a090f,
+    inset 0 0 0 2px #0a0c15;
+}
+#game #veil[data-reading] :is(#again, #answers button):is(:focus-visible, :hover),
+#game #talk:hover {
+  background: #392f24;
+  color: #fffaca;
+}
+#game #veil:not([data-reading]) #folio {
+  background: var(--brocade), var(--lacquer);
+}
+#game #veil[data-reading] #speech {
+  font-weight: normal;
+}
+#game #veil[data-reading] #speech:lang(en) {
+  font-family: Georgia, serif;
+}
+#game #veil[data-reading] #answers {
+  max-width: 100%;
+}
+#talk::after {
+  height: 8px;
+  clip-path: polygon(34% 0, 66% 0, 50% 100%);
+}
+@media (pointer: coarse), (max-width: 760px) {
+  #talk {
+    min-height: 37px;
+  }
+}
+@media (min-width: 761px) and (pointer: fine) {
+  #game:has(#veil[data-reading]:not([hidden])) #rail {
+    visibility: hidden;
+  }
+  #game:has(#veil[data-reading]:not([hidden])) {
+    background: #06080f;
+  }
+}

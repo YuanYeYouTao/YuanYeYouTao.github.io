@@ -6,7 +6,7 @@ import { getPosts, getTags } from '../utils';
 import { isEnglish, localPath, tagHref } from '../i18n';
 const { tag } = Astro.props;
 const en = isEnglish(Astro.url);
-const title = en ? 'Journal' : '冒險日誌';
+const title = en ? 'Journal' : '冒险日志';
 const all = await getPosts(en);
 const view = tag ? all.filter((p) => p.data.tags.includes(tag)) : all;
 ---
@@ -14,7 +14,7 @@ const view = tag ? all.filter((p) => p.data.tags.includes(tag)) : all;
 <Base title={tag ? tag + ' · ' + title : title}>
   <Title title={tag || title} label={en ? (tag ? 'Journal' : 'Field notes') : 'Journal'} />
   <div class="wrap">
-    <nav class="topic-list" aria-label={en ? 'Filter by tag' : '依標籤篩選'}>
+    <nav class="topic-list" aria-label={en ? 'Filter by tag' : '按标签筛选'}>
       <a class="tag" href={localPath('/blog/', en)} aria-current={!tag ? 'page' : undefined}>
         {en ? 'All' : '全部'} <small>{all.length}</small>
       </a>

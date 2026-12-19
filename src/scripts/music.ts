@@ -201,12 +201,12 @@ export async function setMusic(track: Track | null, onError: () => void) {
 
 export function musicText(en: boolean) {
   return {
-    title: en ? 'Music box' : '音樂盒',
+    title: en ? 'Music box' : '音乐盒',
     sea: en ? 'Sea of Memories' : '追憶の海',
-    variation: en ? 'Seasonal variations' : '四季變奏',
+    variation: en ? 'Seasonal variations' : '四季变奏',
     volume: en ? 'Volume' : '音量',
     play: en ? 'Play ' : '播放',
-    pause: en ? 'Pause ' : '暫停',
-    error: en ? 'Playback failed. Try again.' : '播放失敗，請再試一次。',
+    pause: en ? 'Pause ' : '暂停',
+    error: en ? 'Playback failed. Try again.' : '播放失败，请再试一次。',
   };
 }

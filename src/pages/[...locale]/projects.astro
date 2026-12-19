@@ -16,7 +16,7 @@ const works = getWorks(en);
 const title = en ? 'Portfolio' : '作品集';
 const description = en
   ? 'Yuanye’s projects and open source contributions, from Yuki and Liquid Glass to SeekTTY and NetEase Cloud Music.'
-  : '遠野的作品與開源協作。從 Yuki、液態玻璃到 SeekTTY 和網易雲音樂 MCP。';
+  : '远野的作品与开源协作。从 Yuki、液态玻璃到 SeekTTY 和网易云音乐 MCP。';
 
 // One column per week, one row per weekday, from the dates in hello-2004.
 const message = [
@@ -75,17 +75,17 @@ const message = [
         <p>
           {en
             ? 'What if each square on GitHub’s contribution graph were a pixel? I set the dates on a series of commits to leave a little greeting on the calendar for 2004.'
-            : '如果把 GitHub 的每一格都當作一個像素呢？我把一組提交的日期排在 2004 年，給那一年的日曆留了句問候。'}
+            : '如果把 GitHub 的每一格都当作一个像素呢？我把一组提交的日期排在 2004 年，给那一年的日历留了句问候。'}
         </p>
         <a class="more" href={GITHUB + '/hello-2004'}>
-          {en ? 'See the calendar' : '看這張日曆'} <Icon name="external" size={16} />
+          {en ? 'See the calendar' : '看这张日历'} <Icon name="external" size={16} />
         </a>
       </div>
       <div
         class="pixels"
         role="img"
         aria-label={
-          en ? '47 green squares spelling HELLO on the calendar' : '用 47 個綠色格子在日曆上拼成 HELLO'
+          en ? '47 green squares spelling HELLO on the calendar' : '用 47 个绿色格子在日历上拼成 HELLO'
         }
       >
         {message

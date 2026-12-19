@@ -3,14 +3,14 @@
   font-weight: 400 500;
   font-display: swap;
   unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE30-FFEF, U+20000-323AF;
-  src: url('/fonts/noto-tc-book.woff2') format('woff2');
+  src: url('/fonts/noto-sc-book.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Lake Song';
   font-weight: 600 750;
   font-display: swap;
   unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE30-FFEF, U+20000-323AF;
-  src: url('/fonts/noto-tc-bold.woff2') format('woff2');
+  src: url('/fonts/noto-sc-bold.woff2') format('woff2');
 }
 #story {
   --article: 'Lake Latin', 'Lake Song', Georgia, var(--song);

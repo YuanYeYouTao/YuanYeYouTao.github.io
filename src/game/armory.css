@@ -1,0 +1,840 @@
+/* The brass plate uses a nine-slice sprite. Only the straight rails stretch. */
+#game #veil {
+  --brass-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='60' height='60' viewBox='0 0 60 60' shape-rendering='crispEdges'%3E%3Cpath fill='none' stroke='%23b89a56' d='M.5.5H59.5V59.5H.5ZM3.5 3.5H56.5V56.5H3.5Z'/%3E%3Cg id='a'%3E%3Cpath fill='%23311e0e' d='M1 1H25V4H14V7H11V11H7V14H4V25H1Z'/%3E%3Cpath fill='%23896938' d='M1 1H23V3H16V5H12V8H9V10H7V13H5V17H3V23H1ZM11 8H13V10H15V12H13V14H11V12H9V10H11ZM17 5H19V7H17ZM5 17H7V19H5Z'/%3E%3Cpath fill='%23dec178' d='M1 1H7V2H9V4H13V3H15V5H13V6H9V8H7V6H5V5H4V9H6V13H4V15H2V11H3V7H1ZM10 10H13V13H11V12H10ZM14 8H16V9H14ZM8 14H9V16H8Z'/%3E%3Cpath fill='%23120f12' d='M2 2H5V3H6V5H5V6H3V5H2ZM5 7H7V9H5ZM7 5H9V6H7Z'/%3E%3Cpath fill='%23ffe7a0' d='M1 1H3V2H1ZM3 3H5V5H3ZM6 6H7V7H6ZM11 10H12V11H11ZM4 9H5V11H4ZM9 4H11V5H9Z'/%3E%3C/g%3E%3Cuse xlink:href='%23a' transform='translate(60 0) scale(-1 1)'/%3E%3Cuse xlink:href='%23a' transform='translate(0 60) scale(1 -1)'/%3E%3Cuse xlink:href='%23a' transform='translate(60 60) scale(-1 -1)'/%3E%3C/svg%3E");
+  --brocade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='32' viewBox='0 0 44 32'%3E%3Cpath fill='none' stroke='%23b5a182' stroke-opacity='.075' d='M0 16Q14 15 22 0Q30 15 44 16Q30 17 22 32Q14 17 0 16ZM12 16Q24 11 21 7Q17 5 16 11M32 16Q20 21 23 25Q27 27 28 21M22 13L24 16L22 19L20 16Z'/%3E%3C/svg%3E");
+  --lacquer: linear-gradient(105deg, #07091b 4%, #0a0c1d 28%, #090915 64%, #191314);
+  --inlay: inset 0 0 0 1px #08070a, inset 0 0 0 2px #625134;
+}
+#game #veil:has(#armory) {
+  grid-template-columns: min(832px, calc(100% - 24px - var(--safe-l, 0px) - var(--safe-r, 0px)));
+}
+#game #veil:has(#armory) #folio {
+  padding: clamp(9px, 1.45vw, 20px);
+  position: relative;
+  background: var(--brocade), var(--lacquer);
+  border-color: #282019;
+  box-shadow:
+    0 0 0 4px #08060a,
+    0 8px 22px #010207bb,
+    inset 0 0 0 3px #100f17,
+    inset 0 0 0 4px #56472e;
+  text-shadow: 1px 1px 0 #000;
+}
+#game #veil:has(#armory) #folio::after,
+#armory .a-hero::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: -3px;
+  border: 26px solid transparent;
+  border-image: var(--brass-edge) 26 stretch;
+}
+#armory .a-hero::after {
+  inset: -1px;
+  border-width: 17px;
+  opacity: 0.83;
+}
+#game #veil:has(#armory) #bookmarks {
+  border-top-color: #72552e;
+}
+#game #veil:has(#armory) #bookmarks button {
+  color: #ded2b2;
+  background: linear-gradient(#191a23, #0a0b15 76%, #110e13);
+  border-color: #5f5036;
+  box-shadow:
+    inset 0 0 0 1px #050510,
+    inset 0 2px #b89c5b43;
+}
+#game #veil:has(#armory) #bookmarks button:is(:focus-visible, :hover, [aria-pressed='true']) {
+  color: #ffe39d;
+  text-shadow: 1px 1px #000;
+  background: linear-gradient(#34291c, #161217);
+  border-color: #bc9e59;
+}
+#game #collection:has(#armory) {
+  padding: 2px;
+}
+#armory {
+  display: grid;
+  grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 12px 18px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  --rim: #92743e;
+  --pearl: #f7e3ac;
+  --aqua: #b7d5a8;
+  --dusk: #0c0b11;
+}
+#armory * {
+  min-width: 0;
+}
+#armory :is(i, b, em) {
+  font-style: normal;
+  font-weight: normal;
+}
+#armory canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+#armory .a-hero {
+  grid-row: 1 / 4;
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: linear-gradient(#121527, #090a13 80%, #090710);
+  box-shadow: inset 0 0 20px #000a;
+  border: 1px solid var(--rim);
+  position: relative;
+}
+#armory .a-picture {
+  position: relative;
+  container-type: size;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  grid-template-rows: 81% 19%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%, #615379 0%, #232a52 39%, #11132a 58%, transparent 78%),
+    var(--brocade), linear-gradient(#080916, #111224);
+}
+#armory .a-dial {
+  position: relative;
+  width: min(69cqw, 65cqh, 192px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #ffdc95,
+    0 0 0 3px #19152c,
+    0 0 0 4px #997445,
+    0 0 18px #8597f28c;
+}
+#armory .a-dial::before,
+#armory .a-dial::after {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  border-radius: inherit;
+}
+#armory .a-dial::before {
+  background:
+    repeating-conic-gradient(#edcc7b 0deg 1deg, transparent 1deg 30deg),
+    repeating-conic-gradient(#ddb57f99 0deg 0.6deg, transparent 0.6deg 6deg);
+  mask-image: radial-gradient(circle closest-side, transparent 92%, #000 93% 97%, transparent 98%);
+}
+#armory .a-dial::after {
+  border: 1px solid #c69f607f;
+  box-shadow:
+    0 0 0 2px #130f25,
+    0 0 0 3px #ba905341;
+}
+#armory .a-portrait {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+#armory .a-badge {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  gap: 3cqw;
+  width: 95%;
+  height: min(17cqh, 38px);
+  font-size: clamp(11px, 6cqw, 16px);
+  color: var(--pearl);
+  background:
+    linear-gradient(90deg, transparent, #a1874e 30% 70%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, #765b36 30% 70%, transparent) bottom / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, #0c0a16 25% 75%, transparent);
+}
+#armory .a-blade {
+  object-fit: contain;
+  height: 100%;
+  width: min(22cqw, 60px);
+}
+#armory .a-picture::before,
+#armory .a-picture::after {
+  content: '';
+  position: absolute;
+  width: 6cqw;
+  aspect-ratio: 1;
+  top: 40.5%;
+  transform: translateY(-50%);
+  background: linear-gradient(160deg, #efbb61, #fff2b4 46%, #986233 50%, #efbe7d);
+  clip-path: polygon(50% 0, 60% 36%, 100% 50%, 60% 64%, 50% 100%, 40% 64%, 0 50%, 40% 36%);
+}
+#armory .a-picture::before {
+  left: 3cqw;
+}
+#armory .a-picture::after {
+  right: 3cqw;
+}
+@container (max-height: 198px) {
+  #armory .a-portrait,
+  #armory .a-blade {
+    image-rendering: auto;
+  }
+}
+#armory .a-rank {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  color: #ffeeaa;
+  font-size: 12px;
+  padding: 1px 3px;
+  background: #090917de;
+}
+.a-vitals {
+  padding: 0 12px 10px;
+  align-self: center;
+}
+.a-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  line-height: 1.6;
+  border-bottom: 1px solid var(--rim);
+  color: var(--pearl);
+  letter-spacing: 0.055em;
+  font-size: 22px;
+}
+.a-name i {
+  color: #cfbc86;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+.a-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+  color: #ffeec5;
+  padding-top: 6px;
+}
+.a-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+.a-stat b {
+  color: #c5b494;
+  margin-right: auto;
+  font-size: 0.9em;
+}
+.a-stat em {
+  font-size: 0.91em;
+}
+.a-plus {
+  color: #bcdf95;
+}
+.a-minus {
+  color: #e7917a;
+}
+.a-tabs,
+.a-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.a-grid {
+  position: relative;
+  background: linear-gradient(#010207, #0c0c17 60%, #171213);
+  box-shadow:
+    inset 0 1px 8px #000c,
+    inset 0 0 0 4px #010208;
+
+  outline: 1px solid #544632;
+  outline-offset: -1px;
+  padding: 12px;
+  align-content: center;
+  gap: 8px;
+}
+#game #collection #armory button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  gap: 3px;
+  line-height: 1.2;
+  text-align: center;
+  letter-spacing: 0;
+  color: #c9c2aa;
+  border: 1px solid #473f31;
+  background: linear-gradient(#0a0c15, #141621 65%, #0c0c14);
+  box-shadow:
+    inset 0 1px #000,
+    inset 0 -1px #272533;
+  text-shadow: 1px 1px #020107;
+  padding: 6px 0;
+  font-size: 14px;
+  outline: none;
+}
+#game #collection #armory .a-slot {
+  height: 86px;
+  border-color: #786338;
+  background: linear-gradient(#171622, #0f101b 60%, #08080f 61%, #12121d);
+  box-shadow: var(--inlay);
+}
+#game #collection #armory .a-tile {
+  height: 78px;
+}
+#armory .a-icon,
+#armory .a-empty {
+  width: 48px;
+  height: 48px;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(1px 2px 0 #000) saturate(0.82);
+}
+#armory .a-empty {
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  color: #a0b6d9;
+}
+#game #collection #armory button:is(:hover, :focus-visible):enabled {
+  border-color: #ffeaca;
+  color: var(--pearl);
+}
+#game #collection #armory button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+#game #collection #armory button[aria-pressed='true'] {
+  background: linear-gradient(#31291c, #242128 62%, #191621);
+  border-color: #dbb564;
+  box-shadow:
+    inset 0 0 0 1px #0e0905,
+    inset 0 0 0 2px #93753e,
+    inset 0 0 12px #100903a1;
+  color: var(--pearl);
+}
+#armory .a-slot[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  background: #e7c26d;
+  transform: rotate(45deg);
+}
+#armory .a-grid button[aria-pressed='true'] canvas {
+  transform: translateY(-1px);
+}
+#armory .a-worn:after {
+  content: 'E';
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  font: bold 12px/1.25 Georgia;
+  padding-inline: 3px;
+  color: #f1deac;
+  background: #181108;
+  box-shadow: inset 0 0 0 1px #8c6f3e;
+}
+#armory .a-locked .a-icon {
+  opacity: 0.4;
+  filter: grayscale(0.9);
+}
+#armory .a-locked i {
+  position: absolute;
+  bottom: 3px;
+  right: 5px;
+  color: #e5dbbc;
+  font-size: 12px;
+}
+.a-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 104px;
+  padding: 9px 0;
+  gap: 8px;
+  border-block: 1px solid var(--rim);
+  color: #dfd9cb;
+  background: linear-gradient(90deg, #03030977, transparent);
+  box-shadow:
+    0 1px #030103,
+    inset 0 1px #392b22;
+}
+#armory .a-copy {
+  font-size: 15px;
+  line-height: 1.55;
+}
+#armory .a-title {
+  color: var(--pearl);
+  font-size: 21px;
+  line-height: 1.4;
+}
+#armory .a-title i {
+  margin-left: 12px;
+  font-size: 0.75em;
+  color: var(--aqua);
+}
+#armory .a-set {
+  display: flex;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  color: #a6b5c9;
+  font-size: 13px;
+}
+#armory .a-set b {
+  color: #efc883;
+}
+#armory .a-on {
+  color: var(--aqua);
+}
+#game #collection #armory #equip {
+  height: 44px;
+  width: 96px;
+  border-color: #d0ab61;
+  color: var(--pearl);
+  font-size: 16px;
+  background: linear-gradient(#473620, #281d18 60%, #160f0e);
+  box-shadow: var(--inlay);
+}
+#game #collection #armory #equip:disabled {
+  opacity: 0.75;
+  cursor: default;
+  border-color: var(--rim);
+  background: var(--dusk);
+}
+#game #collection #armory #equip:enabled:is(:hover, :focus-visible) {
+  background: linear-gradient(#6b4a24, #34251a);
+}
+@media (orientation: landscape) {
+  #game #veil:has(#armory) {
+    grid-template-columns: min(832px, calc(100% - 112px - var(--safe-l, 0px) - var(--safe-r, 0px)));
+  }
+}
+@media (max-height: 555px), (max-width: 845px) {
+  #armory {
+    gap: 7px 10px;
+  }
+  #game #collection #armory .a-slot {
+    height: 60px;
+  }
+  #game #collection #armory .a-tile {
+    height: 50px;
+  }
+  #armory .a-icon,
+  #armory .a-empty {
+    height: 32px;
+    width: 32px;
+  }
+  #armory .a-grid {
+    padding: 5px;
+    gap: 5px;
+  }
+  #armory .a-tabs {
+    gap: 4px;
+  }
+  #game #collection #armory button {
+    font-size: 12px;
+    padding: 1px 0;
+  }
+  #armory .a-detail {
+    min-height: 77px;
+    padding: 5px 0;
+  }
+  #armory .a-title {
+    font-size: 17px;
+  }
+  #armory .a-copy {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  #armory .a-set {
+    font-size: 12px;
+    gap: 2px 8px;
+  }
+  #game #collection #armory #equip {
+    width: 76px;
+    font-size: 14px;
+    height: 38px;
+  }
+  #armory .a-vitals {
+    padding: 0 8px 8px;
+  }
+  #armory .a-name {
+    font-size: 18px;
+  }
+  #armory .a-stats {
+    column-gap: 8px;
+    padding-top: 2px;
+  }
+  #armory .a-stat {
+    font-size: 13px;
+  }
+}
+@media (orientation: landscape) and (max-width: 740px), (orientation: landscape) and (max-height: 360px) {
+  #game #veil:has(#armory) {
+    padding-block: max(6px, var(--safe-t, 0px)) max(6px, var(--safe-b, 0px));
+  }
+  #game #veil:has(#armory) #folio {
+    padding: 6px 9px;
+  }
+  #game #veil:has(#armory) #bookmarks {
+    padding-top: 3px;
+    margin-top: 3px;
+  }
+  #armory {
+    grid-template-columns: minmax(0, 31fr) minmax(0, 69fr);
+    gap: 5px 8px;
+  }
+  #game #collection #armory .a-slot {
+    height: 45px;
+  }
+  #game #collection #armory .a-tile {
+    height: 38px;
+  }
+  #armory .a-tabs .a-icon,
+  #armory .a-empty {
+    height: 24px;
+    width: 24px;
+  }
+  #armory .a-grid {
+    padding: 0;
+    gap: 3px;
+  }
+  #armory .a-detail {
+    min-height: 58px;
+    padding: 2px 0;
+  }
+  #armory .a-title {
+    font-size: 15px;
+  }
+  #armory .a-detail {
+    display: block;
+    position: relative;
+  }
+  #armory .a-detail :is(.a-title, .a-text) {
+    padding-right: 67px;
+  }
+  #armory .a-detail .a-set {
+    margin-top: 2px;
+  }
+  #game #collection #armory #equip {
+    position: absolute;
+    top: 1px;
+    right: 0;
+  }
+  #armory .a-copy {
+    font-size: 12px;
+  }
+  #armory .a-set {
+    font-size: 11px;
+    gap: 1px 5px;
+  }
+  #game #collection #armory #equip {
+    width: 62px;
+    font-size: 13px;
+  }
+  #armory .a-name,
+  #armory .a-name i {
+    font-size: 14px;
+    line-height: 1.36;
+  }
+  #armory .a-stat {
+    font-size: 12px;
+    line-height: 1.23;
+  }
+  #armory .a-vitals {
+    padding: 0 4px 4px;
+  }
+  #armory .a-hero {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  #armory .a-vitals {
+    grid-row: 2;
+  }
+  #armory .a-stat:has(em) i {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-width: 840px), (max-width: 550px) {
+  #game #veil:has(#armory) {
+    grid-template-columns: min(480px, calc(100% - 20px - var(--safe-l, 0px) - var(--safe-r, 0px)));
+  }
+  #armory {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: 8px;
+  }
+  #armory .a-hero {
+    grid-row: auto;
+    grid-template-rows: 1fr;
+    grid-template-columns: 40fr 60fr;
+  }
+  #armory .a-picture {
+    min-height: 116px;
+  }
+  #armory .a-slot {
+    font-size: 12px;
+  }
+  #armory .a-detail {
+    min-height: 82px;
+  }
+  #armory .a-set {
+    gap: 0 6px;
+  }
+  #armory .a-stat:has(em) i {
+    display: none;
+  }
+}
+@media (max-width: 460px) {
+  #game #collection #armory .a-slot {
+    font-size: 11px;
+  }
+  #armory .a-vitals {
+    padding: 0 5px 5px;
+  }
+  #armory .a-stats {
+    column-gap: 6px;
+  }
+  #armory .a-stat {
+    font-size: 12px;
+  }
+  #armory .a-name {
+    font-size: 16px;
+  }
+  #armory .a-detail {
+    position: relative;
+    display: block;
+    min-height: 85px;
+  }
+  #armory .a-title {
+    padding-right: 68px;
+    font-size: 16px;
+    line-height: 36px;
+  }
+  #armory .a-title i {
+    font-size: 12px;
+    margin-left: 5px;
+  }
+  #armory .a-set {
+    font-size: 11px;
+  }
+  #game #collection #armory #equip {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    height: 35px;
+    width: 64px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  #game #collection #armory .a-slot {
+    font-size: 10px;
+  }
+  #game #collection #armory .a-slot {
+    height: 46px;
+  }
+  #game #collection #armory .a-tile {
+    height: 37px;
+  }
+  #armory .a-tabs .a-icon,
+  #armory .a-empty {
+    height: 24px;
+    width: 24px;
+  }
+  #armory .a-grid {
+    padding: 0;
+    gap: 3px;
+  }
+  #armory {
+    gap: 5px;
+  }
+}
+
+#armory .a-arts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#armory .a-arts:has(> button:last-child:nth-child(2)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#game #collection #armory .a-arts .a-tile {
+  height: 120px;
+  gap: 9px;
+}
+#armory .a-arts .a-icon {
+  width: 64px;
+  height: 64px;
+}
+#armory .a-arts b {
+  white-space: nowrap;
+}
+#armory .a-arts {
+  min-height: 188px;
+}
+@media (max-height: 555px), (max-width: 845px) {
+  #armory .a-arts {
+    min-height: 115px;
+  }
+  #game #collection #armory .a-arts .a-tile {
+    height: 104px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  #armory .a-arts .a-icon {
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (max-width: 740px) and (orientation: landscape), (max-height: 360px), (max-width: 370px) {
+  #armory .a-arts {
+    min-height: 79px;
+  }
+  #game #collection #armory .a-arts .a-tile {
+    height: 79px;
+    font-size: 11px;
+  }
+  #armory .a-arts .a-icon {
+    width: 34px;
+    height: 34px;
+  }
+  #armory .a-picture {
+    max-height: 128px;
+  }
+}
+@media (max-width: 370px) {
+  #armory .a-picture {
+    min-height: 90px;
+  }
+}
+
+#armory .a-group-0 {
+  --stone: #91bf93;
+}
+#armory .a-group-1 {
+  --stone: #b799cd;
+}
+#armory .a-group-2 {
+  --stone: #97b6d8;
+}
+#armory .a-group-3 {
+  --stone: #cd7d58;
+}
+#armory .a-group-4 {
+  --stone: #d4ad59;
+}
+#armory .a-grid:not(.a-arts) .a-tile::before,
+#armory .a-set b::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--stone);
+}
+#armory .a-grid:not(.a-arts) .a-tile::before {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+}
+#armory .a-set b::before {
+  margin: 0 5px 2px 1px;
+}
+@media (max-height: 295px) and (orientation: landscape) {
+  #armory .a-detail .a-set {
+    margin-top: 0;
+  }
+  #armory .a-detail {
+    line-height: 1.1;
+  }
+  #armory .a-copy {
+    line-height: 1.3;
+  }
+  #game #collection #armory #equip {
+    height: 34px;
+  }
+  #armory .a-hero .a-picture {
+    max-height: none;
+  }
+}
+
+@media (max-width: 845px), (max-height: 555px) {
+  #game #veil:has(#armory) #folio::after {
+    border-width: 18px;
+  }
+  #armory .a-hero::after {
+    border-width: 10px;
+  }
+}
+@media (pointer: coarse), (max-width: 760px) {
+  #hud :is(#rail, #tools),
+  #game #pad #dirs {
+    background: linear-gradient(#110e1de8, #070716f5 57%, #19131bf5);
+    border-color: #a28851;
+    box-shadow:
+      inset 0 0 0 2px #070611,
+      inset 0 0 0 3px #77613e83,
+      0 2px 2px #05050988;
+  }
+  #game #pad #dirs button {
+    color: #f3deac;
+  }
+  #game #pad #dirs button.active {
+    background: #68492583;
+  }
+  #game #pad #dirs::after {
+    background: #e7d19c;
+    box-shadow: 0 0 0 3px #71582d;
+  }
+  #hud #rail {
+    border-radius: 26px 3px 3px 26px;
+  }
+  #hud #tools {
+    border-radius: 3px;
+  }
+  #hud #tools button {
+    color: #e8d6a1;
+  }
+  #pad #skills button {
+    background: radial-gradient(ellipse at 50% 37%, #2b2935ed, #0c0c1ae8 72%);
+    border-color: #bf9e60;
+    box-shadow:
+      inset 0 0 0 2px #0d0a0f,
+      inset 0 0 0 3px #735a34a8,
+      0 2px 1px #06050aa6;
+  }
+  #pad #skills button.ready {
+    background: radial-gradient(#423021, #1b1012);
+    border-color: #f1d883;
+    box-shadow:
+      inset 0 0 0 2px #110908,
+      inset 0 0 0 3px #b88d3d,
+      0 2px 1px #06050aa6;
+  }
+  #pad #skills button.active {
+    background: #493620;
+    border-color: #ffe4aa;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 551px) and (max-width: 1080px) {
+  #game #veil:has(#armory) #home {
+    left: max(3px, var(--safe-l, 0px));
+    top: max(4px, var(--safe-t, 0px));
+    width: 48px;
+    min-height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 3px 0;
+    font-size: 11px;
+    word-break: keep-all;
+    border: 1px solid #65502e;
+    background: #08090fe0;
+    color: #e4cd90;
+  }
+}

@@ -1,10 +1,10 @@
-# 遠野 · YuanYeYouTao
+# 远野 · YuanYeYouTao
 
-[首頁](https://yuanyeyoutao.github.io/) · [日誌](https://yuanyeyoutao.github.io/blog/) · [RSS](https://yuanyeyoutao.github.io/rss.xml)
+[首页](https://yuanyeyoutao.github.io/) · [日志](https://yuanyeyoutao.github.io/blog/) · [RSS](https://yuanyeyoutao.github.io/rss.xml)
 
-Astro 靜態網站。使用 Node.js 22，推送至 `main` 後由 GitHub Actions 建置並部署到 GitHub Pages。網站不依賴線上字型服務或後端。
+Astro 静态网站。使用 Node.js 22，推送至 `main` 后由 GitHub Actions 构建并部署到 GitHub Pages。网站不依赖线上字体服务或后端。
 
-## 本機預覽
+## 本地预览
 
 ```sh
 npm ci
@@ -13,86 +13,111 @@ npm run build
 npm run preview
 ```
 
-## 中英文與寫作
+## 中英文与写作
 
-中文網址保持不變，英文放在 [/en/](https://yuanyeyoutao.github.io/en/)。頁面共用 `src/pages/[...locale]/`。兩份 RSS 分別位於 [中文](https://yuanyeyoutao.github.io/rss.xml) 和 [英文](https://yuanyeyoutao.github.io/en/rss.xml)，各自只收錄本語言的文章。
+中文网址保持不变，英文放在 [/en/](https://yuanyeyoutao.github.io/en/)。页面共用 `src/pages/[...locale]/`。两份 RSS 分别位于 [中文](https://yuanyeyoutao.github.io/rss.xml) 和 [英文](https://yuanyeyoutao.github.io/en/rss.xml)，各自只收录本语言的文章。
 
-文章以同名的兩份 Markdown 配對，中文在 `src/content/blog/`，英文在 `src/content/blog/en/`。翻譯時保留標題、段落、清單、圖表和程式碼區塊的順序。讀者從目錄切換語言時，瀏覽器會取譯文對應區塊的永久連結。各語言分別保留閱讀進度。標籤若使用不同名稱，請在 `src/i18n.ts` 登記兩種寫法。
+文章以同名的两份 Markdown 配对，中文在 `src/content/blog/`，英文在 `src/content/blog/en/`。翻译时保留标题、段落、清单、图表和代码区块的顺序。读者从目录切换语言时，浏览器会取译文对应区块的永久链接。各语言分别保留阅读进度。标签若使用不同名称，请在 `src/i18n.ts` 登记两种写法。
 
-檔名會成為網址的一部分。可用 `author` 指定文章署名，首頁、文章頁與 RSS 會一併顯示。文章可使用 KaTeX。封面放在 `public/art/`，在 frontmatter 加入 `cover` 即可。不指定封面時，閱讀頁會使用當季風景。
+文件名会成为网址的一部分。可用 `author` 指定文章署名，首页、文章页与 RSS 会一并显示。文章可使用 KaTeX。封面放在 `public/art/`，在 frontmatter 加入 `cover` 即可。不指定封面时，阅读页会使用当季风景。
 
 ```yaml
 ---
-title: 文章標題
-description: 一句話摘要
+title: 文章标题
+description: 一句话摘要
 pubDate: 2026-12-18
-tags: [開發筆記]
+tags: [开发笔记]
 draft: true
 ---
 ```
 
-把 `draft` 改為 `false` 即可發佈。首頁會顯示最近兩篇，日誌、標籤與 RSS 同步生成。原本的開站短文與 Yuki 初版介紹可在 Git 歷史中查閱。
+把 `draft` 改为 `false` 即可发布。首页会显示最近两篇，日志、标签与 RSS 同步生成。原本的开站短文与 Yuki 初版介绍可在 Git 历史中查阅。
 
-### 閱讀與書籤
+### 阅读与书签
 
-- 中文內文使用 Noto Serif TC，英文及夾在中文裡的拉丁字母使用 Crimson Pro。標題與內文分檔，英文長文中的箭頭和下標不會要求下載中文字型。選單和日期沿用像素字，公式和程式碼有各自的排版。
-- 按閱讀工具列的「Aa」可調整字級，設定由兩個語言共用。閱讀到一半會自動保存進度。首頁的「繼續閱讀」回到上次的位置，讀到文末會清除這篇的進度。
-- 輕點段落再按書籤或連結圖示，即可記下或複製該段位置。捲動之後，目標會跟隨閱讀線。手動書籤和進度分開保存在此瀏覽器，書籤不會因為讀完而消失。從日誌列表的書籤數量可以直接打開摘錄。
-- 文章的段落錨點依內容產生，插入前文不影響原有連結。改寫該段可能使舊連結失效，找不到的書籤會在下次增刪時清理。
+- 中文内文使用 Noto Serif SC，英文及夹在中文里的拉丁字母使用 Crimson Pro。标题与内文分档，英文长文中的箭头和下标不会要求下载中文字体。选单和日期沿用像素字，公式和代码有各自的排版。
+- 按阅读工具列的「Aa」可调整字级，设置由两个语言共用。阅读到一半会自动保存进度。首页的「继续阅读」回到上次的位置，读到文末会清除这篇的进度。
+- 轻点段落再按书签或链接图示，即可记下或复制该段位置。滚动之后，目标会跟随阅读线。手动书签和进度分开保存在此浏览器，书签不会因为读完而消失。从日志列表的书签数量可以直接打开摘录。
+- 文章的段落锚点依内容产生，插入前文不影响原有链接。改写该段可能使旧链接失效，找不到的书签会在下次增删时清理。
 
 ## 湖畔的四季
 
-依訪客裝置的當地月份選圖。三至五月為春天，六至八月為夏天，九至十一月為秋天，其餘為冬天。按箭頭或在風景上左右滑動可以換季，點季節名稱可選「跟隨日期」。手動選擇在站內切頁時保留，重新載入回到自動。點提燈或「看風景」暫時隱藏介面，按左右鍵仍可換季，輕點畫面或按 Esc 返回。
+依访客设备的当地月份选图。三至五月为春天，六至八月为夏天，九至十一月为秋天，其余为冬天。按箭头或在风景上左右滑动可以换季，点季节名称可选「跟随日期」。手动选择在站内切页时保留，重新加载回到自动。点提灯或「看风景」暂时隐藏界面，按左右键仍可换季，轻点画面或按 Esc 返回。
 
-光線每分鐘依本地時間更新，不取用定位。清晨和傍晚的色溫、深夜的窗燈和倒影由 src/scripts/almanac.ts 與 src/styles/lake.css 控制。四季共用一套湖岸座標。人物是靜態插畫。流星、飄雪、花瓣等畫在獨立的低解析度畫布上。輕觸天空可讓一顆星落入湖中，點水面會激起漣漪。離開首屏、打開相機或切到背景時暫停，開啟減少動態效果後，特殊天象保留靜止畫面。
+光线每分钟依本地时间更新，不取用定位。清晨和傍晚的色温、深夜的窗灯和倒影由 src/scripts/almanac.ts 与 src/styles/lake.css 控制。四季共用一套湖岸座标。人物是静态插画。流星、飘雪、花瓣等画在独立的低分辨率画布上。轻触天空可让一颗星落入湖中，点水面会激起涟漪。离开首屏、打开相机或切到背景时暂停，开启减少动态效果后，特殊天象保留静止画面。
 
-- 7 月 23 日，Yuki 第一次提交程式碼的日子，天空會出現一組 Y 形的星。
-- 8 月 12 日晚間七點到隔天清晨五點，流星會成群出現。
-- 12 月 31 日晚間八點到元旦清晨五點，有跨年煙火。
+- 7 月 23 日，Yuki 第一次提交代码的日子，天空会出现一组 Y 形的星。
+- 8 月 12 日晚间七点到隔天清晨五点，流星会成群出现。
+- 12 月 31 日晚间八点到元旦清晨五点，有跨年烟火。
 
-點「留影」打開湖畔明信片，選擇季節、時刻，寫下一句話，再將 1600 × 1000 的 PNG 存到裝置。日期取自訪客的本地日曆。取景不會切換首頁的季節，文字與圖檔都在瀏覽器內處理。第一次選到某個季節時需要載入對應風景。
+点「留影」打开湖畔明信片，选择季节、时刻，写下一句话，再将 1600 × 1000 的 PNG 存到设备。日期取自访客的本地日历。取景不会切换首页的季节，文字与图片文件都在浏览器内处理。第一次选到某个季节时需要加载对应风景。
 
-音樂預設關閉，第一次按下播放才載入。音樂盒在本機保留曲目與音量。
+音乐默认关闭，第一次按下播放才加载。音乐盒在本机保留曲目与音量。
 
-## 風吹過草原
+## 星海刻痕 · 北线夜车
 
-在湖畔選「遊玩 Yuki」進入[中文版](https://yuanyeyoutao.github.io/play/)或[英文版](https://yuanyeyoutao.github.io/en/play/)。A、D 移動，空白鍵跳躍，J 連斬，K 冰槍，L 閃避，滿 SP 時按 I 施放雪華。按 P 或點暫停鍵可以調整配樂音量、繼續遊戲或回到湖畔。
+[中文](https://yuanyeyoutao.github.io/play/) · [English](https://yuanyeyoutao.github.io/en/play/) · [游戏剧本，含剧透](docs/star-sea/星海刻痕-游戏剧本.md)
 
-手機橫放或直放都能玩。左手按住方向鍵滑動換向，滑到中央停下。右手按住「斬」連擊，也可以從跳躍滑到斬擊或閃避。滿 SP 後點按發亮的「雪華」施放大招，滑過不會觸發。暫停選單可以對調跳躍與閃避的位置，瀏覽器會記住這個選擇。
+打烊时，隔壁停运七年的售票口吐出一张票。北线九号列车即将进站。Ice 接到一个电话，车上的妹妹问她怎么还在外面淋雨。
 
-遊戲入口在 `src/pages/[...locale]/play.astro`。首頁不預取遊戲。兩種語言共用一份圖像包，進入遊戲後優先載入。畫面就緒後才在背景讀取 AAC 配樂，首次操作時開始播放。只有 AAC 載入或解碼失敗才會讀取 Ogg。音量、暫停和循環銜接由 Web Audio 控制。
+- 六章共 30 张地图。A、D 左右走到路尽头换图。首领守住出口，普通关卡可以赶路。想收集装备就试着点灯、追猎金印、护送小猫或限时冲过地火。超时还能继续。沿途 24 个宝箱各加 2 点生命上限，六处支路各有一个藏着 5 点生命上限的宝箱。每收集五份金色见闻再加 4 点。
+- 每章第一张图的起点有路牌。按 E 或点提示进镇，休息、买药、替客人做饮料，或找镇民聊几句。战斗和倒计时会停在进镇前那一刻。小店的六份订单也能在菜单中查看。每章第一张图再往右走，有一处可以进入的建筑。
+- 空格轻点小跳，长按高跳，空中再按一次二段跳。S 或 ↓ 下穿。按住 J 移动连斩，W 朝上，空中按 S 下劈，L 闪避。初始剑和十件武器各有轮廓和出招差异。1–4 或点击下方图标直接施法，Q 切换、K 施法，U 切换奥义，满 SP 时按 I 施放。H 喝红药，B 喝蓝药。P 暂停，R 重试。
+- 手机上，左手滑动换向，右手按住斩击，跳跃键下滑穿过平台。暂停时可对调跳跃和闪避。点击药瓶用药，在装备页选法术。地上的饭团、蓝瓶、火羽、翡翠盾、风翼和猫铃在当前地图生效。
+- 装备共五套，分武器、防具、护符三栏，凑齐同套两件或三件可获加成。打怪和初次达成关卡目标能拿金币，武器药铺可把穿戴中的单件装备强化至 +5。升级跟随物品。重复通关可继续攒钱，战败读档不会退还已经使用的药品。
+- 主线首次抵达时触发，支线由玩家交谈触发。手记可重读对白。第五章起，打碎外壳后松开斩击键，带一盏灯上车。每张地图可接一座小镇，收剑时回复 25 SP。
+- 中英文共用当前浏览器的 `yuki:star-sea:2`。战斗按地图、对话按页续读。同一来源的旧版 `:1` 装备、技能和收集品会在首次游玩时带入，剧情从头开始。原存档保留。网站和下载的 HTML 存档独立。部分浏览器限制本地文件存储。
+- 中英文剧本在 `src/game/star-sea/`。两版的发言顺序和选择位置保持一致，方便在任意对白处切换语言。改剧本时同时更新前情、手记与阅读版。
 
-`src/game/meadow.assets.json` 是建置用的原始素材，瀏覽器不會下載它。`npm run dev` 和 `npm run build` 先執行 `scripts/meadow/build.mjs`，產出兩種遊戲配樂包。圖像包 `src/game/generated/meadow-visuals.pack` 隨倉庫保存。素材或繪製程式變動時，建置會用本機 Chrome 重畫六層景物、角色的 32 幀動作與殘影、桌面狀態列和觸控按鍵圖示。怪物保留原始 PNG 色彩描述。更新圖像時請一起提交產出的圖像包。戰鬥、握劍、粒子與視差位移仍在 `src/game/` 即時計算，模擬步長為 1/120 秒。
+### 素材与加载
 
-本機執行 `npm run preview` 後，另開終端執行 `npm run test:meadow`。測試使用 Chrome 檢查配樂延遲時的操作、備用格式、雙指攻擊、滑動換向、移動中暫停、恢復和重開，將截圖和請求記錄存入 `.astro/meadow-check/`。安裝 Playwright WebKit 後可另跑 `npm run test:meadow -- --webkit`，兩者都會確認圖像包只下載一次。也可以用 `npm run test:meadow -- https://yuanyeyoutao.github.io` 驗證發布版本。
+游戏入口在 `src/pages/[...locale]/play.astro`，首页不预取游戏。首次进入只需主图像包、页面与程序。首次操作才读取 AAC 配乐，无法加载或解码时改用 Ogg。第一关首次击倒敌人后才预取其余场景与怪物，后续关卡的存档会一并加载两个图像包。初次进入时夜车封面与图像包并行加载，直接续玩时不预取封面。
 
-## 作品與素材
+`src/game/meadow.assets.json` 是构建用的原始素材，浏览器不会下载它。`npm run dev` 和 `npm run build` 会执行 `scripts/meadow/build.mjs`，构建配乐并核对主图像包。主图像来源或绘制程序有变动时，构建会用本机 Chrome 重画六层景物、Yuki 的 32 帧动作、状态栏与按键图示，加入同伴跑步、角色头像、场景道具、装备和技能等图集。状态栏与对话共用 `faces.webp` 的 Yuki 肖像。残影在游戏中按需生成。更新时请一起提交 `src/game/generated/meadow-visuals.pack`。
 
-作品文字、連結與展示順序在 src/works.ts。首頁的四張作品插畫合在 public/art/portfolio.webp，依作品 ID 確定取景位置。首頁的文章封面和作品插畫靠近畫面時才載入。展示圖放在 public/works/，動圖由訪客點選後載入。下列圖片直接取自各專案的公開展示目錄，附帶授權文件同放在 public/works/。
+`src/game/generated/meadow-shores.pack` 内含本站四幅插画的场景取景、公版线稿、首关之后才用到的十四种怪物和八张首领素材。只有来源更新时才需执行 `node scripts/meadow/shores.mjs` 重建并提交。一般构建直接使用已打包的文件。地形与平台共用 `src/game/ledges.mjs` 的落点，`regions.mjs` 在进入关卡时绘制本关材质，战斗和动作以 1/120 秒步长更新。
 
-- [Yuki Desktop](https://github.com/Institute-of-Agent-Life/Yuki-Desktop/tree/main/img/showcase) 的對話和工作詳情，以及 [meniscus-glass](https://github.com/YuanYeYouTao/meniscus-glass/tree/main/docs/media) 的元件、滑桿和融合示範，見 Yuki-Contributors-LICENSE.txt。
-- [SeekTTY](https://github.com/Hilbert-beinghappy/seektty/tree/main/assets) 的程式碼、深色及淺色介面，見 seektty-LICENSE.txt。
-- [網易雲音樂 MCP](https://github.com/YuanYeYouTao/netease-music-mcp) 以本機範例說明工具的用途，不連線查詢音樂帳戶。[hello-2004](https://github.com/YuanYeYouTao/hello-2004) 的 47 格由原始提交日期重現。
+执行 `npm run build` 后，可用 `npm run export:game` 在 `.astro/Yuki-Scars-of-the-Star-Sea.html` 产生单文件离线版。把文件储存到电脑，直接用浏览器开启，在暂停画面左上角切换语言。存档随浏览器与文件位置，和网站各自独立。导出会计入两种配乐与内嵌编码，验证总大小小于 10,000,000 字节。
 
-液態玻璃的互動示範在 src/components/GlassDemo.astro，使用 meniscus-glass 的 Clear 折射曲線取樣靜態條紋。可以拖曳、觸控或用鍵盤操作。在同一個作品區切換到原始截圖與錄影。
+### 浏览器验收
 
-### 更新本機字型
+本机执行 `npm run preview` 后，在另一个终端执行以下测试。也可在指令末尾加上站点网址，例如 `npm run test:journey -- https://yuanyeyoutao.github.io`。
 
-新增中文文章或修改介面後，在專案根目錄執行 `uv run scripts/book-fonts.py`，將產出的 WOFF2 一起提交。第一次會從固定版本的 Google Fonts 取得 Noto Serif TC 原檔並快取在 .astro。日常建置和部署直接使用倉庫內的字型。若有新字尚未收錄，會使用裝置上的宋體或襯線體。
+- `npm run test:meadow` 和 `npm run test:meadow -- --webkit` 验证配乐延迟与备用格式、暂停、恢复和重开。Chrome 另测双指攻击与滑动换向。产物在 `.astro/meadow-check/`。
+- `npm run test:supplies` 在浏览器中从指定关卡的起点跑跳拾取六种道具，检查拾取后的闪避、攻击与计时效果结束后的画面更新。第一关和第五关都会拾取火羽。可加上 `-- --webkit` 或指定离线版的 `file://` 网址，产物在 `.astro/supplies/`。
+- `npm run test:escape` 可加 `-- --webkit`，在五张限时地图上验证火柱伤害、满血超时、正常换图与准时抵达的装备奖励。纪录和截图在 `.astro/escape/`。
+- `npm run test:hollows` 和 `npm run test:hollows -- --webkit` 从六个地区的入口出发，验证原路返回、纵向镜头跟随、支路宝箱、按键与触屏开箱、上层出口。产物在 `.astro/hollows/`。
+- `npm run test:journey` 和 `npm run test:journey -- --mobile` 用 Chrome 操作中文版桌面和英文手机版。测试从头通关，不写入角色状态或存档。逐关数据、重载、点餐与结局截图在 `.astro/journey/`。
+- `npm run test:orders` 覆盖旧存档迁移、三份不同早餐和结局回读。可在 `--` 后加 `--webkit` 或指定离线文件 URL。
+- `test:town`、`test:market`、`test:cafe`、`test:armory`、`test:weapons`、`test:magic`、`test:rush`、`test:railway` 和 `test:harbour` 分别验证进镇、交易、小店、换装、刀法、施法、连续攻击、列车和接灯。各脚本使用浏览器操作并保存截图或运行数据。
+- `npm run test:hans -- http://127.0.0.1:4321` 检查非游戏页面、字体、旧书签、语言切换和 RSS。历史章节链接通过 `src/published-anchors.json` 保留。新增段落继续根据内容生成链接。
+- `npm run test:budget -- http://127.0.0.1:4321 after` 记录首屏资源、续玩和第 1、29、30 关的帧回调，结果在 `.astro/budget/after/`。原生帧间隔和手动步进分开记录。
 
-介面使用 Ark Pixel 的字型子集 ark-ui.woff2，遇到其他字元會回退至完整字型。新增常用的介面文字後可在專案根目錄執行以下指令更新子集。
+## 作品与素材
 
-```sh
-find src -type f \( -name '*.astro' -o -name '*.ts' \) -exec cat {} + > .astro/interface.txt
-uvx --from 'fonttools[woff]' pyftsubset public/fonts/ark.woff2 --text-file=.astro/interface.txt --unicodes=U+0020-007E --flavor=woff2 --output-file=public/fonts/ark-ui.woff2
-```
+作品文字、链接与展示顺序在 src/works.ts。首页的四张作品插画合在 public/art/portfolio.webp，依作品 ID 确定取景位置。首页的文章封面和作品插画靠近画面时才加载。展示图放在 public/works/，动图由访客点击后加载。下列图片直接取自各项目的公开展示目录，附带授权文件同放在 public/works/。
 
-## 創作與授權
+- [Yuki Desktop](https://github.com/Institute-of-Agent-Life/Yuki-Desktop/tree/main/img/showcase) 的对话和工作详情，以及 [meniscus-glass](https://github.com/YuanYeYouTao/meniscus-glass/tree/main/docs/media) 的元件、滑杆和融合示范，见 Yuki-Contributors-LICENSE.txt。
+- [SeekTTY](https://github.com/Hilbert-beinghappy/seektty/tree/main/assets) 的代码、深色及浅色界面，见 seektty-LICENSE.txt。
+- [网易云音乐 MCP](https://github.com/YuanYeYouTao/netease-music-mcp) 以本机范例说明工具的用途，不连线查询音乐帐户。[hello-2004](https://github.com/YuanYeYouTao/hello-2004) 的 47 格由原始提交日期重现。
 
-- 〈風吹過草原〉使用 [HI-TIME / Tomo](http://raineru03.web.fc2.com/) 的怪物圖像和 [ユーフルカ（YouFulca）作曲的〈Beast From Hell〉](https://youfulca.com/2022/08/14/boss_beast-from-hell/)。圖像與配樂僅供遊戲使用，請勿拆出轉載。其他用途請查看[圖像使用規定](http://raineru03.web.fc2.com/page002.html)與[音樂使用規定](https://youfulca.com/kiyaku_jp/)。
-- 第二篇日誌封面與四幅作品配圖是為本站生成的像素插畫。兩篇日誌的英文版含各自的圖說。
+液态玻璃的互动示范在 src/components/GlassDemo.astro，使用 meniscus-glass 的 Clear 折射曲线取样静态条纹。可以拖曳、触屏或用键盘操作。在同一个作品区切换到原始截图与录影。
 
-- 四季湖畔與書房為 AI 輔助繪製的《神之天平》同人插畫。角色參考 [KEIZO](https://www.keizo.games/astlibra-revision) 與 [ASTLIBRA Revision](https://en.astlibrarevision.com/) 的官方美術。花田圖沿用[個人 GitHub 首頁](https://github.com/YuanYeYouTao/YuanYeYouTao/blob/main/ART.md)。作品與角色的相關權利屬於原作者，本站為個人網站。
-- 〈追憶の海〉由 [Neosold.（神庭 Neon）](https://melodisk-her.amebaownd.com/) 作曲。本個人網站使用作者在 [SAMPLES](https://melodisk-her.amebaownd.com/pages/748841/samples) 提供的版本，依[使用規定](https://melodisk-her.amebaownd.com/pages/749026/readme)在本站託管作為背景音樂。請勿作為素材轉載或直接連結音檔。其他用途請至作者網站查閱條款。
-- 〈The Long Way Home〉為本站原創 6/8 拍配樂，由 Web Audio 合成，隨季節調整音高、速度與音色。
-- 字型使用 [Noto Serif TC](https://github.com/google/fonts/tree/main/ofl/notoseriftc)、[Ark Pixel](https://github.com/TakWolf/ark-pixel-font) 12px 繁體、[Jersey 10](https://fontsource.org/fonts/jersey-10) 與 [Crimson Pro](https://fontsource.org/fonts/crimson-pro)。SIL Open Font License 隨檔案保存在 `public/fonts/`。
+### 更新本机字体
+
+新增中文文章或修改界面后，在项目根目录执行 `uv run scripts/book-fonts.py`，将产出的 WOFF2 一起提交。第一次会从固定版本的 Google Fonts 取得 Noto Serif SC 源文件并缓存在 .astro。日常构建和部署直接使用仓库内的字体。若有新字尚未收录，会使用设备上的宋体或衬线体。
+
+这条命令同时更新 Ark Pixel 简体界面子集。已发布的繁体路径和锚点仍然有效。
+
+## 创作与授权
+
+- 首领图像取自[無料モンスター素材屋 ～商用OKの敵キャラ立ち絵フリー素材～](https://xn--zckm7hwc3bw468bgeql23b.jp)，经裁切、分层、调色与压缩。原站说明部分使用生成式 AI，完整条件见 [BOSS-LICENSE.txt](scripts/meadow/BOSS-LICENSE.txt)，离线版的暂停画面也有完整条款和来源链接。
+- 六座建筑、场景地标、夜车封面、角色头像、村民、同伴动作与道具图集使用生成式工具辅助制作。洞窟以既有场景图层及图集组成，与地上地形共用跳跃与落地判定。
+- 〈星海刻痕〉使用 [HI-TIME / Tomo](https://raineru03.web.fc2.com/) 的怪物图像和 [ユーフルカ（YouFulca）作曲的〈Beast From Hell〉](https://youfulca.com/2022/08/14/boss_beast-from-hell/)。图像与配乐仅供游戏使用，请勿拆出转载。其他用途请查看[图像使用规定](https://raineru03.web.fc2.com/page002.html)与[音乐使用规定](https://youfulca.com/kiyaku_jp/)。
+- 游戏中的帆船取材自 Pearson Scott Foresman 的公版线稿 [Square-rigged](https://commons.wikimedia.org/wiki/File:Square-rigged_%28PSF%29.svg)，灯塔取材自 [Lighthouse1](https://commons.wikimedia.org/wiki/File:Lighthouse1.png)。Ice、Diana 与结局合照依站主提供的三人图重新绘制，同伴、合照和补给图示使用 AI 辅助。
+- 第二篇日志封面与四幅作品配图是为本站生成的像素插画。两篇日志的英文版含各自的图说。
+
+- 四季湖畔与书房为 AI 辅助绘制的《神之天平》同人插画。角色参考 [KEIZO](https://www.keizo.games/astlibra-revision) 与 [ASTLIBRA Revision](https://en.astlibrarevision.com/) 的官方美术。花田图沿用[个人 GitHub 首页](https://github.com/YuanYeYouTao/YuanYeYouTao/blob/main/ART.md)。作品与角色的相关权利属于原作者，本站为个人网站。
+- 〈追憶の海〉由 [Neosold.（神庭 Neon）](https://melodisk-her.amebaownd.com/) 作曲。本个人网站使用作者在 [SAMPLES](https://melodisk-her.amebaownd.com/pages/748841/samples) 提供的版本，依[使用规定](https://melodisk-her.amebaownd.com/pages/749026/readme)在本站托管作为背景音乐。请勿作为素材转载或直接链接音档。其他用途请至作者网站查阅条款。
+- 〈The Long Way Home〉为本站原创 6/8 拍配乐，由 Web Audio 合成，随季节调整音高、速度与音色。
+- 字体使用 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc)、[Ark Pixel](https://github.com/TakWolf/ark-pixel-font) 12px 简体、[Jersey 10](https://fontsource.org/fonts/jersey-10) 与 [Crimson Pro](https://fontsource.org/fonts/crimson-pro)。SIL Open Font License 随文件保存在 `public/fonts/`。

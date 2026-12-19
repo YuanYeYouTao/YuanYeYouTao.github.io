@@ -28,17 +28,17 @@
   font-weight: 600 750;
   font-display: swap;
   unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE30-FFEF, U+20000-323AF;
-  src: url('/fonts/noto-tc-title.woff2') format('woff2');
+  src: url('/fonts/noto-sc-title.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Lake UI';
   font-weight: 400 750;
   font-display: swap;
   unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE30-FFEF, U+20000-323AF;
-  src: url('/fonts/noto-tc-ui.woff2') format('woff2');
+  src: url('/fonts/noto-sc-ui.woff2') format('woff2');
 }
 :root {
   --book: 'Lake Latin', 'Lake UI', Georgia, var(--song);
-  --song: 'Songti TC', 'Songti SC', 'Noto Serif CJK TC', 'Source Han Serif TC', PMingLiU, serif;
+  --song: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, serif;
   --headline: 'Lake Latin', 'Lake Title', Georgia, var(--song);
 }

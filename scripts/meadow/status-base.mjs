@@ -1,101 +1,141 @@
 import { pigment } from './pigment.mjs';
 import { icon } from './skill-icons.mjs';
-import { gold, line, slots, text, tint } from '../../src/game/status.mjs';
+import { line, spellSlots, tint } from '../../src/game/status.mjs';
 
 const ta = Math.PI * 2;
+// Draw in final pixel units. The same little brass fitting turns at all four corners.
+const fitting = [
+  '34433322211111111112221111',
+  '434431111121111111111111',
+  '343332....1121...1221',
+  '33342321...342122332',
+  '332344231.24434321',
+  '312234322..13321',
+  '21.22334.121.11',
+  '21..134.34421',
+  '21..1222433321',
+  '21...1.13312321',
+  '112...11.21.121',
+  '111321.12..1',
+  '11.242.1321',
+  '11.1431..21',
+  '11.13321',
+  '11..121',
+  '11..11',
+  '111.1',
+  '12..1',
+  '11',
+];
 function flourish(c, x, y, dx, dy) {
+  const brass = ['', '#4e3716', '#947036', '#c4a563', '#ffe6a1'];
   c.save();
   c.translate(x, y);
   c.scale(dx, dy);
-  const gold = tint(c, 0, 22, ['#785933', '#fbe8b2', '#ab8248', '#695132']);
-  c.strokeStyle = gold;
-  c.fillStyle = gold;
-  c.lineWidth = 0.85;
-  c.stroke(new Path2D('M0 22 V5 Q0 0 6 0 H35 M1 13 Q3 4 15 1 M8 7 Q9 12 4 12 C0 12 4 1 11 3 C21 7 24 1 27 1'));
-  c.fill(new Path2D('M2 19Q1 12 6 12Q3 14 2 19M14 3Q17 10 23 6Q17 6 14 3M8 3L12 8L10 11L7 7Z'));
+  for (let row = 0; row < fitting.length; row++) {
+    for (let col = 0; col < fitting[row].length; col++) {
+      const code = fitting[row][col];
+      if (code === '.') continue;
+      c.fillStyle = brass[code];
+      c.fillRect(col, row, 1, 1);
+    }
+  }
   c.restore();
 }
 function engraving(c) {
-  c.fillStyle = tint(c, 0, 76, ['#242641', '#101629', '#0b101d', '#171628']);
-  c.fillRect(0, 0, 854, 76);
-  let r = 56;
-  const rand = () => ((r = (Math.imul(1664525, r) + 1013904223) | 0) >>> 0) / 4294967296;
-  for (let j = 0; j < 7600; j++) {
-    c.fillStyle = j % 2 ? '#aaaadb0b' : '#00000014';
-    c.fillRect(rand() * 854, rand() * 76, rand() * 4, 0.5 + rand() * 1.05);
-  }
-  c.save();
-  for (let j = 0; j < 26; j++) {
-    c.save();
-    c.translate(14 + 36 * j, 74);
-    c.rotate(-0.3);
-    c.strokeStyle = '#acadcd13';
-    c.lineWidth = 1.3;
-    c.stroke(
-      new Path2D(
-        'M-22 3Q-10 -2 0 -18C10 -36 24 -29 19 -20C17 -16 11 -21 15 -23M-8 -8Q-17 -33 -5 -39C-2 -36 -2 -29 -7 -28 M-8 -26C-4 -19 -1 -15 1 -20'
-      )
-    );
-    c.restore();
-  }
-  c.restore();
-  for (const [y, col] of [
-    [0, '#191413'],
-    [1, '#e3c589'],
-    [2, '#523c27'],
-    [4, '#856834'],
-    [72, '#765931'],
-    [74, '#dec087'],
-    [75, '#302623'],
+  // Light catches the metal in the lower half of the lacquered backing.
+  const ground = c.createLinearGradient(0, 0, 854, 0);
+  for (const [position, tone] of [
+    [0, '#090d25'],
+    [0.27, '#050519'],
+    [0.53, '#0c0713'],
+    [0.82, '#08070c'],
+    [1, '#1b120b'],
   ])
-    line(c, 1, 853, y, col);
-  for (const x of [3, 851]) for (const y of [4, 72]) flourish(c, x, y, x === 3 ? 1 : -1, y === 4 ? 1 : -1);
-  for (const x of [199, 420, 735]) {
+    ground.addColorStop(position, tone);
+  c.fillStyle = ground;
+  c.fillRect(0, 0, 854, 76);
+  c.fillStyle = tint(c, 0, 76, ['#06050d00', '#02040a4c', '#44324572']);
+  c.fillRect(0, 0, 854, 76);
+  // Alternating fern fronds are engraved at the bottom of the panel.
+  for (let i = 0; i < 16; i++) {
     c.save();
-    c.translate(x, 38);
-    const border = tint(c, -36, 72, ['#c5a467', '#5d4729', '#382f26', '#83623c', '#ceb376']);
-    c.strokeStyle = border;
-    c.lineWidth = 0.84;
-    c.beginPath();
-    c.moveTo(0, -34);
-    c.lineTo(0, 34);
-    c.stroke();
-    c.fillStyle = border;
-    for (const side of [-1, 1]) {
+    c.translate(30 + 54 * i, 73);
+    for (const sign of [1, -1]) {
       c.save();
-      c.scale(1, side);
-      c.fill(new Path2D('M-9 33Q-1 33 0 21Q1 33 9 33L5 34L0 30L-5 34Z M-2 23L0 18L2 23L0 25Z'));
+      c.scale(sign, 1);
+      c.fillStyle = '#9d87652b';
+      c.fill(
+        new Path2D(
+          'M0 0Q2 -8 17 -13Q25 -16 25 -24Q26 -18 21 -14Q15 -11 12 -9Q6 -6 0 0M6 -6Q11 -12 4 -18Q12 -19 11 -10M10 -7Q18 -12 23 -7Q15 -8 10 -7M19 -14Q19 -19 15 -22Q20 -22 19 -14M22 -14Q25 -20 29 -17Q25 -16 22 -14'
+        )
+      );
+      c.strokeStyle = '#c3ad9040';
+      c.lineWidth = 0.8;
+      c.stroke(
+        new Path2D('M2 0Q15 -7 16 -17Q16 -27 9 -26Q2 -25 6 -22Q8 -20 9 -22 M8 0Q16 -5 22 -4Q27 -3 24 -1')
+      );
       c.restore();
     }
     c.restore();
   }
-}
-function crystal(c, x, y) {
-  c.save();
-  c.translate(x, y);
-  c.shadowColor = '#50b9ff';
-  c.shadowBlur = 8;
-  for (let i = 0; i < 6; i++) {
-    c.rotate(ta / 6);
-    c.fillStyle = tint(c, -18, 17, ['#fbffff', '#8ae1ff', '#3672bf']);
-    c.fill(new Path2D('M0 0L-2 -6L-7 -10L-2 -9L0 -18L2 -9L7 -10L2 -6Z'));
-    c.strokeStyle = '#ffffffbd';
-    c.lineWidth = 0.55;
-    c.beginPath();
-    c.moveTo(0, 0);
-    c.lineTo(0, -17);
-    c.stroke();
+  let seed = 56;
+  for (let j = 0; j < 4600; j++) {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    c.fillStyle = j % 2 ? '#96869310' : '#00000023';
+    c.fillRect(seed % 854, (seed >>> 12) % 76, 1 + (j % 3), 1);
   }
-  c.restore();
+  for (const [y, color] of [
+    [0, '#18110d'],
+    [1, '#d9c280'],
+    [2, '#4b341d'],
+    [3, '#8d7038'],
+    [72, '#785b2a'],
+    [73, '#281e12'],
+    [74, '#af9358'],
+    [75, '#21150c'],
+  ]) {
+    c.fillStyle = color;
+    c.fillRect(1, y, 852, 1);
+  }
+  for (const x of [1, 852]) {
+    c.fillStyle = '#b4995c';
+    c.fillRect(x, 1, 1, 74);
+    c.fillStyle = '#7d6334';
+    c.fillRect(x === 1 ? 3 : 850, 3, 1, 70);
+  }
+  for (const x of [3, 851]) for (const y of [3, 73]) flourish(c, x, y, x === 3 ? 1 : -1, y === 3 ? 1 : -1);
+  for (const x of [199, 420, 735]) {
+    c.fillStyle = tint(c, 4, 68, ['#826a36', '#413022', '#1a1721', '#51422b', '#84683b']);
+    c.fillRect(x, 4, 1, 68);
+    for (const sign of [1, -1]) {
+      c.save();
+      c.translate(x, sign === 1 ? 4 : 72);
+      c.scale(1, sign);
+      for (const [dy, w, color] of [
+        [0, 19, '#775426'],
+        [1, 13, '#aa8c4e'],
+        [2, 7, '#6d5328'],
+        [3, 3, '#ceaf65'],
+        [5, 3, '#977339'],
+        [6, 5, '#dfc285'],
+        [7, 3, '#81552a'],
+        [8, 1, '#a88949'],
+      ]) {
+        c.fillStyle = color;
+        c.fillRect((1 - w) / 2, dy, w, 1);
+      }
+      c.restore();
+    }
+  }
 }
 function portrait(c, img) {
   c.save();
   c.translate(41, 38);
   for (const [r, col] of [
     [29, '#080e1b'],
-    [28, tint(c, -27, 55, ['#d1ab68', '#fff9ca', '#9e7539'])],
+    [28, tint(c, -27, 55, ['#ab8b49', '#dec074', '#795322'])],
     [26.8, '#252934'],
-    [25, '#b79962'],
+    [25, '#615239'],
   ]) {
     c.beginPath();
     c.arc(0, 0, r, 0, ta);
@@ -106,25 +146,17 @@ function portrait(c, img) {
   c.arc(0, 0, 24.4, 0, ta);
   c.clip();
   c.imageSmoothingQuality = 'high';
-  c.drawImage(img, 99, 0, 770, 770, -24.5, -24.5, 49, 49);
+  c.drawImage(img, 384, 128, 128, 128, -24.5, -24.5, 49, 49);
   c.restore();
 }
 
 export function buildControls() {
   const sheet = document.createElement('canvas');
-  sheet.width = 64 * slots.length;
+  const icons = ['slash', 'dash', 'jump'];
+  sheet.width = 64 * icons.length;
   sheet.height = 64;
   const c = sheet.getContext('2d');
-  slots.forEach(([kind], i) => {
-    const x = i * 64 + 32;
-    if (kind === 'storm') {
-      c.save();
-      c.translate(x, 32);
-      c.scale(1.5, 1.5);
-      crystal(c, 0, 0);
-      c.restore();
-    } else icon(c, kind, x, 32, 62);
-  });
+  icons.forEach((kind, i) => icon(c, kind, i * 64 + 32, 32, 62));
   return pigment(sheet, 1, 12);
 }
 
@@ -136,18 +168,14 @@ export function buildPanel(img) {
   c.setTransform(2, 0, 0, 2, 0, 0);
   engraving(c);
   portrait(c, img);
-  slots.forEach(([kind, key], i) => {
-    const x = 433 + 59 * i;
-    c.fillStyle = tint(c, 9, 58, ['#987d48', '#645438', '#332e29', '#817253']);
+  for (const x of spellSlots) {
+    c.fillStyle = tint(c, 9, 58, ['#6e603f', '#3c3532', '#211d21', '#674e30']);
     c.fillRect(x, 9, 54, 58);
     c.fillStyle = '#080b12';
     c.fillRect(x + 1, 10, 52, 56);
-    c.fillStyle = tint(c, 11, 53, ['#0c101a', '#212639', '#101118']);
+    c.fillStyle = tint(c, 11, 53, ['#05050b', '#10111c', '#0a0b11']);
     c.fillRect(x + 2, 11, 50, 54);
-    if (kind === 'storm') crystal(c, x + 27, 30);
-    else icon(c, kind, x + 27, 30, 37);
     line(c, x + 5, x + 49, 49, '#92795394');
-    text(c, key, x + 27, 61, key === 'Space' ? 11 : 12, gold, 'center');
-  });
-  return pigment(base, 0.49, 14);
+  }
+  return pigment(base, 0.5, 10);
 }

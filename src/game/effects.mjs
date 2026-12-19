@@ -1,40 +1,5 @@
 const tau = Math.PI * 2;
 export function combatEffects(c, p, snow, glow, t) {
-  if (p.boost > 0) {
-    const q = 1 - p.boost / 1.38;
-    c.save();
-    c.translate(Math.round(p.x), Math.round(p.y));
-    c.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 32; i++) {
-      const rad = i * 2.37 + q * 3;
-      const z = (i % 7) / 7;
-      const k = ((q + 0.34 * z) * 0.95) % 1;
-      const x = Math.sin(rad) * (19 + 15 * k),
-        y = -k * 104;
-      c.globalAlpha = Math.min(1, q * 13, Math.max(0, 1 - q) * 4) * (1 - k);
-      c.fillStyle = i % 2 ? '#fff0a1' : '#a9ecff';
-      c.fillRect(x, y, 1.2, 3 + 6 * z);
-    }
-    c.strokeStyle = '#fff1b4';
-    for (let i = 0; i < 3; i++) {
-      const age = (q * 1.7 + 0.25 * i) % 1;
-      c.globalAlpha = 0.94 * (1 - age) * (1 - q);
-      c.beginPath();
-      c.ellipse(0, -age * 50, 21 + age * 34, 7 + 5 * age, 0, 0, tau);
-      c.stroke();
-    }
-    c.globalCompositeOperation = 'source-over';
-    c.globalAlpha = Math.min(1, (1 - q) * 4);
-    c.textAlign = 'center';
-    c.font = 'bold italic 14px Georgia';
-    c.strokeStyle = '#35200f';
-    c.lineWidth = 2.8;
-    c.fillStyle = '#fff5b8';
-    const label = 'LEVEL UP  ·  ' + p.level;
-    c.strokeText(label, 0, -81 - 18 * q);
-    c.fillText(label, 0, -81 - 18 * q);
-    c.restore();
-  }
   if (p.action === 'storm') {
     const q = p.age / 0.92;
     c.save();

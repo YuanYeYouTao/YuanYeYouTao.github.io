@@ -17,7 +17,7 @@ const label = en ? 'Lake postcard' : '湖畔明信片';
           </span>
           <h2 id="post-label">{label}</h2>
         </div>
-        <button type="button" data-close aria-label={en ? 'Close' : '關閉'} autofocus>
+        <button type="button" data-close aria-label={en ? 'Close' : '关闭'} autofocus>
           <Icon name="close" size={26} />
         </button>
       </header>
@@ -26,12 +26,12 @@ const label = en ? 'Lake postcard' : '湖畔明信片';
           width="1600"
           height="1000"
           role="img"
-          aria-label={en ? 'Preview of your postcard' : '明信片預覽'}
+          aria-label={en ? 'Preview of your postcard' : '明信片预览'}
         ></canvas>
         <span role="status"></span>
       </div>
       <div class="settings">
-        <div class="season-set" role="group" aria-label={en ? 'Season' : '季節'}>
+        <div class="season-set" role="group" aria-label={en ? 'Season' : '季节'}>
           {['spring', 'summer', 'autumn', 'winter'].map((season, i) => (
             <button type="button" data-post-season={season} aria-pressed="false">
               <SeasonIcon season={season} />
@@ -40,15 +40,15 @@ const label = en ? 'Lake postcard' : '湖畔明信片';
           ))}
         </div>
         <label class="dial">
-          <span>{en ? 'Time of day' : '時刻'}</span>
+          <span>{en ? 'Time of day' : '时刻'}</span>
           <output></output>
-          <input type="range" min="0" max="1439" aria-label={en ? 'Time of day' : '時刻'} />
+          <input type="range" min="0" max="1439" aria-label={en ? 'Time of day' : '时刻'} />
         </label>
         <label class="message">
-          <span>{en ? 'A note of your own' : '寫一句話'}</span>
+          <span>{en ? 'A note of your own' : '写一句话'}</span>
           <input
             type="text"
-            aria-label={en ? 'A note of your own' : '寫一句話'}
+            aria-label={en ? 'A note of your own' : '写一句话'}
             data-note
             maxlength="48"
             autocomplete="off"
@@ -57,9 +57,9 @@ const label = en ? 'Lake postcard' : '湖畔明信片';
         </label>
         <button type="button" class="action" data-save disabled>
           <Icon name="download" size={21} />
-          {en ? 'Save postcard' : '儲存明信片'}
+          {en ? 'Save postcard' : '保存明信片'}
         </button>
-        <small>{en ? 'PNG · Made on your device' : 'PNG · 只在你的裝置上製作'}</small>
+        <small>{en ? 'PNG · Made on your device' : 'PNG · 只在你的设备上制作'}</small>
       </div>
     </div>
   </dialog>
@@ -74,13 +74,13 @@ const label = en ? 'Lake postcard' : '湖畔明信片';
       open.onclick = async () => {
         dialog.showModal();
         const status = dialog.querySelector<HTMLElement>('[role=status]')!;
-        status.textContent = document.documentElement.lang === 'en' ? 'Loading…' : '顯影中…';
+        status.textContent = document.documentElement.lang === 'en' ? 'Loading…' : '显影中…';
         try {
           const { prepare } = await import('../scripts/postcard');
           if (dialog.open) prepare(dialog);
         } catch {
           status.textContent =
-            document.documentElement.lang === 'en' ? 'Please reload and retry.' : '請重新整理後再試。';
+            document.documentElement.lang === 'en' ? 'Please reload and retry.' : '请刷新页面后再试。';
         }
       };
       close.onclick = () => dialog.close();

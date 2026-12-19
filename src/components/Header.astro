@@ -6,10 +6,10 @@ import Language from './Language.astro';
 import { basePath, localPath, isEnglish } from '../i18n';
 const en = isEnglish(Astro.url);
 const links = [
-  ['/', en ? 'Home' : '首頁'],
-  ['/blog/', en ? 'Journal' : '日誌'],
+  ['/', en ? 'Home' : '首页'],
+  ['/blog/', en ? 'Journal' : '日志'],
   ['/projects/', en ? 'Portfolio' : '作品'],
-  ['/about/', en ? 'About' : '關於'],
+  ['/about/', en ? 'About' : '关于'],
 ];
 const path = basePath(Astro.url);
 const current = (url: string) =>
@@ -18,11 +18,11 @@ const current = (url: string) =>
 
 <header class="site-head">
   <div class="wrap">
-    <a href={localPath('/', en)} class="brand" aria-label={en ? 'Yuanye · Home' : '遠野首頁'}>
+    <a href={localPath('/', en)} class="brand" aria-label={en ? 'Yuanye · Home' : '远野首页'}>
       <img src="/favicon.svg" alt="" width="38" height="38" />
-      {en ? 'Yuanye' : '遠野'}
+      {en ? 'Yuanye' : '远野'}
     </a>
-    <nav aria-label={en ? 'Main navigation' : '主選單'} id="main-nav">
+    <nav aria-label={en ? 'Main navigation' : '主菜单'} id="main-nav">
       {links.map(([url, label]) => (
         <a href={localPath(url, en)} aria-current={current(url) ? 'page' : undefined}>
           {label}
@@ -38,7 +38,7 @@ const current = (url: string) =>
       </a>
       <button
         class="menu"
-        aria-label={en ? 'Toggle navigation' : '開關選單'}
+        aria-label={en ? 'Toggle navigation' : '展开或收起菜单'}
         aria-expanded="false"
         aria-controls="main-nav"
       >

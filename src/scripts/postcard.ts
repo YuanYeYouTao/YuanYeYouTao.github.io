@@ -5,7 +5,7 @@ type Ink = CanvasRenderingContext2D;
 const two = (n: number) => String(n).padStart(2, '0');
 const clock = (m: number) => two(Math.floor(m / 60)) + ':' + two(m % 60);
 const titleFont = '"Jersey 10", monospace';
-const noteFont = 'italic 54px "Crimson Pro", Georgia, "Songti TC", "Noto Serif CJK TC", serif';
+const noteFont = 'italic 54px "Crimson Pro", Georgia, "Songti SC", "Noto Serif CJK SC", serif';
 
 async function image(url: string) {
   const source = new Image();
@@ -195,7 +195,7 @@ export function prepare(dialog: HTMLDialogElement) {
     cancelAnimationFrame(frame);
     for (const button of choices)
       button.setAttribute('aria-pressed', String(button.dataset.postSeason === season));
-    status.textContent = en ? 'Loading…' : '顯影中…';
+    status.textContent = en ? 'Loading…' : '显影中…';
     try {
       const [scene, portrait] = await Promise.all([
         image('/art/' + key + '.webp'),
@@ -210,7 +210,7 @@ export function prepare(dialog: HTMLDialogElement) {
       save.disabled = false;
     } catch {
       if (key === season && !abort.signal.aborted)
-        status.textContent = en ? 'Choose a season to retry.' : '選擇季節再試一次。';
+        status.textContent = en ? 'Choose a season to retry.' : '选择季节再试一次。';
     }
   }
   slider.value = String(now.getHours() * 60 + now.getMinutes());
@@ -222,7 +222,7 @@ export function prepare(dialog: HTMLDialogElement) {
     const name = 'Lakeside-' + season + '-' + out.value.replace(':', '') + '.png';
     canvas.toBlob((blob) => {
       if (!blob) {
-        status.textContent = en ? 'Couldn’t save the image.' : '圖片儲存失敗。';
+        status.textContent = en ? 'Couldn’t save the image.' : '图片保存失败。';
         return;
       }
       const link = document.createElement('a');

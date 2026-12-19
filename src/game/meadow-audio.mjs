@@ -11,18 +11,22 @@ export function meadowAudio() {
   let muted = false;
   const active = new Set();
 
-  // Prime only the preferred edition once the scene is ready. Effects never wait for music.
-  let primary = loadPack(aac, { priority: 'low' }).catch(() => null);
+  // No score download for visitors who never start playing.
   async function startScore() {
     async function decode({ index, data }) {
       const buffer = await context.decodeAudioData(data.buffer.slice(data.byteOffset));
       return { buffer, ...index };
     }
-    const preferred = await primary;
-    primary = null;
-    // AAC preserves the full intro and loop on WebKit. Only fetch Vorbis on failure.
-    const score = preferred && (await decode(preferred).catch(() => null));
-    const { buffer, start, end } = score || (await decode(await loadPack(ogg, { priority: 'low' })));
+    let score;
+    try {
+      score = await decode(await loadPack(aac, { priority: 'low' }));
+    } catch {
+      // WebKit also rejects pending fetches during a reload. Only a page
+      // that is still being displayed needs the second encoding.
+      await new Promise(requestAnimationFrame);
+      score = await decode(await loadPack(ogg, { priority: 'low' }));
+    }
+    const { buffer, start, end } = score;
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
@@ -32,7 +36,10 @@ export function meadowAudio() {
     source.start();
   }
 
-  const scoreGain = () => (muted || mode === 'won' || mode === 'lost' ? 0 : level * 0.27);
+  const scoreGain = () =>
+    muted || mode === 'won' || mode === 'lost' || mode === 'ending'
+      ? 0
+      : level * (mode === 'play' ? 0.27 : mode === 'talk' ? 0.058 : 0);
   function mixScore(fade) {
     const now = context.currentTime;
     music.gain.cancelScheduledValues(now);
@@ -50,7 +57,7 @@ export function meadowAudio() {
     if (!context) return;
     if (mode === 'pause') return context.suspend();
     mixScore(mode === 'play' ? 0.04 : 0.22);
-    if (mode === 'play') return context.resume();
+    if (mode === 'play' || mode === 'local') return context.resume();
   }
 
   function start() {
@@ -139,6 +146,27 @@ export function meadowAudio() {
     }
 
     switch (name) {
+      case 'phone':
+        for (const at of [0, 0.12, 0.48, 0.6]) {
+          chime(736, at, 0.12, 0.078);
+          chime(870, at, 0.15, 0.062);
+        }
+        break;
+      case 'trip':
+        sweep('air', 1450, 115, 0.27, 0.35);
+        sweep('triangle', 105, 32, 0.58, 0.15);
+        break;
+      case 'bell':
+        chime(1174.66, 0, 2.4, 0.14);
+        chime(1760, 0.02, 1.7, 0.062);
+        break;
+      case 'short':
+        chime(587.33, 0, 0.31, 0.105);
+        break;
+      case 'long':
+        chime(880, 0, 1.55, 0.12);
+        chime(440, 0, 1.15, 0.07);
+        break;
       case 'jump':
         sweep('air', 530, 1720, 0.13, 0.33);
         sweep('triangle', 172 * variation, 650, 0.19, 0.18, 0.006, 0.021);
@@ -175,6 +203,12 @@ export function meadowAudio() {
         sweep('air', 370, 2150, 0.42, 0.41, 0, 0.088);
         sweep('sine', 196, 784, 0.35, 0.18, 0, 0.055);
         [587.33, 880, 1174.66, 1318.51].forEach((hz, i) => chime(hz, i * 0.042, 0.36, 0.119));
+        break;
+      case 'crush':
+        sweep('air', 2840 * variation, 195, 0.135, 0.68);
+        sweep('sine', 163, 41, 0.159, 0.63);
+        sweep('triangle', 87, 53, 0.104, 0.31, 0.026);
+        chime(1318 * variation, 0.009, 0.17, 0.12);
         break;
       case 'hit':
         sweep('air', 2130 * variation, 370, 0.094, 0.67);

@@ -10,37 +10,37 @@ export const getStaticPaths = locales;
 const en = isEnglish(Astro.url);
 const description = en
   ? 'Yuanye builds AI agents and backend systems and works as a research assistant in medical AI at Central South University.'
-  : '遠野，AI Agent 與後端開發者，中南大學醫學人工智慧研究助理。';
+  : '远野，AI Agent 与后端开发者，中南大学医学人工智能研究助理。';
 ---
 
-<Base title={en ? 'About' : '關於'} description={description}>
-  <Title title={en ? 'About me' : '關於遠野'} label={en ? 'Profile' : 'About'} />
+<Base title={en ? 'About' : '关于'} description={description}>
+  <Title title={en ? 'About me' : '关于远野'} label={en ? 'Profile' : 'About'} />
   <section class="wrap spread">
     <div class="copy">
-      <h2>{en ? 'Hi, I’m Yuanye.' : '嗨，我是遠野。'}</h2>
+      <h2>{en ? 'Hi, I’m Yuanye.' : '嗨，我是远野。'}</h2>
       <p>
         {en
           ? 'I have a degree in mathematics from Fuzhou University. These days I build AI agents and backend systems. I’m also a research assistant at Central South University, where I work on medical AI.'
-          : '我畢業於福州大學數學系，現在主要做 AI Agent 和後端開發，同時在中南大學擔任研究助理，研究方向是醫學人工智慧。'}
+          : '我毕业于福州大学数学系，现在主要做 AI Agent 和后端开发，同时在中南大学担任研究助理，研究方向是医学人工智能。'}
       </p>
       <p>
         {en ? 'On GitHub I go by' : '在 GitHub 上，我叫'}
         <a class="inline-link" href={GITHUB}>YuanYeYouTao</a>{en
           ? '. In my spare time I mostly work on'
-          : '。空閒時寫得最多的是'}
+          : '。闲暇时写得最多的是'}
         <a class="inline-link" href={localPath('/projects/#yuki', en)}>Yuki</a>{en
           ? ', an agent I talk to and work with every day.'
-          : '，一個每天都和我說話、一起做事的 Agent。'}
+          : '，一个每天都和我说话、一起做事的 Agent。'}
       </p>
       <p>
         {en
           ? 'I love math, music, anime and a game called ASTLIBRA Revision. Whatever the season, you’ll find two people on the hillside here, looking out at the lights across the lake.'
-          : '我喜歡數學、音樂和動畫，也很喜歡《神之天平》。這個網站裡，一年四季都有兩個人站在山上，望著湖對岸的燈火。'}
+          : '我喜欢数学、音乐和动画，也很喜欢《神之天平》。这个网站里，一年四季都有两个人站在山上，望着湖对岸的灯火。'}
       </p>
       <p class="question" lang="en">
         How much can we leave unsaid?
       </p>
-      <p>{en ? 'Feel free to write to me in English or Chinese.' : '可以用中文或英文寫信給我。'}</p>
+      <p>{en ? 'Feel free to write to me in English or Chinese.' : '可以用中文或英文写信给我。'}</p>
       <a class="more" href={'mailto:' + EMAIL}>
         <Icon name="mail" />
         {EMAIL}
@@ -54,28 +54,28 @@ const description = en
         alt={
           en
             ? 'The party from ASTLIBRA Revision gathers in a field of flowers.'
-            : '《神之天平》的夥伴們在花海相聚。'
+            : '《神之天平》的伙伴们在花海相聚。'
         }
         decoding="async"
       />
       <h2 id="credits">
         <Icon name="sparkle" size={17} />
-        {en ? 'Art and music' : '畫面與音樂'}
+        {en ? 'Art and music' : '画面与音乐'}
       </h2>
       <p>
-        {en ? 'The landscapes on this site are AI-assisted fan art inspired by ' : '本站風景為《'}<a
+        {en ? 'The landscapes on this site are AI-assisted fan art inspired by ' : '本站风景为《'}<a
           class="inline-link"
           href="https://www.keizo.games/astlibra-revision"
           >{en ? 'ASTLIBRA Revision' : '神之天平'}</a>{en
           ? '. The game and character designs belong to their original creators.'
-          : '》同人插畫，以 AI 輔助創作。遊戲與角色設計歸原作者所有。'}
+          : '》同人插画，以 AI 辅助创作。游戏与角色设计归原作者所有。'}
       </p>
       <p>
-        {en ? 'The music box plays “追憶の海” by' : '音樂盒裡的〈追憶の海〉由'}
+        {en ? 'The music box plays “追憶の海” by' : '音乐盒里的《追憶の海》由'}
         <a class="inline-link" href="https://melodisk-her.amebaownd.com/pages/748841/samples"
           >{en ? '神庭 Neon (Neosold.)' : '神庭 Neon（Neosold.）'}</a>{en
           ? ' and “The Long Way Home,” a piece your browser synthesizes in real time. The arrangement changes with the seasons.'
-          : ' 作曲。另一首〈The Long Way Home〉用瀏覽器即時合成，隨四季變奏。'}
+          : ' 作曲。另一首《The Long Way Home》用浏览器实时合成，随四季变奏。'}
       </p>
     </aside>
   </section>

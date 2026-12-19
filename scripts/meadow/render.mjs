@@ -21,9 +21,8 @@ export async function render(sources) {
   // The six planes keep independent scrolling speeds.
   const { portrait, field, run, fight } = art;
   const planes = buildPlanes(field).map(([layer, speed, w, h], i) => [save('plane' + i, layer), speed, w, h]);
-  const frames = buildSprites({ run, fight }).map(({ sprite, echo, dx, dy }, i) => ({
+  const frames = buildSprites({ run, fight }).map(({ sprite, dx, dy }, i) => ({
     sprite: save('sprite' + i, sprite),
-    echo: save('echo' + i, echo),
     dx,
     dy,
   }));

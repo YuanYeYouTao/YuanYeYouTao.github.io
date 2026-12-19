@@ -1,0 +1,7 @@
+0|风铃草站停运了七年。三个姑娘在旧车头里开了家小咖啡店。|Bellflower Station closed seven years ago. Three friends opened a café in an old engine.
+1|七年前失踪的列车出现在星海。天亮前，只有一次机会让它驶下雪山。|The missing train has reappeared in the Star Sea. There is one chance to bring it down before dawn.
+2|小穗在一节没有车窗的蓝车里。调度机坚持要把最后一节空货车留下。|Sui is in a blue car with no windows. Control insists the empty van at the rear must be left behind.
+3|地球快被淹没了。小穗说，她在最后一班疏散列车的玻璃缸里看见了我们。|Earth is drowning. Sui saw us in a glass tank on the last evacuation train.
+4|地球在实验车内被复制了四千零九十六次。每个世界都有一个 Yuki。想保住车尾，就要让它自己刹车。|The lab holds 4,096 copies of Earth. Each has a Yuki. To save the van we must give it brakes.
+5|在天亮以前把小店接到车尾，借实验室的电让电机反转。|Couple the café to the train before dawn. Run the motor in reverse on power from the lab.
+6|七年后，十七岁的小穗重启了实验缸，带来了两份{order}。|Seven years later Sui, now seventeen, restarted the tank and brought breakfast for two. She remembered the {order}.

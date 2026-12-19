@@ -10,6 +10,8 @@ function setupEntrance() {
   const nav = hero.querySelector<HTMLElement>('.destinations')!;
   const resume = nav.querySelector<HTMLAnchorElement>('[data-start]')!;
   try {
+    const voyage = JSON.parse(localStorage.getItem('yuki:star-sea:2') || 'null');
+    if (voyage?.complete) hero.dataset.voyage = "sea";
     const last = localStorage.getItem(
       document.documentElement.lang === 'en' ? 'last-reading:en' : 'last-reading'
     );

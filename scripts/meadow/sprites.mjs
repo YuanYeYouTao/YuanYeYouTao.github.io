@@ -76,19 +76,6 @@ export function buildSprites(art) {
     brush.imageSmoothingQuality = 'high';
     brush.drawImage(tile, 0, 0, sprite.width, sprite.height);
     const body = pigment(sprite, 1, 16);
-    // Pale, legible silhouettes even against the shadowed forest.
-    const echo = document.createElement('canvas');
-    echo.width = body.width;
-    echo.height = body.height;
-    const e = echo.getContext('2d');
-    e.drawImage(body, 0, 0);
-    e.globalCompositeOperation = 'source-atop';
-    const ice = e.createLinearGradient(0, 0, 0, body.height);
-    ice.addColorStop(0, '#ecffffc0');
-    ice.addColorStop(0.55, '#8fceffb0');
-    ice.addColorStop(1, '#4245aa9f');
-    e.fillStyle = ice;
-    e.fillRect(0, 0, body.width, body.height);
-    return { sprite: body, echo, dx: Math.round((c - x) * ratio), dy: Math.round((f - y) * ratio) };
+    return { sprite: body, dx: Math.round((c - x) * ratio), dy: Math.round((f - y) * ratio) };
   });
 }

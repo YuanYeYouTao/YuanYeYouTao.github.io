@@ -207,3 +207,27 @@
 .windows b:nth-child(odd) {
   scale: 0.75 0.58;
 }
+/* A reply from the far shore after the last crossing. */
+.hero[data-voyage] .land:not([data-unlit])::after {
+  content:'';
+  pointer-events:none;
+  position:absolute;
+  left:68.6%;top:67.3%;
+  width:.23%;aspect-ratio:1;
+  border-radius:100%;
+  background:#fffbd0;
+  box-shadow:0 0 4px 2px #ffcb62,0 0 19px 7px #ec7630,0 0 36px 12px #ffcc4780;
+}
+.hero[data-voyage='sea'] .land:not([data-unlit])::after{
+  left:61%;top:77%;
+  box-shadow:0 0 4px 2px #f9f9ac,0 0 18px 6px #50abeb,0 8px 5px #80daff;
+}
+@media(prefers-reduced-motion:no-preference){
+  .hero[data-voyage] .land:not([data-unlit])::after{
+    animation: supper-call 7s steps(1,end) infinite;
+  }
+  @keyframes supper-call{
+    0%,10%,20%{opacity:1}
+    4%,14%,38%{opacity:.1}
+  }
+}

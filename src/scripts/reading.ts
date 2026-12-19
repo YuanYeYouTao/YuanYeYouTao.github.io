@@ -37,10 +37,10 @@ function mountReader() {
   const { signal } = controller;
   const path = location.pathname;
   const en = document.documentElement.lang === 'en';
-  const contents = en ? 'Contents' : '文章目錄';
-  const failure = en ? 'Could not copy' : '複製失敗';
-  const expand = en ? 'Enlarge diagram' : '放大圖表';
-  const copyText = en ? 'Copy' : '複製';
+  const contents = en ? 'Contents' : '文章目录';
+  const failure = en ? 'Could not copy' : '复制失败';
+  const expand = en ? 'Enlarge diagram' : '放大图表';
+  const copyText = en ? 'Copy' : '复制';
   const bar = story.querySelector('progress')!;
   const prose = story.querySelector<HTMLElement>('.prose')!;
   const strip = story.querySelector<HTMLElement>('.toc')!;
@@ -68,7 +68,7 @@ function mountReader() {
 
   const pin = strip.querySelector<HTMLButtonElement>('[data-ribbon]')!;
   const addTitle = pin.title;
-  const removeTitle = en ? 'Remove bookmark' : '移除書籤';
+  const removeTitle = en ? 'Remove bookmark' : '移除书签';
   const drawer = strip.querySelector<HTMLDetailsElement>('.ribbons')!;
   const rows = drawer.querySelector('nav')!;
   const template = drawer.querySelector('template')!;
@@ -143,13 +143,13 @@ function mountReader() {
       if (ordered.length) localStorage.setItem(localKey, JSON.stringify(ordered));
       else localStorage.removeItem(localKey);
     } catch {
-      announce(en ? 'Could not save on this device' : '無法在此裝置儲存書籤');
+      announce(en ? 'Could not save on this device' : '无法在此设备保存书签');
       return;
     }
     if (adding) drawer.open = true;
     renderMarks();
-    if (adding) announce(en ? 'Bookmarked on this device' : '已加入此裝置的書籤');
-    else announce(en ? 'Bookmark removed' : '已移除書籤');
+    if (adding) announce(en ? 'Bookmarked on this device' : '已加入此设备的书签');
+    else announce(en ? 'Bookmark removed' : '已移除书签');
   }
 
   // The last passages cannot always scroll up to the reading line. A tap picks one
@@ -296,7 +296,7 @@ function mountReader() {
     try {
       await navigator.clipboard.writeText(link.href);
       copy.setAttribute('data-copied', '');
-      announce(en ? 'Link copied' : '已複製閱讀連結');
+      announce(en ? 'Link copied' : '已复制阅读链接');
     } catch {
       announce(failure);
     }
@@ -310,7 +310,7 @@ function mountReader() {
     button.onclick = () => {
       const expanded = button.getAttribute('aria-pressed') !== 'true';
       button.setAttribute('aria-pressed', String(expanded));
-      button.textContent = expanded ? (en ? 'Fit diagram · swipe to pan' : '縮回全圖 · 可左右滑動') : expand;
+      button.textContent = expanded ? (en ? 'Fit diagram · swipe to pan' : '缩回全图 · 可左右滑动') : expand;
     };
     caption.prepend(button);
   }
@@ -320,11 +320,11 @@ function mountReader() {
     button.type = 'button';
     button.className = 'copy';
     button.textContent = copyText;
-    button.setAttribute('aria-label', en ? 'Copy code' : '複製程式碼');
+    button.setAttribute('aria-label', en ? 'Copy code' : '复制代码');
     button.onclick = async () => {
       try {
         await navigator.clipboard.writeText(pre.innerText);
-        button.textContent = en ? 'Copied' : '已複製';
+        button.textContent = en ? 'Copied' : '已复制';
       } catch {
         button.textContent = failure;
       }

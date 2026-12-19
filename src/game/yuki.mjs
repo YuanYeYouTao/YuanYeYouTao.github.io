@@ -21,8 +21,25 @@ const foot = [
   [0, 0],
 ];
 
+function afterimage(body) {
+  // Pale, legible silhouettes even against the shadowed forest.
+  const echo = document.createElement('canvas');
+  echo.width = body.width;
+  echo.height = body.height;
+  const e = echo.getContext('2d');
+  e.drawImage(body, 0, 0);
+  e.globalCompositeOperation = 'source-atop';
+  const ice = e.createLinearGradient(0, 0, 0, body.height);
+  ice.addColorStop(0, '#ecffffc0');
+  ice.addColorStop(0.55, '#8fceffb0');
+  ice.addColorStop(1, '#4245aa9f');
+  e.fillStyle = ice;
+  e.fillRect(0, 0, body.width, body.height);
+  return echo;
+}
+
 export function animator(frames) {
-  function pose(p, t) {
+  function pose(p, t, relaxed) {
     const a = p.age;
     switch (p.action) {
       case 'storm':
@@ -46,13 +63,14 @@ export function animator(frames) {
     }
     if (p.sink > 0) return p.sink > 0.033 ? 15 : 2;
     if (p.skid > 0) return 20;
+    if (relaxed) return Math.sin(t * 2.2) > 0.45 ? 1 : 0;
     return p.guard > 0 && p.chain === 2 ? 23 : 16;
   }
-  return (c, p, t, alpha = 1) => {
-    const cut = strike(p.action, p.age);
-    const id = cut?.id ?? pose(p, t);
-    const blade = cut ?? carry(id, t);
-    const { sprite, echo, dx, dy } = frames[id];
+  return (c, p, t, alpha = 1, relaxed = false) => {
+    const cut = strike(p.action, p.age, p);
+    const id = cut?.id ?? pose(p, t, relaxed);
+    const blade = cut ?? (!relaxed && carry(id, t, p.weapon));
+    const { sprite, dx, dy } = frames[id];
     const shadow = alpha < 1;
     const live = moves[p.action];
     const peak = live && p.age >= live.first && p.age < live.first + 0.05;
@@ -73,7 +91,8 @@ export function animator(frames) {
       c.shadowBlur = 2.2;
       c.shadowOffsetY = 1;
     }
-    c.drawImage(shadow ? echo : sprite, -dx, -dy);
+    const tile = shadow ? (frames[id].echo ??= afterimage(sprite)) : sprite;
+    c.drawImage(tile, -dx, -dy);
     c.restore();
     if (blade && !under && !shadow) wield(c, blade, t, peak);
     c.restore();
