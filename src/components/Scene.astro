@@ -62,6 +62,10 @@ const seasons = [
         <span>{en ? 'Journal' : '冒險日誌'}</span>
         {!en && <small>Journal</small>}
       </a>
+      <a href={localPath('/play/', en)} data-astro-reload data-astro-prefetch="false">
+        <span>{en ? 'Play Yuki' : '遊玩 Yuki'}</span>
+        {!en && <small>Play</small>}
+      </a>
       <a href={localPath('/projects/', en)}>
         <span>{en ? 'Portfolio' : '作品集'}</span>
         {!en && <small>Works</small>}

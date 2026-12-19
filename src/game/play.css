@@ -1,0 +1,367 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+:root {
+  color-scheme: dark;
+  font-family: Georgia, 'Songti SC', serif;
+  background: #070d14;
+  color: #fbefd2;
+  touch-action: none;
+}
+body {
+  margin: 0;
+  display: grid;
+  place-content: center;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #152b38, #070d14 80%);
+}
+#game {
+  position: relative;
+  width: min(100vw, calc((100dvh - 56px) * 854 / 480));
+  box-shadow: 0 25px 90px #0007;
+  container-type: inline-size;
+}
+#world {
+  display: block;
+  background: #121f32;
+  width: 100%;
+  aspect-ratio: 854/404;
+  image-rendering: pixelated;
+  outline: 1px solid #acc5d736;
+}
+button {
+  font: inherit;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  touch-action: none;
+}
+button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+button:hover {
+  color: #fff;
+  text-shadow: 0 0 10px #dffeff;
+}
+#rail {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#tools {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  left: 86.7%;
+  bottom: 1.6%;
+  width: 11.9%;
+  height: 7.4%;
+}
+#tools button {
+  width: 33.33%;
+  height: 100%;
+  color: #dfc697;
+}
+#tools button:hover {
+  color: #fff2ce;
+}
+svg {
+  width: 55%;
+  height: 55%;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+#guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.2vw, 48px);
+  height: 54px;
+  color: #bbb8aa;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+}
+#guide span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+kbd {
+  font: 14px Georgia;
+  line-height: 20px;
+  min-width: 22px;
+  padding: 0 5px;
+  text-align: center;
+  color: #e9dec6;
+  background: #13202c;
+  border: 1px solid #5a5d5c;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+}
+#pad {
+  position: absolute;
+  bottom: 1.8%;
+  height: 12%;
+  width: 100%;
+  pointer-events: none;
+}
+#pad div {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  display: flex;
+}
+#pad #skills {
+  left: 50.4%;
+  width: 34.55%;
+}
+#pad #dirs {
+  display: none;
+  width: 13%;
+  left: 1%;
+  gap: 2%;
+}
+#pad button {
+  pointer-events: auto;
+  flex: 1;
+  color: transparent;
+  font-size: 0;
+  border-radius: 0;
+}
+#pad button.active,
+#pad button:active {
+  background: #ffedb124;
+  box-shadow: inset 0 0 8px #cfbc6eae;
+}
+#pad button:hover {
+  box-shadow: inset 0 0 0 1px #cfbc6e99;
+}
+#pad #dirs button {
+  color: #eccf96;
+  border: 1px solid #8e7349;
+  background: #28314a80;
+}
+#pad #dirs button.active {
+  background: #57586e;
+}
+#credits {
+  font: 10px Georgia;
+  color: #b5b09e;
+  position: absolute;
+  right: 0.9%;
+  bottom: 16.9%;
+  text-shadow: 0 0 3px black;
+}
+#veil {
+  position: absolute;
+  inset: 0;
+  background: #0410218f;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  z-index: 3;
+}
+#veil[hidden] {
+  display: none;
+}
+#veil h1 {
+  font:
+    500 clamp(24px, 4cqw, 76px)/1.5 'Songti SC',
+    serif;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  margin: 0.12em 0 0.32em;
+  text-shadow: 0 2px 12px #000;
+}
+#veil small {
+  color: #fff5ca;
+  font: italic clamp(11px, 1.6cqw, 24px) Georgia;
+  letter-spacing: 0.13em;
+}
+#veil button {
+  font-size: clamp(14px, 1.45cqw, 24px);
+  width: 11em;
+  height: 2.5em;
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #264461, #142133);
+  border: 1px solid #d1b778;
+  outline: 1px solid #a8997166;
+  outline-offset: 3px;
+  margin: 5px auto;
+}
+#veil button:hover {
+  background: #334e65;
+}
+#volume {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  font:
+    clamp(13px, 1.15cqw, 22px) 'Songti SC',
+    serif;
+  letter-spacing: 0.1em;
+  color: #f3dfaf;
+  margin: clamp(6px, 1.15cqw, 18px) auto 0;
+}
+#music-level {
+  accent-color: #eac37f;
+  width: clamp(128px, 14cqw, 254px);
+  height: 32px;
+  cursor: pointer;
+  margin: 0;
+}
+#music-credit,
+#art-credit {
+  background: #091221a8;
+  color: #e3d9c0;
+  font:
+    clamp(11px, 1cqw, 18px)/1.5 Georgia,
+    serif;
+  text-decoration: none;
+  text-shadow: 0 1px 3px #020812;
+  padding: 0.25em 0.5em;
+  justify-self: center;
+}
+#music-credit:hover,
+#music-credit:focus-visible {
+  color: #fff5ce;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+[hidden],
+#again[hidden] ~ :is(#volume, .byline) {
+  display: none !important;
+}
+#veil .byline {
+  display: flex;
+  justify-content: center;
+  gap: 0.65em;
+  align-items: center;
+  margin-top: clamp(0px, 0.5cqw, 12px);
+  font:
+    clamp(11px, 1cqw, 18px)/1.5 Georgia,
+    serif;
+}
+#veil a {
+  color: #fff1c4;
+  text-decoration: none;
+  text-shadow: 0 1px 3px #020812;
+}
+#veil a:hover,
+#veil a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+#home {
+  position: absolute;
+  left: 2%;
+  top: 3%;
+  font:
+    clamp(12px, 1.4cqw, 24px)/2 Georgia,
+    serif;
+  padding: 0 0.5em;
+  background: #091221a8;
+}
+#veil:lang(en) h1 {
+  letter-spacing: 0.035em;
+  text-indent: 0;
+}
+#veil:lang(en) button {
+  letter-spacing: 0.025em;
+}
+#game:lang(en) #pad #skills button {
+  letter-spacing: 0;
+}
+@container (max-width:460px) {
+  #status {
+    letter-spacing: 0.05em;
+  }
+  #home {
+    top: 1%;
+  }
+  #game:lang(en) #pad #skills button {
+    font-size: 12px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  #guide {
+    gap: 1vw;
+    font-size: 12px;
+  }
+  kbd {
+    font-size: 12px;
+  }
+}
+
+@container (max-width:430px) {
+  #veil h1 {
+    font-size: 21px;
+    margin: 0.06em 0 0.12em;
+  }
+  #veil button {
+    height: 2.2em;
+  }
+}
+@media (pointer: coarse), (max-width: 760px), (max-height: 550px) {
+  #game {
+    width: min(100vw, calc(100dvh * 854 / 480));
+  }
+  #guide,
+  #credits {
+    display: none;
+  }
+}
+@media (pointer: coarse), (max-width: 760px) {
+  #pad #dirs {
+    display: flex;
+  }
+}
+@media (orientation: portrait) and (max-width: 760px) {
+  #game {
+    width: 100vw;
+  }
+  #pad {
+    bottom: -76px;
+    height: 58px;
+    pointer-events: auto;
+  }
+  #pad #skills {
+    left: 32%;
+    width: 67%;
+    gap: 3px;
+  }
+  #pad #dirs {
+    width: 30%;
+  }
+  #pad button {
+    font-size: 15px;
+    color: #f6e2ae;
+    background: #142432;
+    border: 1px solid #937b4e;
+  }
+  #tools {
+    bottom: auto;
+    top: -40px;
+    right: 0;
+    left: auto;
+    width: 110px;
+    height: 38px;
+  }
+}

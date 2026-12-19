@@ -54,6 +54,12 @@ draft: true
 
 音樂預設關閉，第一次按下播放才載入。音樂盒在本機保留曲目與音量。
 
+## 風吹過草原
+
+在湖畔選「遊玩 Yuki」進入[中文版](https://yuanyeyoutao.github.io/play/)或[英文版](https://yuanyeyoutao.github.io/en/play/)。A、D 移動，空白鍵跳躍，J 連斬，K 冰槍，L 閃避，滿 SP 時按 I 施放雪華。按 P 或點暫停鍵可以調整配樂音量、繼續遊戲或回到湖畔。手機支援觸控。
+
+遊戲入口在 `src/pages/[...locale]/play.astro`，戰鬥與繪製邏輯在 `src/game/`。兩種語言共用 `meadow.assets.json`，進入遊戲才下載圖像與配樂。
+
 ## 作品與素材
 
 作品文字、連結與展示順序在 src/works.ts。首頁的四張作品插畫合在 public/art/portfolio.webp，依作品 ID 確定取景位置。首頁的文章封面和作品插畫靠近畫面時才載入。展示圖放在 public/works/，動圖由訪客點選後載入。下列圖片直接取自各專案的公開展示目錄，附帶授權文件同放在 public/works/。
@@ -77,6 +83,7 @@ uvx --from 'fonttools[woff]' pyftsubset public/fonts/ark.woff2 --text-file=.astr
 
 ## 創作與授權
 
+- 〈風吹過草原〉使用 [HI-TIME / Tomo](http://raineru03.web.fc2.com/) 的怪物圖像和 [ユーフルカ（YouFulca）作曲的〈Beast From Hell〉](https://youfulca.com/2022/08/14/boss_beast-from-hell/)。圖像與配樂僅供遊戲使用，請勿拆出轉載。其他用途請查看[圖像使用規定](http://raineru03.web.fc2.com/page002.html)與[音樂使用規定](https://youfulca.com/kiyaku_jp/)。
 - 第二篇日誌封面與四幅作品配圖是為本站生成的像素插畫。兩篇日誌的英文版含各自的圖說。
 
 - 四季湖畔與書房為 AI 輔助繪製的《神之天平》同人插畫。角色參考 [KEIZO](https://www.keizo.games/astlibra-revision) 與 [ASTLIBRA Revision](https://en.astlibrarevision.com/) 的官方美術。花田圖沿用[個人 GitHub 首頁](https://github.com/YuanYeYouTao/YuanYeYouTao/blob/main/ART.md)。作品與角色的相關權利屬於原作者，本站為個人網站。
